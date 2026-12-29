@@ -87,10 +87,22 @@ function isLosingTrack(game, zombie) {
   return Math.random() < LOSE_TRACK_CHANCE;
 }
 
-/** 플레이어가 위치를 아는 좀비를 찾는다. 다가오는 좀비는 벽에 가려도 머리 위 표시로 알 수 있다. */
+/** 플레이어가 위치를 아는 좀비를 찾는다. 벽에 가려도 다가오거나 덮칠 좀비는 머리 위 표시로 알 수 있다. */
 export function findKnownZombies(game) {
   const visibleZombies = findVisibleZombies(game);
-  return game.zombies.filter((zombie) => visibleZombies.includes(zombie) || isChasingPlayer(game, zombie));
+  const ambushingZombies = findAmbushingZombies(game);
+  return game.zombies.filter(
+    (zombie) =>
+      visibleZombies.includes(zombie) || isChasingPlayer(game, zombie) || ambushingZombies.includes(zombie),
+  );
+}
+
+/** 이번 턴에 플레이어를 덮칠 좀비를 찾는다. 싸이렌으로 가던 좀비에게 경고 없이 물리지 않게 한다. */
+function findAmbushingZombies(game) {
+  if (game.isHidden) return [];
+
+  const plans = planZombieMoves(game).filter(({ path }) => path.includes(game.playerCell));
+  return plans.map(({ zombie }) => zombie).filter((zombie) => !zombie.isStunned);
 }
 
 /** 좀비가 이번 턴에 몇 번 움직이는지 센다. */

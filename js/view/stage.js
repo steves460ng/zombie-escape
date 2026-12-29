@@ -20,8 +20,8 @@ import { createElement, getElement, hasReducedMotion, placeAtCell, toBoardPercen
 import { createImage } from './images.js';
 
 const PLAYER_ELEMENT_ID = 'actor-player';
-// 같은 칸에 겹친 인물을 왼쪽, 가운데, 오른쪽으로 조금씩 벌린다. 단위는 칸이다.
-const OVERLAP_SHIFTS = [-0.36, 0, 0.36];
+// 같은 칸에 모인 좀비를 벌려 세울 때 칸 가운데에서 가장 멀리 가는 거리다. 단위는 칸이다.
+const WIDEST_SHIFT = 0.36;
 
 /** 새 지도의 바닥, 벽, 물건을 놓는다. */
 export function buildStage(game) {
@@ -115,7 +115,7 @@ export function renderActors(game) {
     ...visibleZombies.map(findZombieElementId),
     ...lurkingZombies.map(findLurkingElementId),
   ]);
-  visibleZombies.forEach((zombie, index) => renderZombie(game, zombie, index));
+  visibleZombies.forEach((zombie) => renderZombie(game, zombie));
   lurkingZombies.forEach((zombie) => renderLurkingZombie(game, zombie));
 
   const player = findOrCreateActor(PLAYER_ELEMENT_ID, 'player', game.playerCell);
@@ -150,23 +150,34 @@ function renderLurkingZombie(game, zombie) {
     mark.id = elementId;
     getElement('stage').append(mark);
   }
-  renderZombieMark(mark, findZombieMark(game, zombie));
+  // 싸이렌에 끌려 지나가다 덮치는 좀비도 나를 쫓는 것은 아니므로 소리를 들은 표시를 띄운다.
+  renderZombieMark(mark, findZombieMark(game, zombie) ?? NOISE_MARK);
   placeAtCell(mark, zombie.cell);
+  mark.style.marginLeft = toBoardPercent(findCrowdShift(game, zombie));
+}
+
+/** 같은 칸에 모인 좀비가 모두 보이도록 칸 가운데에서 옆으로 비켜 설 거리를 정한다. */
+function findCrowdShift(game, zombie) {
+  const crowd = game.zombies.filter((other) => other.cell === zombie.cell);
+  const isWithPlayer = zombie.cell === game.playerCell;
+  if (crowd.length === 1 && !isWithPlayer) return 0;
+
+  // 플레이어가 선 가운데를 비우려면 자리가 짝수여야 한다.
+  const hasMiddlePlace = crowd.length % 2 === 1;
+  const placeCount = isWithPlayer && hasMiddlePlace ? crowd.length + 1 : crowd.length;
+  const placeGap = (WIDEST_SHIFT * 2) / (placeCount - 1);
+  return crowd.indexOf(zombie) * placeGap - WIDEST_SHIFT;
 }
 
 /** 좀비 하나를 그린다. */
-function renderZombie(game, zombie, index) {
-  const isSharingCell =
-    zombie.cell === game.playerCell ||
-    game.zombies.some((other) => other !== zombie && other.cell === zombie.cell);
-  const shift = isSharingCell ? OVERLAP_SHIFTS[index % OVERLAP_SHIFTS.length] : 0;
+function renderZombie(game, zombie) {
   const stepHeight = ZOMBIE_TYPES[zombie.type].canJump ? STEP_HEIGHTS.jump : STEP_HEIGHTS.walk;
 
   const actor = findOrCreateActor(findZombieElementId(zombie), zombie.type, zombie.cell);
   actor.classList.toggle('stunned', zombie.isStunned);
   renderZombieMark(actor, findZombieMark(game, zombie));
   moveActor(actor, zombie.cell, stepHeight);
-  actor.style.marginLeft = toBoardPercent(shift);
+  actor.style.marginLeft = toBoardPercent(findCrowdShift(game, zombie));
   actor.style.zIndex = findPosition(zombie.cell).row * DEPTHS.perRow + DEPTHS.zombie;
 }
 

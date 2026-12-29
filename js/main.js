@@ -200,7 +200,7 @@ function handleCell(cell) {
 /** 플레이어를 옮기고, 취소할 수 있는 이동이면 직전 상태를 남긴다. */
 function tryMove(cell) {
   const beforeText = JSON.stringify(game);
-  const seenZombies = findVisibleZombies(game);
+  const seenZombies = findKnownZombies(game);
 
   if (!movePlayer(game, cell)) {
     game.message = game.movePoints < 1 ? MESSAGES.noMoves : MESSAGES.unreachable;
@@ -212,7 +212,7 @@ function tryMove(cell) {
   if (hasFootstep) playFootstep(game);
   if (isShortAtExit(game)) tellShortage();
 
-  const hasNewZombie = findVisibleZombies(game).some((zombie) => !seenZombies.includes(zombie));
+  const hasNewZombie = findKnownZombies(game).some((zombie) => !seenZombies.includes(zombie));
   undoText = hasNewZombie || hasFootstep || hasNewOutcome(gameBefore) ? null : beforeText;
 }
 
@@ -244,12 +244,20 @@ function handleMoveConfirm() {
 /** 카드에 관한 규칙을 실행하고 화면을 고친다. 대상은 손패의 자리이거나 고른 칸이다. */
 function changeCards(action, target) {
   const usedCard = action(game, target);
-  undoText = null;
+  // 쓸 수 없는 카드를 눌렀거나 대상을 고르는 중이면 바뀐 것이 없으므로 이동을 취소할 수 있게 둔다.
+  if (usedCard) undoText = null;
   render();
   if (!usedCard?.killedZombie) return;
 
   playAttack(usedCard.cardId, game.playerCell, usedCard.killedZombie);
   showAttackResult(game, usedCard);
+}
+
+/** 카드를 잠그거나 푼다. 이동을 취소하면 잠금까지 되돌아가므로 취소할 수 없게 한다. */
+function handleLock(handIndex) {
+  toggleCardLock(game, handIndex);
+  undoText = null;
+  render();
 }
 
 /** 고른 난이도를 저장하고 하던 판에도 바로 적용한다. */
@@ -421,7 +429,7 @@ function connectBoardAndCards() {
     if (card) handleCard(Number(card.dataset.handIndex));
 
     const lock = target.closest('[data-lock-index]');
-    if (lock) changeCards(toggleCardLock, Number(lock.dataset.lockIndex));
+    if (lock) handleLock(Number(lock.dataset.lockIndex));
   });
   getElement('difficulty-choices').addEventListener('click', handleDifficultyChoice);
   getElement('event-choices').addEventListener('click', handleEventChoice);
