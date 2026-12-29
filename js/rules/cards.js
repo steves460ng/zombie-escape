@@ -47,13 +47,13 @@ export function findThrowTargets(game) {
 
 /** 카드를 지금 쓸 수 없는 이유를 돌려준다. 쓸 수 있으면 빈 문자열이다. */
 export function findCardProblem(game, cardId) {
-  const { isBlocked, needsZombie } = CARD_TYPES[cardId];
+  const { isBlocked, isZombieRequired } = CARD_TYPES[cardId];
   const isMissingLoot = cardId === 'search' && !game.lootCells.includes(game.playerCell);
   const isMissingSiren = cardId === 'stone' && findThrowTargets(game).length === 0;
   const isMissingInjury = cardId === 'bandage' && !listAllCards(game).includes('injury');
 
   if (isBlocked) return PROBLEMS.blocked;
-  if (needsZombie && !findNearbyZombie(game)) return PROBLEMS.noZombie;
+  if (isZombieRequired && !findNearbyZombie(game)) return PROBLEMS.noZombie;
   if (isMissingLoot) return PROBLEMS.noLoot;
   if (isMissingSiren) return PROBLEMS.noSiren;
   if (isMissingInjury) return PROBLEMS.noInjury;
@@ -70,6 +70,7 @@ export function playCard(game, handIndex) {
     game.message = problem;
     return;
   }
+
   // 돌은 어느 싸이렌을 울릴지 고른 뒤에 버린다.
   if (cardId === 'stone') {
     togglePickingSiren(game);
@@ -110,6 +111,7 @@ function hidePlayer(game) {
 function lightSurroundings(game) {
   const distances = measureDistances(game.passages, game.playerCell);
   const litCells = [...distances.keys()].filter((cell) => distances[cell] <= FLASHLIGHT_STEPS);
+
   revealCells(game, litCells);
   drawCards(game, 1);
   game.message = MESSAGES.flashlight;
@@ -160,10 +162,11 @@ export function throwStone(game, cell) {
 
 /** 수색 보상 하나를 덱에 넣는다. */
 export function takeLoot(game, cardId) {
+  if (cardId === 'supply') game.supplies++;
   game.discardPile.push(cardId);
   game.lootCells = game.lootCells.filter((cell) => cell !== game.playerCell);
   game.lootOffer = null;
-  game.message = MESSAGES.cardGained(CARD_TEXTS[cardId].name);
-  if (cardId === 'supply') game.supplies++;
-  if (game.supplies >= SUPPLY_GOAL) game.message = MESSAGES.goalReached;
+
+  const hasReachedGoal = game.supplies >= SUPPLY_GOAL;
+  game.message = hasReachedGoal ? MESSAGES.goalReached : MESSAGES.cardGained(CARD_TEXTS[cardId].name);
 }

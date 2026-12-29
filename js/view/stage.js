@@ -1,7 +1,7 @@
 // 역할: 바닥 위에 서 있는 벽, 물건, 인물 그림을 그린다.
 import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.js';
 import { DEPTHS, FLOOR, SPRITES, STEP_HEIGHTS, STEP_MILLISECONDS } from '../data/graphics.js';
-import { findOffsetCell, findPosition } from '../rules/grid.js';
+import { DOWN, findOffsetCell, findPosition, NO_CELL, RIGHT } from '../rules/grid.js';
 import {
   createElement,
   createImage,
@@ -30,6 +30,7 @@ export function buildStage(game) {
 function layFloor() {
   // CSS의 칸 크기 계산이 설정 파일의 지도 크기를 따르게 한다.
   document.documentElement.style.setProperty('--board-size', BOARD_SIZE);
+
   const field = getElement('field');
   const imagePercent = (FLOOR.cellsPerImage / BOARD_SIZE) * 100;
   field.style.backgroundImage = `url(${FLOOR.source})`;
@@ -62,10 +63,10 @@ function buildOuterWalls() {
 function buildInnerWalls(game, cell) {
   const { row, column } = findPosition(cell);
   const rowDepth = row * DEPTHS.perRow;
-  const rightCell = findOffsetCell(cell, [0, 1]);
-  const bottomCell = findOffsetCell(cell, [1, 0]);
-  const hasRightWall = rightCell !== -1 && !game.passages[cell].includes(rightCell);
-  const hasBottomWall = bottomCell !== -1 && !game.passages[cell].includes(bottomCell);
+  const rightCell = findOffsetCell(cell, RIGHT);
+  const bottomCell = findOffsetCell(cell, DOWN);
+  const hasRightWall = rightCell !== NO_CELL && !game.passages[cell].includes(rightCell);
+  const hasBottomWall = bottomCell !== NO_CELL && !game.passages[cell].includes(bottomCell);
 
   if (hasRightWall) addSprite('wallVertical', row, column + 1, rowDepth + DEPTHS.wallVertical);
   if (hasBottomWall) addSprite('wallHorizontal', row + 1, column, rowDepth + DEPTHS.wallHorizontal);
@@ -161,6 +162,7 @@ function moveActor(actor, cell, stepHeight) {
 /** 걸을 때는 살짝, 점프할 때는 높이 뜨게 한다. */
 function animateStep(actor, stepHeight) {
   if (hasReducedMotion()) return;
+
   const keyframes = [{ translate: '0 0' }, { translate: `0 ${-stepHeight * 100}%` }, { translate: '0 0' }];
   actor.animate(keyframes, { duration: STEP_MILLISECONDS, easing: 'ease-out' });
 }

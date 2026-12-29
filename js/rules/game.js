@@ -42,16 +42,21 @@ function createMapState() {
     passages,
     lootCells: freeCells.slice(0, LOOT_COUNT),
     sirenCells: freeCells.slice(LOOT_COUNT, LOOT_COUNT + SIREN_COUNT),
-    zombies: expandCounts(STARTING_ZOMBIES).map((type, index) => ({
-      id: index,
-      type,
-      cell: zombieCells[index],
-      isStunned: false,
-    })),
+    zombies: createStartingZombies(zombieCells),
     knownCells: [EXIT_CELL],
     triggeredSirens: [],
     ringing: null,
   };
+}
+
+/** 정해진 수의 좀비를 주어진 칸에 차례로 놓는다. */
+function createStartingZombies(zombieCells) {
+  return expandCounts(STARTING_ZOMBIES).map((type, index) => ({
+    id: index,
+    type,
+    cell: zombieCells[index],
+    isStunned: false,
+  }));
 }
 
 /** 플레이어의 위치, 덱, 모은 물자를 정한다. */
@@ -107,6 +112,7 @@ export function endTurn(game) {
   game.message = hasBitten ? MESSAGES.bitten : MESSAGES.newTurn;
   game.discardPile.push(...game.hand);
   game.hand = [];
+
   game.turnsLeft--;
   if (game.turnsLeft === 0 && !game.result) game.result = 'dark';
   if (game.result) return;
@@ -120,6 +126,7 @@ export function endTurn(game) {
 /** 울리는 싸이렌의 남은 시간을 줄인다. */
 function countDownSiren(game) {
   if (!game.ringing) return;
+
   game.ringing.turnsLeft--;
   if (game.ringing.turnsLeft === 0) game.ringing = null;
 }
