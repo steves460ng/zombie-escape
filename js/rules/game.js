@@ -215,6 +215,13 @@ export function countTurnsToNightSpawn(game) {
   return interval - (game.nightTurns % interval);
 }
 
+/** 밤에 다음 좀비가 얼마나 다가왔는지 0에서 1 사이로 구한다. 1이면 이번 턴이 끝날 때 나타난다. */
+export function measureNightThreat(game) {
+  const longestWait = findNightSpawnInterval(game) - 1;
+  if (longestWait === 0) return 1;
+  return 1 - (countTurnsToNightSpawn(game) - 1) / longestWait;
+}
+
 /** 울리는 싸이렌의 남은 시간을 줄인다. */
 function countDownSiren(game) {
   if (!game.ringing) return;

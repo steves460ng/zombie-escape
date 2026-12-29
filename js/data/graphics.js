@@ -69,3 +69,42 @@ export const CARD_IMAGES = {
   injury: `${IMAGE_FOLDER}/card-injury.webp`,
   infection: `${IMAGE_FOLDER}/card-infection.webp`,
 };
+
+const STATUS_FOLDER = `${IMAGE_FOLDER}/status`;
+
+/** 하늘과 현황에 쓰는 그림이다. */
+export const STATUS_IMAGES = {
+  sunPath: `${STATUS_FOLDER}/sun-path.svg`,
+  stars: `${STATUS_FOLDER}/stars.svg`,
+  skyline: `${STATUS_FOLDER}/skyline.svg`,
+  heart: `${STATUS_FOLDER}/heart.svg`,
+  bittenHeart: `${STATUS_FOLDER}/heart-bitten.svg`,
+};
+
+/** 하늘이 다음 턴의 모습으로 바뀌는 데 걸리는 시간이다. */
+export const SKY_MILLISECONDS = 900;
+/** 하늘을 눌렀을 때 남은 턴을 보여 주는 시간이다. */
+export const SKY_NOTE_MILLISECONDS = 2500;
+
+/**
+ * 낮이 얼마나 지났는지(0은 아침, 1은 해가 진 때)에 따른 하늘, 해, 지도의 빛깔이다.
+ * 사이의 시간은 앞뒤 빛깔을 섞어 만든다. 지도의 빛깔이 흰색이면 원래 색 그대로다.
+ */
+export const DAYTIME_COLORS = [
+  { progress: 0, top: '#6d8aa0', bottom: '#e8b98a', sun: '#ffe08a', map: '#ffffff' },
+  { progress: 0.25, top: '#4f8fb8', bottom: '#a9cfd6', sun: '#ffe08a', map: '#ffffff' },
+  { progress: 0.6, top: '#5a86a6', bottom: '#d9c48e', sun: '#ffdc80', map: '#ffffff' },
+  { progress: 0.85, top: '#6a3f5c', bottom: '#f07a35', sun: '#ff9a3c', map: '#ffc9a6' },
+  { progress: 1, top: '#2a2038', bottom: '#a83a22', sun: '#ff6a2a', map: '#f0a58c' },
+];
+export const NIGHT_COLORS = { top: '#070a18', bottom: '#23263f', sun: '#ff6a2a', map: '#b4bff0' };
+
+/** 해가 지나가는 길이다. sun-path.svg의 점선과 맞춘 값이고, 단위는 하늘의 폭과 높이에 대한 %다. */
+export const SUN_PATH = { left: 12, right: 88, bottom: 72, height: 44 };
+
+/** 밤에 다가오는 좀비 그림자의 종류와 자리다. 자리는 하늘의 폭에 대한 %다. */
+export const NIGHT_SHADOWS = [
+  { spriteName: 'normal', left: 27 },
+  { spriteName: 'jumper', left: 52 },
+  { spriteName: 'runner', left: 77 },
+];

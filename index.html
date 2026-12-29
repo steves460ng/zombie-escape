@@ -19,6 +19,7 @@
     />
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/status.css" />
     <link rel="stylesheet" href="css/board.css" />
     <link rel="stylesheet" href="css/effects.css" />
     <link rel="stylesheet" href="css/day.css" />
@@ -45,13 +46,19 @@
         </header>
         <section id="play">
           <div class="column">
-            <div id="status" aria-live="polite"></div>
+            <section id="status">
+              <button id="sky"></button>
+              <div id="supplies" aria-hidden="true"></div>
+              <div id="hearts" aria-hidden="true"></div>
+              <p id="status-text" aria-live="polite"></p>
+            </section>
             <div id="board-frame">
               <div id="board">
                 <div id="world">
                   <div id="field">
                     <div id="tiles"></div>
                     <div id="stage" aria-hidden="true"></div>
+                    <div id="daylight" aria-hidden="true"></div>
                     <div id="alarm" aria-hidden="true" hidden></div>
                     <div id="light" aria-hidden="true"></div>
                     <div id="effects" aria-hidden="true"></div>

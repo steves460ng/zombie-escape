@@ -35,6 +35,11 @@
   --plan-edge: #200503;
   --status-background: linear-gradient(#191a17, #0e0f0d);
   --status-edge: #45473f;
+  --moon: #e9ecee;
+  --blood-moon: #e2402a;
+  --shadow-edge: #ff5a45;
+  --missing-edge: #8a8672;
+  --sky-note-background: #0b0c0ad9;
   --card-background: linear-gradient(#e6dcc6, #bdb094);
   --card-edge: #6f6753;
   --card-image-edge: #4b4638;

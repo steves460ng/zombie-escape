@@ -57,6 +57,7 @@ import {
   showStartled,
 } from './view/sounds.js';
 import { buildStage, playAppearance } from './view/stage.js';
+import { buildStatus, renderStatus, showTimeNote } from './view/status.js';
 
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
@@ -113,6 +114,7 @@ function render() {
   saveGame(game);
   renderBoard(game);
   renderPanel(game, undoText !== null);
+  renderStatus(game);
   renderEventDialog(game);
   followPlayer();
 }
@@ -388,6 +390,7 @@ function connectButtons() {
     'close-settings': () => getElement('settings-page').close(),
     'open-deck': () => openDeck(game),
     'close-deck': () => getElement('deck-dialog').close(),
+    sky: showTimeNote,
     'find-player': () => scrollToPlayer(game, findScrollBehavior()),
   };
 
@@ -469,6 +472,7 @@ function resumeOrStart(savedData) {
 }
 
 fillStaticTexts();
+buildStatus();
 connectButtons();
 connectBoardAndCards();
 connectPageInputs();
