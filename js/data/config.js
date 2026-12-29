@@ -19,8 +19,7 @@ export const SIGHT_RANGE = 3;
 export const FLASHLIGHT_STEPS = 6;
 
 export const SIREN_COUNT = 12;
-export const SIREN_DURATION = 2;
-export const SIREN_EXTRA_STEPS = 1;
+export const SIREN_DURATION = 3;
 
 export const BITE_LIMIT = 3;
 export const FIGHT_BITE_CHANCE = 1 / 3;

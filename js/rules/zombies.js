@@ -6,7 +6,6 @@ import {
   EXIT_CELL,
   NOISY_DETECTION_RANGE,
   REINFORCEMENT_DISTANCE,
-  SIREN_EXTRA_STEPS,
   ZOMBIE_TYPES,
 } from '../data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from '../data/texts.js';
@@ -54,8 +53,8 @@ export function countZombieSteps(game, zombie) {
   if (zombie.isStunned) return 0;
 
   const { steps } = ZOMBIE_TYPES[zombie.type];
-  if (game.ringing) return steps + SIREN_EXTRA_STEPS;
-  return hasNoticedPlayer(game, zombie) ? steps : 0;
+  const isMoving = game.ringing || hasNoticedPlayer(game, zombie);
+  return isMoving ? steps : 0;
 }
 
 /** 목표에 가까워지는 길을 걸음 수만큼 따라간다. */
