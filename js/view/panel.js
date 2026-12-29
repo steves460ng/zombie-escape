@@ -1,6 +1,6 @@
 // 역할: 남은 턴 같은 현황, 안내 문구, 손패를 그린다.
 import { BITE_LIMIT, CARD_TYPES, SUPPLY_GOAL } from '../data/config.js';
-import { CARD_TEXTS, DIALOG_TEXTS, MESSAGES, STATUS_TEXTS } from '../data/texts.js';
+import { CARD_TEXTS, DIALOG_TEXTS, MESSAGES, STATUS_TEXTS, SURVIVAL_DAY } from '../data/texts.js';
 import { canToggleLock, findCardProblem } from '../rules/cards.js';
 import { canEscape, countTurnsToNightSpawn } from '../rules/game.js';
 import { createElement, fillCard, getElement } from './element.js';
@@ -8,8 +8,9 @@ import { createElement, fillCard, getElement } from './element.js';
 // 남은 턴이 이 수 이하면 현황을 붉게 표시한다.
 const LOW_TURN_COUNT = 5;
 
-/** 현황, 안내 문구, 손패를 현재 상태로 맞춘다. */
+/** 생존 날짜, 현황, 안내 문구, 손패를 현재 상태로 맞춘다. */
 export function renderPanel(game, canUndo) {
+  getElement('survival-day').textContent = SURVIVAL_DAY(game.day);
   renderStatus(game);
   getElement('message').textContent = findMessage(game);
   getElement('hand').replaceChildren(

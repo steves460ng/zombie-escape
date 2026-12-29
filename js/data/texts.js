@@ -174,6 +174,9 @@ export const DIALOG_TEXTS = {
 /** 판을 시작할 때 어둠 속에 보이는 날짜다. */
 export const DAY_TITLE = (day) => `DAY ${day}`;
 
+/** 게임 제목 옆에 늘 보이는 생존 날짜다. */
+export const SURVIVAL_DAY = (day) => `생존 ${day}일째`;
+
 export const RESULT_TITLES = {
   infected: '감염되었다',
   escaped: (grade) => `탈출 성공: ${grade}`,
