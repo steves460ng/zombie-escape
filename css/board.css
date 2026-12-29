@@ -142,6 +142,8 @@
 #sounds {
   position: absolute;
   inset: 0;
+  /* 벽과 물건 그림의 순서값(최대 약 130)보다 앞에 둔다. */
+  z-index: 150;
   pointer-events: none;
 }
 .sound {
@@ -183,15 +185,31 @@
   border-bottom: 0;
   transform: translateX(-50%);
 }
-/* 플레이어를 가리지 않게 머리 위로 올리고, 위험을 알리는 색을 쓴다. */
+/* 플레이어를 가리지 않게 오른쪽 위에 두고, 위험을 알리는 색을 쓴다. */
 .sound.footstep {
-  translate: 0 -78%;
+  translate: 68% -50%;
 }
 .sound.footstep span {
   background: var(--lock-color);
 }
+/* 꼬리는 왼쪽 아래의 플레이어를 가리킨다. */
 .sound.footstep span::after {
-  border-top-color: var(--lock-color);
+  top: calc(100% - 4px);
+  left: 0;
+  width: 14px;
+  height: 11px;
+  border: 0;
+  background: var(--lock-color);
+  clip-path: polygon(25% 0, 100% 0, 0 100%);
+  transform: none;
+}
+.sound.footstep.flipped {
+  translate: -68% -50%;
+}
+.sound.footstep.flipped span::after {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
 }
 #light {
   position: absolute;
