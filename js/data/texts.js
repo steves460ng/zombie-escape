@@ -18,7 +18,6 @@ import {
 export const LABELS = {
   title: '좀비 이스케이프',
   openDeck: '내 덱',
-  newGame: '새 판',
   openSettings: '설정',
   findPlayer: '내 위치',
   escape: '출구로 탈출하기',
@@ -149,6 +148,8 @@ export const DIALOG_TEXTS = {
   deckCount: (cardName, count) => `${cardName} ×${count}`,
   nextDay: '오늘도 생존',
   restart: '게임 다시 하기',
+  restartFromFirstDay: '처음부터 다시하기',
+  confirmRestart: '한 번 더 누르면 첫날로 돌아갑니다',
 };
 
 /** 판을 시작할 때 어둠 속에 보이는 날짜다. */
