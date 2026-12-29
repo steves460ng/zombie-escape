@@ -1,6 +1,6 @@
 // 역할: 남은 턴 같은 현황, 안내 문구, 손패를 그린다.
-import { BITE_LIMIT, CARD_TYPES, SUPPLY_GOAL } from '../data/config.js';
-import { CARD_TEXTS, DIALOG_TEXTS, MESSAGES, STATUS_TEXTS } from '../data/texts.js';
+import { BITE_LIMIT, CARD_TYPES, EXIT_CELL, SUPPLY_GOAL } from '../data/config.js';
+import { CARD_TEXTS, DIALOG_TEXTS, LABELS, MESSAGES, STATUS_TEXTS } from '../data/texts.js';
 import { canToggleLock, findCardProblem } from '../rules/cards.js';
 import { canEscape, countTurnsToNightSpawn } from '../rules/game.js';
 import { createElement, fillCard, getElement } from './element.js';
@@ -15,8 +15,18 @@ export function renderPanel(game, canUndo) {
   getElement('hand').replaceChildren(
     ...game.hand.map((cardId, index) => createHandSlot(game, cardId, index)),
   );
-  getElement('escape').hidden = !canEscape(game);
+  renderEscapeButton(game);
   getElement('undo').disabled = !canUndo;
+}
+
+/** 출구에 서면 탈출 버튼을 보여 준다. 물자가 모자라면 누를 수 없게 하고 이유를 적는다. */
+function renderEscapeButton(game) {
+  const button = getElement('escape');
+  const missingCount = SUPPLY_GOAL - game.supplies;
+
+  button.hidden = game.playerCell !== EXIT_CELL;
+  button.disabled = !canEscape(game);
+  button.textContent = missingCount > 0 ? STATUS_TEXTS.missingSupplies(missingCount) : LABELS.escape;
 }
 
 /** 화면 낭독기가 읽을 안내 문구를 고른다. 알릴 것이 없으면 빈 문자열이다. */

@@ -788,3 +788,9 @@
 - 수정:
 
 <!-- MESSAGES.dodged -->
+
+**128.** 물자 {숫자}개 더 필요 _(물자가 모자란 채 출구에 섰을 때)_
+
+- 수정:
+
+<!-- STATUS_TEXTS.missingSupplies -->

@@ -105,6 +105,7 @@ export const STATUS_TEXTS = {
   bites: '물림',
   turnCount: (count) => `${count}턴`,
   progress: (count, goal) => `${count} / ${goal}`,
+  missingSupplies: (count) => `물자 ${count}개 더 필요`,
 };
 
 /** 카드를 쓸 수 없는 이유다. */
