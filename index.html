@@ -35,6 +35,7 @@
       <div id="screen">
         <header>
           <h1 data-text="title"></h1>
+          <p id="survival-day"></p>
           <nav>
             <button id="open-deck" data-text="openDeck"></button>
             <button id="open-settings" data-text="openSettings"></button>
@@ -87,6 +88,13 @@
       <h2 id="event-title"></h2>
       <img id="event-image" alt="" hidden />
       <div id="event-choices"></div>
+    </dialog>
+    <dialog id="move-dialog" class="compact" aria-labelledby="move-title">
+      <h2 id="move-title"></h2>
+      <div id="move-choices">
+        <button id="confirm-move" class="primary" data-text="confirm"></button>
+        <button id="cancel-move" data-text="cancel"></button>
+      </div>
     </dialog>
     <dialog id="settings-page">
       <div class="settings-header">

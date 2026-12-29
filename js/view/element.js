@@ -39,9 +39,9 @@ export function placeAtCell(element, cell) {
   element.style.top = toBoardPercent(row);
 }
 
-/** 카드 그림, 이름, 설명을 요소 안에 채운다. */
-export function fillCard(element, cardId, name = CARD_TEXTS[cardId].name) {
-  const { text } = CARD_TEXTS[cardId];
+/** 카드 그림, 이름, 설명을 요소 안에 채운다. 이름이나 설명은 바꿔 적을 수 있다. */
+export function fillCard(element, cardId, changedTexts = {}) {
+  const { name, text } = { ...CARD_TEXTS[cardId], ...changedTexts };
   element.append(
     createImage(CARD_IMAGES[cardId]),
     createElement('b', '', name),

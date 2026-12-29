@@ -201,6 +201,8 @@
 }
 /* 플레이어를 가리지 않게 오른쪽 위에 두고, 위험을 알리는 색을 쓴다. */
 .sound.from-player {
+  /* 긴 말이 플레이어를 덮지 않게 넘치는 만큼 오른쪽으로 늘어난다. */
+  justify-items: safe center;
   translate: 68% -50%;
 }
 .sound.from-player span {

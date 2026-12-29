@@ -59,6 +59,16 @@ h1 {
   font-size: clamp(24px, 7vw, 32px);
   white-space: nowrap;
 }
+/* 제목과 버튼 사이의 빈자리 가운데에 놓는다. 아주 좁은 화면에서는 두 줄로 접힌다. */
+#survival-day {
+  flex: 1;
+  margin: 0;
+  font-size: clamp(12px, 3.6vw, 15px);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  word-break: keep-all;
+}
 header button {
   white-space: nowrap;
   background: var(--button-background);
@@ -293,10 +303,22 @@ dialog button:disabled {
   font-size: 18px;
   text-align: center;
 }
-#event-choices {
+#event-choices,
+#move-choices {
   display: flex;
   justify-content: center;
   gap: 6px;
+}
+/* 카드를 가리지 않게 지도 아래쪽 가운데에 띄운다. 지도의 위치는 dialogs.js가 넘긴다. */
+#move-dialog {
+  inset: var(--board-bottom) auto auto var(--board-center);
+  width: 264px;
+  margin: 0;
+  translate: -50% calc(-100% - 8px);
+}
+#move-title {
+  font-size: 16px;
+  white-space: pre-line;
 }
 /* 보상 선택과 결과는 게임이 잠시 멈추는 순간이라 가운데에 크게 보여 준다. */
 #event-dialog {
@@ -316,7 +338,8 @@ dialog button:disabled {
 #event-image[hidden] {
   display: none;
 }
-#event-choices button {
+#event-choices button,
+#move-choices button {
   flex: 1;
 }
 #event-dialog h2 {

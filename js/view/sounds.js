@@ -1,7 +1,15 @@
 // 역할: 안 보이는 좀비의 소리와 플레이어의 소리와 말을 말풍선으로 잠깐 띄운다.
 import { BOARD_SIZE, SOUND_CHANCE } from '../data/config.js';
 import { SOUND_MILLISECONDS } from '../data/graphics.js';
-import { ALERT_MARK, DODGE_SOUND, FOOTSTEP_SOUND, SHORTAGE_SPEECH, ZOMBIE_SOUNDS } from '../data/texts.js';
+import {
+  ALERT_MARK,
+  CARD_TEXTS,
+  DODGE_SOUND,
+  FOOTSTEP_SOUND,
+  GAINED_ITEM,
+  SHORTAGE_SPEECH,
+  ZOMBIE_SOUNDS,
+} from '../data/texts.js';
 import { findGridNeighbors, findPosition } from '../rules/grid.js';
 import { shuffleItems } from '../rules/random.js';
 import { findVisibleZombies } from '../rules/zombies.js';
@@ -35,13 +43,18 @@ export function showShortage(game) {
   showPlayerBubble(game, SHORTAGE_SPEECH);
 }
 
+/** 무작위로 얻은 아이템의 이름을 띄운다. */
+export function showGainedItem(game, cardId) {
+  showPlayerBubble(game, GAINED_ITEM(CARD_TEXTS[cardId].name));
+}
+
 /** 플레이어 옆에 말풍선을 띄운다. */
 function showPlayerBubble(game, sound) {
   // 같은 자리에 겹치면 읽을 수 없으므로 먼저 뜬 것을 치운다.
   getElement('sounds').querySelector('.from-player')?.remove();
-  // 맨 오른쪽 칸에서는 말풍선이 지도 밖으로 잘리므로 왼쪽에 띄운다.
-  const isLastColumn = findPosition(game.playerCell).column === BOARD_SIZE - 1;
-  showSoundBubble(game.playerCell, sound, isLastColumn ? 'from-player flipped' : 'from-player');
+  // 오른쪽 끝 두 칸에서는 말풍선이 지도 밖으로 잘리므로 왼쪽에 띄운다.
+  const isNearRightEdge = findPosition(game.playerCell).column >= BOARD_SIZE - 2;
+  showSoundBubble(game.playerCell, sound, isNearRightEdge ? 'from-player flipped' : 'from-player');
 }
 
 /** 시야 밖에서 갑자기 나타난 좀비의 머리 위에 느낌표를 띄운다. */

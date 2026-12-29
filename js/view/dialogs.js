@@ -2,9 +2,12 @@
 import { CARD_TYPES, FIRST_DAY, MAX_DIFFICULTY, SUPPLY_GOAL } from '../data/config.js';
 import { RESULT_IMAGES } from '../data/graphics.js';
 import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TITLES } from '../data/texts.js';
-import { listAllCards } from '../rules/cards.js';
+import { hasEnoughSupplies, listAllCards } from '../rules/cards.js';
 import { findNextDay } from '../rules/game.js';
 import { createElement, createImage, fillCard, getElement } from './element.js';
+
+// 받은 그림을 들고 있지 않으면 브라우저가 버려서, 판이 길어졌을 때 다시 받느라 늦게 보인다.
+const resultImages = new Map();
 
 /** 게임 상태에 맞춰 수색 보상 창이나 결과 창을 연다. */
 export function renderEventDialog(game) {
@@ -32,7 +35,7 @@ function replaceEventImage(imageSource) {
   if (previousImage.getAttribute('src') === imageSource) return;
 
   // 주소만 바꾸면 새 그림을 받는 동안 지난 결과의 그림이 남으므로 요소를 새로 만든다.
-  const image = imageSource ? createImage(imageSource) : createElement('img');
+  const image = resultImages.get(imageSource) ?? createElement('img');
   image.id = previousImage.id;
   image.hidden = imageSource === '';
   previousImage.replaceWith(image);
@@ -40,20 +43,26 @@ function replaceEventImage(imageSource) {
 
 /** 결과 그림을 미리 받아 두어 창이 열리자마자 보이게 한다. */
 export function preloadResultImages() {
-  Object.values(RESULT_IMAGES).forEach(createImage);
+  for (const source of Object.values(RESULT_IMAGES)) {
+    resultImages.set(source, createImage(source));
+  }
 }
 
 /** 수색 보상 창을 채운다. */
 function fillLootDialog(game) {
-  const buttons = ['supply', ...game.lootOffer].map(createLootButton);
+  const supplyText = hasEnoughSupplies(game) ? DIALOG_TEXTS.randomItem : CARD_TEXTS.supply.text;
+  const buttons = [
+    createLootButton('supply', supplyText),
+    ...game.lootOffer.map((cardId) => createLootButton(cardId, CARD_TEXTS[cardId].text)),
+  ];
   fillEventDialog(DIALOG_TEXTS.lootTitle, buttons);
 }
 
 /** 가져갈 카드 하나를 고르는 버튼을 만든다. */
-function createLootButton(cardId) {
+function createLootButton(cardId, text) {
   const button = createElement('button', 'card');
   button.dataset.lootCard = cardId;
-  fillCard(button, cardId);
+  fillCard(button, cardId, { text });
   return button;
 }
 
@@ -73,6 +82,23 @@ function findResultTitle(game) {
   const extraSupplies = game.supplies - SUPPLY_GOAL;
   const grade = GRADES[Math.min(extraSupplies, GRADES.length - 1)];
   return RESULT_TITLES.escaped(grade);
+}
+
+/** 걸음이 남았는데도 이동 카드를 쓸지 묻는다. */
+export function askEarlyMove(game, handIndex) {
+  const dialog = getElement('move-dialog');
+  // 확인을 누를 때 어느 카드였는지 알 수 있게 적어 둔다.
+  dialog.dataset.handIndex = handIndex;
+  getElement('move-title').textContent = DIALOG_TEXTS.movesRemain(game.movePoints);
+  placeOnBoard(dialog);
+  dialog.showModal();
+}
+
+/** 창이 지도 아래쪽 가운데에 뜨도록 지도의 위치를 CSS에 넘긴다. */
+function placeOnBoard(dialog) {
+  const board = getElement('board').getBoundingClientRect();
+  dialog.style.setProperty('--board-center', `${board.left + board.width / 2}px`);
+  dialog.style.setProperty('--board-bottom', `${board.bottom}px`);
 }
 
 /** 설정 페이지를 연다. */
@@ -118,6 +144,6 @@ export function openDeck(game) {
 function createDeckCard(cardId, allCards) {
   const count = allCards.filter((otherId) => otherId === cardId).length;
   const card = createElement('div', 'card');
-  fillCard(card, cardId, DIALOG_TEXTS.deckCount(CARD_TEXTS[cardId].name, count));
+  fillCard(card, cardId, { name: DIALOG_TEXTS.deckCount(CARD_TEXTS[cardId].name, count) });
   return card;
 }

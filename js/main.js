@@ -2,7 +2,7 @@
 import { closeIntro, playIntro } from '../intro/intro.js';
 import { FIRST_DAY, SUPPLY_GOAL } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
-import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
+import { isMoveCardEarly, pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
 import { canMoveTo, createGame, endTurn, findNextDay, isShortAtExit, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { findVisibleZombies } from './rules/zombies.js';
@@ -19,6 +19,7 @@ import {
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { coverWithDay, liftDarkness } from './view/day.js';
 import {
+  askEarlyMove,
   openDeck,
   openSettings,
   preloadResultImages,
@@ -29,7 +30,14 @@ import {
 import { playAttack } from './view/effects.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
-import { playDodge, playFootstep, playZombieSounds, showAlerts, showShortage } from './view/sounds.js';
+import {
+  playDodge,
+  playFootstep,
+  playZombieSounds,
+  showAlerts,
+  showGainedItem,
+  showShortage,
+} from './view/sounds.js';
 import { buildStage } from './view/stage.js';
 
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
@@ -154,6 +162,19 @@ function tellShortage() {
   game.message ||= MESSAGES.missingSupplies(SUPPLY_GOAL - game.supplies);
 }
 
+/** 누른 카드를 쓴다. 걸음이 남았으면 이동 카드를 헛되이 쓰지 않게 먼저 묻는다. */
+function handleCard(handIndex) {
+  if (isMoveCardEarly(game, handIndex)) askEarlyMove(game, handIndex);
+  else changeCards(playCard, handIndex);
+}
+
+/** 물어본 이동 카드를 쓴다. */
+function handleMoveConfirm() {
+  const dialog = getElement('move-dialog');
+  dialog.close();
+  changeCards(playCard, Number(dialog.dataset.handIndex));
+}
+
 /** 카드에 관한 규칙을 실행하고 화면을 고친다. 대상은 손패의 자리이거나 고른 칸이다. */
 function changeCards(action, target) {
   const usedCard = action(game, target);
@@ -222,8 +243,10 @@ function handleEventChoice(event) {
     startNewGame();
     return;
   }
-  takeLoot(game, button.dataset.lootCard);
+  const chosenCardId = button.dataset.lootCard;
+  const gainedCardId = takeLoot(game, chosenCardId);
   render();
+  if (gainedCardId !== chosenCardId) showGainedItem(game, gainedCardId);
 }
 
 /** 화면 폭이 바뀌면 지도를 내 위치에 다시 맞춘다. */
@@ -250,7 +273,7 @@ function handleKey(event) {
   if (event.repeat) return;
 
   const handIndex = Number(event.key) - 1;
-  if (game.hand[handIndex]) changeCards(playCard, handIndex);
+  if (game.hand[handIndex]) handleCard(handIndex);
   if (event.code === END_TURN_KEY) handleEndTurn();
 }
 
@@ -260,6 +283,8 @@ function connectButtons() {
     'end-turn': handleEndTurn,
     undo: handleUndo,
     escape: handleEscape,
+    'confirm-move': handleMoveConfirm,
+    'cancel-move': () => getElement('move-dialog').close(),
     'restart-game': handleRestart,
     'open-settings': () => openSettings(difficulty),
     'close-settings': () => getElement('settings-page').close(),
@@ -282,7 +307,7 @@ function connectBoardAndCards() {
   });
   getElement('hand').addEventListener('click', ({ target }) => {
     const card = target.closest('[data-hand-index]');
-    if (card) changeCards(playCard, Number(card.dataset.handIndex));
+    if (card) handleCard(Number(card.dataset.handIndex));
 
     const lock = target.closest('[data-lock-index]');
     if (lock) changeCards(toggleCardLock, Number(lock.dataset.lockIndex));
@@ -307,7 +332,6 @@ async function startWithIntro() {
   // 인트로가 끝나는 순간 게임 화면이 비치지 않게 어둠을 먼저 깔아 둔다.
   prepareGame(loadGame() ?? createGame(difficulty, day));
   await playIntro();
-  preloadResultImages();
   await beginDay();
 }
 
@@ -327,6 +351,7 @@ fillStaticTexts();
 connectButtons();
 connectBoardAndCards();
 connectPageInputs();
+preloadResultImages();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
 const hotReload = window.claude?.hot;
