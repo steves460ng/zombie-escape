@@ -90,7 +90,15 @@ export function askEarlyMove(game, handIndex) {
   // 확인을 누를 때 어느 카드였는지 알 수 있게 적어 둔다.
   dialog.dataset.handIndex = handIndex;
   getElement('move-title').textContent = DIALOG_TEXTS.movesRemain(game.movePoints);
+  placeOnBoard(dialog);
   dialog.showModal();
+}
+
+/** 창이 지도 아래쪽 가운데에 뜨도록 지도의 위치를 CSS에 넘긴다. */
+function placeOnBoard(dialog) {
+  const board = getElement('board').getBoundingClientRect();
+  dialog.style.setProperty('--board-center', `${board.left + board.width / 2}px`);
+  dialog.style.setProperty('--board-bottom', `${board.bottom}px`);
 }
 
 /** 설정 페이지를 연다. */
