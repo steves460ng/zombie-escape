@@ -24,15 +24,15 @@ export const LABELS = {
   endTurn: '턴 끝내기',
   openRules: '규칙 보기',
   useCard: '사용',
-  cancelCard: '취소',
-  difficultyTitle: '난이도 고르기',
+  keepCard: '보관',
+  difficultyTitle: '난이도',
   closeDeck: '닫기',
 };
 
 export const RULES = [
   `물자 ${SUPPLY_GOAL}개를 모아 맨 오른쪽 위 문에서 탈출하세요. 더 챙기면 등급이 오릅니다.`,
   `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 밤에는 ${NIGHT_SPAWN_BASE_TURNS}에서 난이도(1~${MAX_DIFFICULTY})를 뺀 턴마다 지도 아무 곳에나 좀비가 나타납니다.`,
-  `카드를 누르면 사용하거나 보관할 수 있습니다. 보관한 카드는 이번 턴에 잠기고 다음 턴 손패에 남습니다. 한 번에 ${KEPT_CARD_LIMIT}장까지 보관합니다.`,
+  `카드를 누르면 사용하거나 보관할 수 있습니다. 보관한 카드는 이번 턴에 잠기고 다음 턴 손패에 남습니다. 다시 누르면 보관을 취소합니다. 한 번에 ${KEPT_CARD_LIMIT}장까지 보관합니다.`,
   '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다.',
   `좀비는 ${DETECTION_RANGE}칸 안에 있는 나를 알아채고 쫓아옵니다. 벽 너머도 알아챕니다.`,
   `달리기나 전력질주로 소음을 내면 그 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
@@ -59,7 +59,7 @@ export const CARD_TEXTS = {
   crowbar: { name: '쇠지렛대', text: '다치지 않고 처치, 1회용' },
   bandage: { name: '붕대', text: '부상 1장 제거, 1회용' },
   flashlight: { name: '손전등', text: `${FLASHLIGHT_STEPS}걸음 안을 밝히고 1장 뽑기` },
-  supply: { name: '물자', text: '무거운 짐', lootText: '목표에 1개 더하지만 손패를 막는다' },
+  supply: { name: '물자', text: '무거운 짐' },
   injury: { name: '부상', text: '쓸 수 없음' },
   infection: { name: '감염', text: '쓸 수 없음' },
 };
@@ -128,30 +128,16 @@ export const MESSAGES = {
 };
 
 export const DIALOG_TEXTS = {
-  confirmMove: (movesLeft, cardName, movesAfter) =>
-    `아직 ${movesLeft}칸 움직일 수 있습니다. ${cardName} 카드를 쓰면 ${movesAfter}칸이 됩니다.`,
-  lootTitle: '하나만 가져갈 수 있다',
-  lootText: (supplies) => `물자는 ${supplies}개 모았습니다.`,
-  keepCard: (count) => `보관 (${count} / ${KEPT_CARD_LIMIT})`,
-  keptCard: '보관 중, 누르면 취소',
-  difficulty: (level) => `난이도 ${level}`,
-  difficultyText: (turns) => `밤에 ${turns}턴마다 좀비 1마리`,
+  lootTitle: '하나만 선택',
+  keptCard: '보관 중',
   deckCount: (cardName, count) => `${cardName} ×${count}`,
-  restartNew: '새 지도로 하기',
-  restartSame: '같은 지도로 다시 하기',
+  restartNew: '새 지도',
+  restartSame: '같은 지도',
 };
 
-export const RESULT_TEXTS = {
-  infected: {
-    title: '감염되었다',
-    text: `${BITE_LIMIT}번 물렸습니다. 좀비를 떼어 낼 돌과 은신을 아껴 보세요.`,
-  },
-  escaped: {
-    title: (grade) => `탈출 성공: ${grade}`,
-    dayText: (supplies, turnsLeft) => `물자 ${supplies}개를 들고 해 지기 ${turnsLeft}턴 전에 빠져나왔습니다.`,
-    nightText: (supplies, difficulty) =>
-      `물자 ${supplies}개를 들고 난이도 ${difficulty}의 밤을 뚫고 빠져나왔습니다.`,
-  },
+export const RESULT_TITLES = {
+  infected: '감염되었다',
+  escaped: (grade) => `탈출 성공: ${grade}`,
 };
 
 /** 목표보다 더 챙긴 물자 수에 따른 등급이다. 마지막 등급이 최고다. */

@@ -5,7 +5,13 @@ import { keepCard, playCard, releaseCard, takeLoot, throwStone } from './rules/c
 import { createGame, endTurn, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
-import { openCardDialog, openDeck, openDifficultyDialog, renderEventDialog } from './view/dialogs.js';
+import {
+  closeOnOutsideClick,
+  openCardDialog,
+  openDeck,
+  openDifficultyDialog,
+  renderEventDialog,
+} from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
 import { buildStage } from './view/stage.js';
@@ -198,12 +204,10 @@ function connectButtons() {
     undo: handleUndo,
     escape: handleEscape,
     'new-game': openDifficultyDialog,
-    'close-difficulty': () => getElement('difficulty-dialog').close(),
     'open-deck': () => openDeck(game),
     'close-deck': () => getElement('deck-dialog').close(),
     'use-card': () => finishCardDialog(playCard),
     'keep-card': () => finishCardDialog(keepCard),
-    'cancel-card': () => getElement('card-dialog').close(),
     'find-player': () => scrollToPlayer(game, findScrollBehavior()),
   };
 
@@ -232,6 +236,8 @@ function connectBoardAndCards() {
 
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */
 function connectPageInputs() {
+  closeOnOutsideClick(getElement('card-dialog'));
+  closeOnOutsideClick(getElement('difficulty-dialog'));
   // 보상을 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
   getElement('event-dialog').addEventListener('cancel', (event) => event.preventDefault());
   document.addEventListener('keydown', handleKey);
