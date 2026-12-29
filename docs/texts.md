@@ -19,11 +19,11 @@
 
 <!-- LABELS.openDeck -->
 
-**3.** 새 판
+**3.** 처음부터 다시하기 _(설정 화면의 버튼. 전에는 "새 판")_
 
 - 수정:
 
-<!-- LABELS.newGame -->
+<!-- DIALOG_TEXTS.restartFromFirstDay -->
 
 **4.** 설정 _(버튼이자 설정 화면의 제목)_
 
@@ -768,3 +768,11 @@
 - 수정:
 
 <!-- index.description -->
+
+## 8. 나중에 추가된 문구
+
+**125.** 한 번 더 누르면 첫날로 돌아갑니다 _(처음부터 다시하기를 한 번 눌렀을 때)_
+
+- 수정:
+
+<!-- DIALOG_TEXTS.confirmRestart -->

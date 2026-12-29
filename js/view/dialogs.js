@@ -64,7 +64,15 @@ function findResultTitle(game) {
 /** 설정 페이지를 연다. */
 export function openSettings(difficulty) {
   renderDifficultyChoices(difficulty);
+  renderRestartButton(false);
   getElement('settings-page').showModal();
+}
+
+/** 처음부터 다시하기 버튼을 그린다. 한 번 누른 뒤에는 한 번 더 누르라고 알린다. */
+export function renderRestartButton(isConfirming) {
+  const button = getElement('restart-game');
+  button.textContent = isConfirming ? DIALOG_TEXTS.confirmRestart : DIALOG_TEXTS.restartFromFirstDay;
+  button.classList.toggle('confirming', isConfirming);
 }
 
 /** 난이도 버튼을 만들고 지금 난이도를 표시한다. */

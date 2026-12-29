@@ -1,5 +1,6 @@
 // 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
 import { closeIntro, playIntro } from '../intro/intro.js';
+import { FIRST_DAY } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
 import { createGame, endTurn, findNextDay, movePlayer } from './rules/game.js';
@@ -17,7 +18,13 @@ import {
 } from './storage.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { coverWithDay, liftDarkness } from './view/day.js';
-import { openDeck, openSettings, renderDifficultyChoices, renderEventDialog } from './view/dialogs.js';
+import {
+  openDeck,
+  openSettings,
+  renderDifficultyChoices,
+  renderEventDialog,
+  renderRestartButton,
+} from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
 import { playFootstep, playZombieSounds } from './view/sounds.js';
@@ -154,6 +161,19 @@ function handleDifficultyChoice({ target }) {
   render();
 }
 
+/** 첫날부터 다시 시작한다. 버틴 날짜가 사라지므로 두 번 눌러야 한다. */
+function handleRestart({ currentTarget }) {
+  if (!currentTarget.classList.contains('confirming')) {
+    renderRestartButton(true);
+    return;
+  }
+
+  day = FIRST_DAY;
+  saveDay(day);
+  getElement('settings-page').close();
+  startNewGame();
+}
+
 /** 턴을 끝내고 화면을 고친다. */
 function handleEndTurn() {
   endTurn(game);
@@ -223,7 +243,7 @@ function connectButtons() {
     'end-turn': handleEndTurn,
     undo: handleUndo,
     escape: handleEscape,
-    'new-game': startNewGame,
+    'restart-game': handleRestart,
     'open-settings': () => openSettings(difficulty),
     'close-settings': () => getElement('settings-page').close(),
     'open-deck': () => openDeck(game),

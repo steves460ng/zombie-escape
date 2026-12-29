@@ -359,6 +359,15 @@ dialog button:disabled {
   margin: 0 0 8px;
   font-size: 18px;
 }
+#restart-game {
+  width: 100%;
+  margin-top: 32px;
+}
+#settings-page #restart-game.confirming {
+  background: var(--end-turn-background);
+  border-color: var(--end-turn-edge);
+  color: var(--bright-text);
+}
 #difficulty-choices {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
