@@ -13,6 +13,7 @@ import {
   SIGHT_RANGE,
   SIREN_DURATION,
   SUPPLY_GOAL,
+  ZOMBIE_GROWTH_DAYS,
 } from './config.js';
 
 /** index.html에서 data-text로 불러 쓰는 고정 문구다. */
@@ -39,6 +40,7 @@ export const RULES = [
   `물자 ${SUPPLY_GOAL}개를 모아 맨 오른쪽 위 문에서 탈출하세요. 더 챙기면 등급이 오릅니다.`,
   `탈출하면 하루를 버티고, 그날 얻은 카드로 덱을 정리해 다음 날로 넘어갑니다. 감염되면 첫날로 돌아갑니다. 마지막은 ${LAST_DAY}일째입니다.`,
   `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 밤에는 ${NIGHT_SPAWN_BASE_TURNS}에서 난이도(1~${MAX_DIFFICULTY})를 뺀 턴마다 지도 아무 곳에나 좀비가 나타납니다.`,
+  `${ZOMBIE_GROWTH_DAYS}일을 버틸 때마다 1/3 확률로 좀비가 한 마리 늘어납니다. 감염되면 처음 수로 돌아갑니다.`,
   `카드를 누르면 바로 사용합니다. 카드 아래 열쇠를 누르면 잠겨서 이번 턴에는 쓸 수 없고 다음 턴 손패에 남습니다. ${KEPT_CARD_LIMIT}장까지 잠글 수 있고, 다시 누르면 풀립니다.`,
   '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다. 좀비가 있는 칸도 밀치고 지나갈 수 있습니다.',
   `좀비는 ${SIGHT_RANGE}칸 안에서 벽에 가리지 않은 나를 보면 쫓아옵니다. 벽 너머에서는 눈치채지 못합니다.`,
@@ -119,7 +121,7 @@ export const TILE_TEXTS = {
 
 export const STATUS_TEXTS = {
   turns: '해 질 때까지',
-  nightSpawn: '다음 좀비까지',
+  nightSpawn: '그들이 온다...',
   supplies: '모은 물자',
   bites: '물림',
   turnCount: (count) => `${count}턴`,

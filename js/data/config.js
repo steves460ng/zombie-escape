@@ -46,6 +46,9 @@ export const ZOMBIE_TYPES = {
   runner: { steps: 2 },
 };
 export const STARTING_ZOMBIES = { normal: 6, jumper: 2, runner: 2 };
+// 이 날수를 버틸 때마다 다음 날부터 좀비가 한 마리 늘어날 수 있다. 감염되면 처음 수로 돌아간다.
+export const ZOMBIE_GROWTH_DAYS = 3;
+export const ZOMBIE_GROWTH_CHANCE = 1 / 3;
 export const STARTING_ZOMBIE_DISTANCE = 5;
 export const DEFAULT_DIFFICULTY = 1;
 export const MAX_DIFFICULTY = 5;

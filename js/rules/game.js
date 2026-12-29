@@ -17,6 +17,8 @@ import {
   STARTING_ZOMBIE_DISTANCE,
   STARTING_ZOMBIES,
   SUPPLY_GOAL,
+  ZOMBIE_GROWTH_CHANCE,
+  ZOMBIE_GROWTH_DAYS,
 } from '../data/config.js';
 import { MESSAGES } from '../data/texts.js';
 import { drawCards } from './cards.js';
@@ -25,11 +27,22 @@ import { findVisibleCells, measureDistances } from './grid.js';
 import { revealCells, ringSiren } from './map-events.js';
 import { createMaze } from './maze.js';
 import { expandCounts, shuffleItems } from './random.js';
-import { addNearbyZombie, addRandomZombie, moveZombies } from './zombies.js';
+import { addNearbyZombie, addRandomZombie, chooseZombieType, moveZombies } from './zombies.js';
 
 /** 새 게임의 전체 상태를 만든다. */
-export function createGame(difficulty = DEFAULT_DIFFICULTY, day = FIRST_DAY, deck = createStartingDeck()) {
-  const game = { difficulty, day, ...createMapState(), ...createPlayerState(deck), ...createTurnState() };
+export function createGame(
+  difficulty = DEFAULT_DIFFICULTY,
+  day = FIRST_DAY,
+  deck = createStartingDeck(),
+  extraZombieCount = 0,
+) {
+  const game = {
+    difficulty,
+    day,
+    ...createMapState(extraZombieCount),
+    ...createPlayerState(deck),
+    ...createTurnState(),
+  };
   revealCells(game, findVisibleCells(game.passages, game.playerCell));
   drawCards(game, HAND_SIZE);
   return game;
@@ -42,8 +55,13 @@ export function findNextDay({ result, day }) {
   return hasNextDay ? day + 1 : FIRST_DAY;
 }
 
+/** 하루를 버틴 뒤 좀비가 늘어나는지 정한다. */
+export function hasZombieGrowth({ day }) {
+  return day % ZOMBIE_GROWTH_DAYS === 0 && Math.random() < ZOMBIE_GROWTH_CHANCE;
+}
+
 /** 미로와 그 안에 놓인 것을 정한다. */
-function createMapState() {
+function createMapState(extraZombieCount) {
   const passages = createMaze();
   const distances = measureDistances(passages, START_CELL);
   const allCells = [...Array(CELL_COUNT).keys()];
@@ -54,16 +72,18 @@ function createMapState() {
     passages,
     lootCells: freeCells.slice(0, LOOT_COUNT),
     sirenCells: freeCells.slice(LOOT_COUNT, LOOT_COUNT + SIREN_COUNT),
-    zombies: createStartingZombies(zombieCells),
+    zombies: createStartingZombies(zombieCells, extraZombieCount),
     knownCells: [EXIT_CELL],
     triggeredSirens: [],
     ringing: null,
   };
 }
 
-/** 정해진 수의 좀비를 주어진 칸에 차례로 놓는다. */
-function createStartingZombies(zombieCells) {
-  return expandCounts(STARTING_ZOMBIES).map((type, index) => ({
+/** 정해진 수의 좀비와 그동안 늘어난 좀비를 주어진 칸에 차례로 놓는다. */
+function createStartingZombies(zombieCells, extraZombieCount) {
+  const extraTypes = Array.from({ length: extraZombieCount }, chooseZombieType);
+  const types = [...expandCounts(STARTING_ZOMBIES), ...extraTypes];
+  return types.map((type, index) => ({
     id: index,
     type,
     cell: zombieCells[index],

@@ -4,19 +4,29 @@ import { FIRST_DAY, SUPPLY_GOAL } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { isMoveCardEarly, pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
 import { addToDeck, createPack, createStartingDeck, isPackFull, removeFromDeck } from './rules/deck.js';
-import { canMoveTo, createGame, endTurn, findNextDay, isShortAtExit, movePlayer } from './rules/game.js';
+import {
+  canMoveTo,
+  createGame,
+  endTurn,
+  findNextDay,
+  hasZombieGrowth,
+  isShortAtExit,
+  movePlayer,
+} from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { findVisibleZombies } from './rules/zombies.js';
 import {
   loadDay,
   loadDeck,
   loadDifficulty,
+  loadExtraZombieCount,
   loadGame,
   loadPack,
   packGame,
   saveDay,
   saveDeck,
   saveDifficulty,
+  saveExtraZombieCount,
   saveGame,
   savePack,
   unpackGame,
@@ -55,6 +65,7 @@ let game;
 let difficulty = loadDifficulty();
 let day = loadDay();
 let deck = loadDeck();
+let extraZombieCount = loadExtraZombieCount();
 // 탈출한 뒤 다음 날로 가기 전까지만 있다.
 let pack = loadPack();
 let undoText = null;
@@ -64,7 +75,7 @@ let boardWidth = 0;
 /** 오늘의 새 지도를 어둠 속에 준비한 뒤 어둠을 걷고 시작한다. */
 async function startNewGame() {
   enterFullscreen();
-  prepareGame(createGame(difficulty, day, deck));
+  prepareGame(createGame(difficulty, day, deck, extraZombieCount));
   await beginDay();
 }
 
@@ -106,17 +117,33 @@ function render() {
   followPlayer();
 }
 
-/** 다음 판의 날짜와 덱을 저장한다. 결과 창에서 앱을 껐다 켜도 결과를 되돌릴 수 없게 바로 한다. */
+/** 다음 판의 날짜, 덱, 좀비 수를 저장한다. 결과 창에서 앱을 껐다 켜도 결과를 되돌릴 수 없게 바로 한다. */
 function recordDay() {
-  day = findNextDay(game);
-  saveDay(day);
+  const nextDay = findNextDay(game);
+  if (nextDay === FIRST_DAY) {
+    resetProgress();
+    return;
+  }
+  // 결과 창이 열린 채 화면을 다시 그려도 좀비가 늘어날 기회는 하루에 한 번이어야 한다.
+  if (day === nextDay) return;
 
-  if (day === FIRST_DAY) resetDeck();
-  else changePack(createPack(game, deck));
+  day = nextDay;
+  saveDay(day);
+  changePack(createPack(game, deck));
+  if (hasZombieGrowth(game)) changeExtraZombieCount(extraZombieCount + 1);
 }
 
-/** 첫날의 덱으로 되돌린다. */
-function resetDeck() {
+/** 그동안 늘어난 좀비 수를 바꾸고 저장한다. */
+function changeExtraZombieCount(count) {
+  extraZombieCount = count;
+  saveExtraZombieCount(count);
+}
+
+/** 날짜, 덱, 좀비 수를 첫날로 되돌린다. */
+function resetProgress() {
+  day = FIRST_DAY;
+  saveDay(day);
+  changeExtraZombieCount(0);
   deck = createStartingDeck();
   saveDeck(deck);
   changePack(null);
@@ -233,9 +260,7 @@ function handleRestart({ currentTarget }) {
     return;
   }
 
-  day = FIRST_DAY;
-  saveDay(day);
-  resetDeck();
+  resetProgress();
   getElement('settings-page').close();
   startNewGame();
 }
@@ -402,14 +427,14 @@ function connectPageInputs() {
 /** 하던 판이나 새 판을 준비해 두고 인트로를 보여 준다. */
 async function startWithIntro() {
   if (pack) {
-    showGame(createGame(difficulty, day, deck));
+    showGame(createGame(difficulty, day, deck, extraZombieCount));
     openPackPage(pack);
     await playIntroWhileLoading();
     return;
   }
 
   // 인트로가 끝나는 순간 게임 화면이 비치지 않게 어둠을 먼저 깔아 둔다.
-  prepareGame(loadGame() ?? createGame(difficulty, day, deck));
+  prepareGame(loadGame() ?? createGame(difficulty, day, deck, extraZombieCount));
   await playIntroWhileLoading();
   await beginDay();
 }

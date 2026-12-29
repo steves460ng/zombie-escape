@@ -117,6 +117,11 @@ export function addNearbyZombie(game) {
   game.message += ` ${MESSAGES.reinforcement(ZOMBIE_TEXTS[type].name)}`;
 }
 
+/** 좀비의 종류를 무작위로 고른다. */
+export function chooseZombieType() {
+  return shuffleItems(Object.keys(ZOMBIE_TYPES))[0];
+}
+
 /** 지도 아무 곳에나 좀비를 추가한다. */
 export function addRandomZombie(game) {
   const freeCells = findFreeCells(game);
@@ -135,7 +140,7 @@ function findFreeCells(game) {
 
 /** 무작위 종류의 좀비를 칸에 놓고 그 종류를 돌려준다. */
 function addZombie(game, cell) {
-  const type = shuffleItems(Object.keys(ZOMBIE_TYPES))[0];
+  const type = chooseZombieType();
 
   game.zombies.push({ id: findNextZombieId(game), type, cell, isStunned: false });
   return type;

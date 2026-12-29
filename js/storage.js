@@ -5,6 +5,7 @@ import { createStartingDeck, DECK_SIZE, isCarriedCard, isValidDeck } from './rul
 const DIFFICULTY_KEY = 'zombie-escape-difficulty';
 const DAY_KEY = 'zombie-escape-day';
 const DECK_KEY = 'zombie-escape-deck';
+const EXTRA_ZOMBIES_KEY = 'zombie-escape-extra-zombies';
 const PACK_KEY = 'zombie-escape-pack';
 const GAME_KEY = 'zombie-escape-game';
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
@@ -28,6 +29,16 @@ export function loadDay() {
 /** 며칠째인지 저장한다. */
 export function saveDay(day) {
   writeStorage(DAY_KEY, day);
+}
+
+/** 그동안 늘어난 좀비 수를 불러온다. 없거나 잘못된 값이면 0이다. */
+export function loadExtraZombieCount() {
+  return readWholeNumber(EXTRA_ZOMBIES_KEY, 0, LAST_DAY) ?? 0;
+}
+
+/** 그동안 늘어난 좀비 수를 저장한다. */
+export function saveExtraZombieCount(count) {
+  writeStorage(EXTRA_ZOMBIES_KEY, count);
 }
 
 /** 오늘 시작할 때 쓴 덱을 불러온다. 없거나 잘못된 값이면 첫날의 덱이다. */
