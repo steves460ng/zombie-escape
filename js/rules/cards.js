@@ -3,6 +3,7 @@ import {
   CARD_TYPES,
   FIGHT_BITE_CHANCE,
   FLASHLIGHT_STEPS,
+  ITEM_DROP_CHANCE,
   KEPT_CARD_LIMIT,
   REWARD_CARDS,
   REWARD_CHOICE_COUNT,
@@ -109,19 +110,34 @@ export function pickTarget(game, cell) {
   return spendCard(game, game.pickingIndex, cell);
 }
 
-/** 카드를 손에서 내고 효과를 일으킨다. 어떤 카드로 어떤 좀비를 처치했는지 돌려준다. */
+/** 카드를 손에서 내고 효과를 일으킨다. 처치한 좀비, 무기가 부서졌는지, 얻은 아이템을 돌려준다. */
 function spendCard(game, handIndex, targetCell) {
   const cardId = game.hand[handIndex];
   const zombiesBefore = game.zombies;
   game.pickingIndex = null;
   removeHandCard(game, handIndex);
-  if (!CARD_TYPES[cardId].isSingleUse) game.discardPile.push(cardId);
+  const { isSingleUse, breakChance = 0 } = CARD_TYPES[cardId];
+  const hasBroken = Math.random() < breakChance;
+  if (!isSingleUse && !hasBroken) game.discardPile.push(cardId);
 
   if (CARD_TYPES[cardId].move) applyMoveCard(game, cardId);
   else CARD_EFFECTS[cardId](game, targetCell);
 
   const killedZombie = zombiesBefore.find((zombie) => !game.zombies.includes(zombie)) ?? null;
-  return { cardId, killedZombie };
+  if (hasBroken) game.message += ` ${MESSAGES.weaponBroken(CARD_TEXTS[cardId].name)}`;
+
+  const gainedCardId = killedZombie ? dropItem(game) : null;
+  return { cardId, killedZombie, hasBroken, gainedCardId };
+}
+
+/** 처치한 좀비가 가끔 아이템을 남긴다. 얻은 카드를, 없으면 null을 돌려준다. */
+function dropItem(game) {
+  if (Math.random() >= ITEM_DROP_CHANCE) return null;
+
+  const [cardId] = shuffleItems(REWARD_CARDS);
+  game.discardPile.push(cardId);
+  game.message += ` ${MESSAGES.cardGained(CARD_TEXTS[cardId].name)}`;
+  return cardId;
 }
 
 /** 손패에서 카드 한 장을 뺀다. */

@@ -33,6 +33,8 @@ export const DODGE_CHANCE = 0.2;
 export const FOOTSTEP_CHANCE = 0.2;
 // 안 보이는 좀비가 턴마다 소리를 낼 확률이다.
 export const SOUND_CHANCE = 0.3;
+// 처치한 좀비가 아이템을 남길 확률이다.
+export const ITEM_DROP_CHANCE = 1 / 8;
 export const FIGHT_BITE_CHANCE = 1 / 3;
 // 소음은 벽 너머까지 들린다.
 export const NOISY_DETECTION_RANGE = 5;
@@ -52,15 +54,16 @@ export const NIGHT_SPAWN_BASE_TURNS = 6;
 export const REINFORCEMENT_TURNS = [12, 6];
 export const REINFORCEMENT_DISTANCE = { minimum: 4, maximum: 7 };
 
+// isSingleUse는 쓰면 사라지고, breakChance는 쓸 때마다 부서질 확률이다.
 export const CARD_TYPES = {
   walk: { move: 1 },
   run: { move: 2, isNoisy: true },
   sprint: { move: 3, isNoisy: true },
   search: {},
   hide: {},
-  fight: { isZombieRequired: true },
+  fight: { isZombieRequired: true, breakChance: 1 / 2 },
   stone: {},
-  crowbar: { isZombieRequired: true, isSingleUse: true },
+  crowbar: { isZombieRequired: true, breakChance: 1 / 3 },
   bandage: { isSingleUse: true },
   flashlight: {},
   supply: { isBlocked: true },
@@ -68,4 +71,6 @@ export const CARD_TYPES = {
   infection: { isBlocked: true },
 };
 export const STARTING_DECK = { walk: 4, run: 1, search: 3, hide: 1, fight: 1, stone: 1 };
+// 덱을 정리할 때 얻지 않아도 더 넣을 수 있는 장수다.
+export const RESERVE_CARDS = { walk: 2, search: 2 };
 export const REWARD_CARDS = ['sprint', 'crowbar', 'bandage', 'flashlight', 'stone', 'hide'];

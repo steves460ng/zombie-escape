@@ -3,6 +3,7 @@ import { BOARD_SIZE, SOUND_CHANCE } from '../data/config.js';
 import { SOUND_MILLISECONDS } from '../data/graphics.js';
 import {
   ALERT_MARK,
+  BROKEN_WEAPON,
   CARD_TEXTS,
   DODGE_SOUND,
   FOOTSTEP_SOUND,
@@ -46,6 +47,14 @@ export function showShortage(game) {
 /** 무작위로 얻은 아이템의 이름을 띄운다. */
 export function showGainedItem(game, cardId) {
   showPlayerBubble(game, GAINED_ITEM(CARD_TEXTS[cardId].name));
+}
+
+/** 무기가 부서졌거나 좀비가 아이템을 남겼으면 말풍선 하나로 알린다. */
+export function showAttackResult(game, { hasBroken, gainedCardId }) {
+  const lines = [];
+  if (hasBroken) lines.push(BROKEN_WEAPON);
+  if (gainedCardId) lines.push(GAINED_ITEM(CARD_TEXTS[gainedCardId].name));
+  if (lines.length > 0) showPlayerBubble(game, lines.join('\n'));
 }
 
 /** 플레이어 옆에 말풍선을 띄운다. */

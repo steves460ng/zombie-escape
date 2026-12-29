@@ -1,10 +1,10 @@
 // 역할: 하루를 버틴 뒤 다음 날 가져갈 덱을 고르는 규칙을 다룬다.
-import { CARD_TYPES, STARTING_DECK } from '../data/config.js';
+import { CARD_TYPES, RESERVE_CARDS, STARTING_DECK } from '../data/config.js';
 import { listAllCards } from './cards.js';
 import { expandCounts } from './random.js';
 
 const CARD_ORDER = Object.keys(CARD_TYPES);
-// 쇠지렛대나 붕대를 써서 모자란 자리는 가장 기본인 이 카드로 채운다.
+// 무기가 부서지거나 붕대를 써서 모자란 자리는 가장 기본인 이 카드로 채운다.
 const FILLER_CARD = 'walk';
 // 이 카드가 하나도 없으면 물자를 모을 수 없어 탈출할 수 없다.
 const REQUIRED_CARD = 'search';
@@ -42,7 +42,16 @@ export function createPack(game, startingDeck) {
 
   sortCards(pack.spares);
   fillDeck(pack);
+  // 새로 얻은 카드로 빈자리를 먼저 채우도록 여유분은 나중에 놓는다.
+  addReserveCards(pack);
   return pack;
+}
+
+/** 얻지 않아도 넣을 수 있는 기본 카드를 두고 갈 카드에 더한다. */
+function addReserveCards(pack) {
+  const reserveCards = expandCounts(RESERVE_CARDS).map((cardId) => ({ cardId, isNew: false }));
+  pack.spares.push(...reserveCards);
+  sortCards(pack.spares);
 }
 
 /** 써서 없어진 자리를 새로 얻은 카드로 채우고, 그래도 모자라면 기본 카드로 채운다. */
