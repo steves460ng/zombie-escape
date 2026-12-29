@@ -100,10 +100,9 @@ function createTurnState() {
   };
 }
 
-/** 해당 칸으로 지금 움직일 수 있는지 알려 준다. */
+/** 해당 칸으로 지금 움직일 수 있는지 알려 준다. 좀비가 있어도 밀치고 지나갈 수 있다. */
 export function canMoveTo(game, cell) {
   if (game.movePoints < 1 || game.result || game.lootOffer) return false;
-  if (game.zombies.some((zombie) => zombie.cell === cell)) return false;
   return game.passages[game.playerCell].includes(cell);
 }
 
@@ -134,19 +133,27 @@ function makeFootstep(game) {
   game.message = MESSAGES.footstep;
 }
 
-/** 턴을 끝내고 다음 턴을 준비한다. */
+/** 턴을 끝내고 다음 턴을 준비한다. 물리지 않고 좀비를 뿌리쳤는지 돌려준다. */
 export function endTurn(game) {
-  if (game.result || game.lootOffer) return;
+  if (game.result || game.lootOffer) return false;
 
-  const hasBitten = moveZombies(game);
-  game.message = hasBitten ? MESSAGES.bitten : MESSAGES.newTurn;
+  const { hasBitten, hasDodged } = moveZombies(game);
+  const hasEscapedBite = hasDodged && !hasBitten;
+  game.message = findTurnMessage(hasBitten, hasEscapedBite);
   discardUnlockedCards(game);
-  if (game.result) return;
+  if (game.result) return false;
 
   countDownSiren(game);
   passTime(game);
   Object.assign(game, createTurnState());
   drawCards(game, HAND_SIZE - game.hand.length);
+  return hasEscapedBite;
+}
+
+/** 턴이 끝난 결과에 맞는 안내 문구를 고른다. */
+function findTurnMessage(hasBitten, hasEscapedBite) {
+  if (hasBitten) return MESSAGES.bitten;
+  return hasEscapedBite ? MESSAGES.dodged : MESSAGES.newTurn;
 }
 
 /** 잠근 카드만 손에 남기고 나머지는 버린다. */

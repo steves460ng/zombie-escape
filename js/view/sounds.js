@@ -1,7 +1,7 @@
-// 역할: 안 보이는 좀비의 소리와 플레이어의 발소리를 말풍선으로 잠깐 띄운다.
+// 역할: 안 보이는 좀비의 소리와 플레이어가 내는 소리를 말풍선으로 잠깐 띄운다.
 import { BOARD_SIZE, SOUND_CHANCE } from '../data/config.js';
 import { SOUND_MILLISECONDS } from '../data/graphics.js';
-import { FOOTSTEP_SOUND, ZOMBIE_SOUNDS } from '../data/texts.js';
+import { DODGE_SOUND, FOOTSTEP_SOUND, ZOMBIE_SOUNDS } from '../data/texts.js';
 import { findGridNeighbors, findPosition } from '../rules/grid.js';
 import { shuffleItems } from '../rules/random.js';
 import { findVisibleZombies } from '../rules/zombies.js';
@@ -20,11 +20,21 @@ export function playZombieSounds(game) {
   for (const [cell, sound] of soundsByCell) showSoundBubble(cell, sound);
 }
 
-/** 플레이어 옆에 발소리 말풍선을 띄운다. */
+/** 걷다가 난 발소리를 띄운다. */
 export function playFootstep(game) {
+  showPlayerBubble(game, FOOTSTEP_SOUND);
+}
+
+/** 좀비를 뿌리친 소리를 띄운다. 물리지 않은 것이 고장으로 보이지 않게 한다. */
+export function playDodge(game) {
+  showPlayerBubble(game, DODGE_SOUND);
+}
+
+/** 플레이어 옆에 말풍선을 띄운다. */
+function showPlayerBubble(game, sound) {
   // 맨 오른쪽 칸에서는 말풍선이 지도 밖으로 잘리므로 왼쪽에 띄운다.
   const isLastColumn = findPosition(game.playerCell).column === BOARD_SIZE - 1;
-  showSoundBubble(game.playerCell, FOOTSTEP_SOUND, isLastColumn ? 'footstep flipped' : 'footstep');
+  showSoundBubble(game.playerCell, sound, isLastColumn ? 'from-player flipped' : 'from-player');
 }
 
 /** 안 보이는 좀비 중 이번 턴에 소리를 낼 좀비를 고른다. */

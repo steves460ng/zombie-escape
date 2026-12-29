@@ -3,7 +3,7 @@ import { closeIntro, playIntro } from '../intro/intro.js';
 import { FIRST_DAY } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
-import { createGame, endTurn, findNextDay, movePlayer } from './rules/game.js';
+import { canMoveTo, createGame, endTurn, findNextDay, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { findVisibleZombies } from './rules/zombies.js';
 import {
@@ -27,7 +27,7 @@ import {
 } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
-import { playFootstep, playZombieSounds } from './view/sounds.js';
+import { playDodge, playFootstep, playZombieSounds } from './view/sounds.js';
 import { buildStage } from './view/stage.js';
 
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
@@ -104,12 +104,12 @@ function findScrollBehavior() {
   return hasReducedMotion() ? 'instant' : 'smooth';
 }
 
-/** 누른 칸에 따라 카드의 대상을 고르거나, 좀비를 설명하거나, 움직인다. */
+/** 누른 칸에 따라 카드의 대상을 고르거나, 갈 수 없는 칸의 좀비를 설명하거나, 움직인다. */
 function handleCell(cell) {
   const zombie = findVisibleZombies(game).find((other) => other.cell === cell);
   if (game.pickingIndex !== null) {
     if (pickTarget(game, cell)) undoText = null;
-  } else if (zombie) {
+  } else if (zombie && !canMoveTo(game, cell)) {
     game.message = MESSAGES.zombieInfo(ZOMBIE_TEXTS[zombie.type]);
   } else {
     tryMove(cell);
@@ -176,10 +176,11 @@ function handleRestart({ currentTarget }) {
 
 /** 턴을 끝내고 화면을 고친다. */
 function handleEndTurn() {
-  endTurn(game);
+  const hasDodged = endTurn(game);
   undoText = null;
   render();
   playZombieSounds(game);
+  if (hasDodged) playDodge(game);
 }
 
 /** 직전 이동을 되돌린다. */
