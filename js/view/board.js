@@ -25,14 +25,20 @@ export function renderBoard(game) {
   renderLights(game);
 }
 
-/** 화면에 보여 줄 예상 경로를 고른다. 움직이지 않거나 안 보이는 좀비는 뺀다. */
+/** 화면에 보여 줄 예상 경로를 고른다. 위협이 안 되거나 안 보이는 좀비는 뺀다. */
 function findShownPlans(game) {
   if (game.isHidden || game.result) return [];
 
   const visibleZombies = findVisibleZombies(game);
   return planZombieMoves(game).filter(
-    ({ zombie, path }) => path.length > 1 && visibleZombies.includes(zombie),
+    (plan) => visibleZombies.includes(plan.zombie) && isThreatening(game, plan),
   );
+}
+
+/** 좀비가 움직이거나, 같은 칸에 서 있다가 물 수 있는지 알려 준다. */
+function isThreatening(game, { zombie, path }) {
+  const isWaitingToBite = zombie.cell === game.playerCell && !zombie.isStunned;
+  return path.length > 1 || isWaitingToBite;
 }
 
 /** 바닥 칸을 모두 그린다. */
@@ -92,7 +98,8 @@ function buildPlanMarkup({ zombie, path }) {
   const [start, ...stops] = path.map(findPlanPoint);
   const buildSegment = ZOMBIE_TYPES[zombie.type].canJump ? buildJumpSegment : buildWalkSegment;
   const segments = stops.map((stop, index) => buildSegment(index === 0 ? start : stops[index - 1], stop));
-  const end = stops.at(-1);
+  // 같은 칸에서 무는 좀비는 움직이지 않으므로 선 없이 점만 찍는다.
+  const end = stops.at(-1) ?? start;
 
   return `
     <path class="plan" d="M${start.x} ${start.y}${segments.join('')}"/>

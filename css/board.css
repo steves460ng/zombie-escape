@@ -304,3 +304,14 @@
     height: 100%;
   }
 }
+@media (max-height: 500px) and (orientation: landscape) {
+  #board-frame {
+    max-width: none;
+    height: 100%;
+    margin: 0;
+  }
+  #board {
+    aspect-ratio: auto;
+    height: 100%;
+  }
+}
