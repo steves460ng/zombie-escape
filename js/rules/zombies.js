@@ -5,6 +5,7 @@ import {
   CHASE_RANGE,
   DODGE_CHANCE,
   EXIT_CELL,
+  LOSE_TRACK_CHANCE,
   NOISY_DETECTION_RANGE,
   REINFORCEMENT_DISTANCE,
   WANDER_CHANCE,
@@ -50,6 +51,12 @@ export function hasNoticedPlayer(game, zombie) {
 
   const distance = countCellsBetween(zombie.cell, game.playerCell);
   if (zombie.isAlerted && distance <= CHASE_RANGE) return true;
+  return canHearPlayer(game, zombie);
+}
+
+/** 플레이어가 낸 소음이 좀비에게 들리는지 확인한다. */
+function canHearPlayer(game, zombie) {
+  const distance = countCellsBetween(zombie.cell, game.playerCell);
   return game.hasMadeNoise && distance <= NOISY_DETECTION_RANGE;
 }
 
@@ -61,8 +68,20 @@ export function isChasingPlayer(game, zombie) {
 /** 쫓기 시작한 좀비를 기억하고, 놓쳤으면 잊는다. 누가 움직이거나 카드를 쓸 때마다 부른다. */
 export function updateChases(game) {
   for (const zombie of game.zombies) {
+    if (isLosingTrack(game, zombie)) zombie.isAlerted = false;
     zombie.isAlerted = !game.ringing && hasNoticedPlayer(game, zombie);
   }
+}
+
+/** 쫓던 좀비가 벽에 가린 플레이어를 놓치는지 정한다. */
+function isLosingTrack(game, zombie) {
+  const isSensing = canSee(game.passages, game.playerCell, zombie.cell) || canHearPlayer(game, zombie);
+  if (!zombie.isAlerted || game.ringing || isSensing) return false;
+
+  // 한 칸 움직일 때마다 정하면 거의 늘 놓치므로 좀비마다 한 턴에 한 번만 정한다.
+  if (game.trackedZombieIds.includes(zombie.id)) return false;
+  game.trackedZombieIds.push(zombie.id);
+  return Math.random() < LOSE_TRACK_CHANCE;
 }
 
 /** 플레이어가 위치를 아는 좀비를 찾는다. 쫓아오는 좀비는 벽에 가려도 느낌표로 알 수 있다. */

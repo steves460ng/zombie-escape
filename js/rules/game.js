@@ -116,6 +116,8 @@ function createTurnState() {
     movePoints: FREE_MOVES_PER_TURN,
     hasMadeNoise: false,
     isHidden: false,
+    // 벽에 가린 나를 놓치는지 이번 턴에 이미 정한 좀비들이다.
+    trackedZombieIds: [],
     pickingIndex: null,
     litCells: [],
   };

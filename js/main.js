@@ -43,6 +43,8 @@ import {
 } from './view/dialogs.js';
 import { playAttack } from './view/effects.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
+import { loadInfectionImages } from './view/images.js';
+import { playInfection } from './view/infection.js';
 import { openPackPage, renderPackPage, shakePackCount } from './view/pack.js';
 import { enterFullscreen } from './view/fullscreen.js';
 import { showLoading } from './view/loading.js';
@@ -73,10 +75,12 @@ let undoText = null;
 let followedCell = null;
 let boardWidth = 0;
 
-/** 오늘의 새 지도를 어둠 속에 준비한 뒤 어둠을 걷고 시작한다. */
-async function startNewGame() {
+/** 오늘의 새 지도를 어둠 속에 준비하고, 좀비가 늘었으면 감염 장면을 보여 준 뒤 어둠을 걷는다. */
+async function startNewGame(hasNewZombie = false) {
   enterFullscreen();
   prepareGame(createGame(difficulty, day, deck, extraZombieCount));
+  // 장면이 끝났을 때 지도가 비치지 않게 날짜 화면 위에 겹쳐 보여 준다.
+  if (hasNewZombie) await playInfection();
   await beginDay();
 }
 
@@ -131,8 +135,14 @@ function recordDay() {
 
   day = nextDay;
   saveDay(day);
-  changePack(createPack(game, deck));
-  if (hasZombieGrowth(game)) changeExtraZombieCount(extraZombieCount + 1);
+  const hasNewZombie = hasZombieGrowth(game);
+  // 덱을 정리하다 껐다 켜도 감염 장면이 나오도록 덱과 함께 저장한다.
+  changePack({ ...createPack(game, deck), hasNewZombie });
+  if (!hasNewZombie) return;
+
+  changeExtraZombieCount(extraZombieCount + 1);
+  // 덱을 정리하는 동안 미리 받아 두면 장면이 기다림 없이 시작된다.
+  loadInfectionImages();
 }
 
 /** 그동안 늘어난 좀비 수를 바꾸고 저장한다. */
@@ -190,27 +200,26 @@ function handleCell(cell) {
 /** 플레이어를 옮기고, 취소할 수 있는 이동이면 직전 상태를 남긴다. */
 function tryMove(cell) {
   const beforeText = JSON.stringify(game);
-  const knownCount = game.knownCells.length;
-  const sirenCount = game.triggeredSirens.length;
   const seenZombies = findVisibleZombies(game);
-  const isQuietBefore = !game.hasMadeNoise;
 
   if (!movePlayer(game, cell)) {
     game.message = game.movePoints < 1 ? MESSAGES.noMoves : MESSAGES.unreachable;
     return;
   }
 
-  const hasFootstep = isQuietBefore && game.hasMadeNoise;
+  const gameBefore = JSON.parse(beforeText);
+  const hasFootstep = !gameBefore.hasMadeNoise && game.hasMadeNoise;
   if (hasFootstep) playFootstep(game);
   if (isShortAtExit(game)) tellShortage();
 
-  // 새 정보를 얻은 이동까지 취소하면 공짜 정찰이 되므로 막는다.
-  const hasNewCell = game.knownCells.length > knownCount;
-  const hasNewSiren = game.triggeredSirens.length > sirenCount;
   const hasNewZombie = findVisibleZombies(game).some((zombie) => !seenZombies.includes(zombie));
-  const hasNewInformation = hasNewCell || hasNewSiren || hasNewZombie;
-  // 발소리가 난 이동을 취소하면 소음을 없던 일로 할 수 있으므로 함께 막는다.
-  undoText = hasNewInformation || hasFootstep ? null : beforeText;
+  undoText = hasNewZombie || hasFootstep || hasNewOutcome(gameBefore) ? null : beforeText;
+}
+
+/** 이동으로 새 정보를 얻었거나 추격 판정이 났는지 확인한다. 취소하면 공짜 정찰이나 다시 뽑기가 된다. */
+function hasNewOutcome(gameBefore) {
+  const listNames = ['knownCells', 'triggeredSirens', 'trackedZombieIds'];
+  return listNames.some((name) => game[name].length > gameBefore[name].length);
 }
 
 /** 출구에 왔지만 물자가 모자라다고 알린다. */
@@ -340,11 +349,12 @@ function handlePackCard({ target }) {
 function handleNextDay() {
   if (!pack || !isPackFull(pack)) return;
 
+  const { hasNewZombie } = pack;
   deck = pack.deck.map((card) => card.cardId);
   saveDeck(deck);
   changePack(null);
   // 지난 판이 비치지 않게 다음 날의 어둠을 먼저 깔고 닫는다.
-  startNewGame();
+  startNewGame(hasNewZombie);
   getElement('pack-page').close();
 }
 
