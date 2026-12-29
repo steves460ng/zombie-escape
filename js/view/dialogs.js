@@ -4,7 +4,7 @@ import { RESULT_IMAGES } from '../data/graphics.js';
 import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TITLES } from '../data/texts.js';
 import { listAllCards } from '../rules/cards.js';
 import { findNextDay } from '../rules/game.js';
-import { createElement, fillCard, getElement } from './element.js';
+import { createElement, createImage, fillCard, getElement } from './element.js';
 
 /** 게임 상태에 맞춰 수색 보상 창이나 결과 창을 연다. */
 export function renderEventDialog(game) {
@@ -21,12 +21,26 @@ export function renderEventDialog(game) {
 
 /** 창의 제목, 그림, 버튼을 바꾼다. 그림은 없어도 된다. */
 function fillEventDialog(title, buttons, imageSource = '') {
-  const image = getElement('event-image');
-  image.hidden = imageSource === '';
-  if (imageSource) image.src = imageSource;
-
+  replaceEventImage(imageSource);
   getElement('event-title').textContent = title;
   getElement('event-choices').replaceChildren(...buttons);
+}
+
+/** 창의 그림을 바꾼다. */
+function replaceEventImage(imageSource) {
+  const previousImage = getElement('event-image');
+  if (previousImage.getAttribute('src') === imageSource) return;
+
+  // 주소만 바꾸면 새 그림을 받는 동안 지난 결과의 그림이 남으므로 요소를 새로 만든다.
+  const image = imageSource ? createImage(imageSource) : createElement('img');
+  image.id = previousImage.id;
+  image.hidden = imageSource === '';
+  previousImage.replaceWith(image);
+}
+
+/** 결과 그림을 미리 받아 두어 창이 열리자마자 보이게 한다. */
+export function preloadResultImages() {
+  Object.values(RESULT_IMAGES).forEach(createImage);
 }
 
 /** 수색 보상 창을 채운다. */

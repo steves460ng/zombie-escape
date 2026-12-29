@@ -25,6 +25,7 @@ import { coverWithDay, liftDarkness } from './view/day.js';
 import {
   openDeck,
   openSettings,
+  preloadResultImages,
   renderDifficultyChoices,
   renderEventDialog,
   renderRestartButton,
@@ -336,6 +337,7 @@ async function startWithIntro() {
   // 인트로가 끝나는 순간 게임 화면이 비치지 않게 어둠을 먼저 깔아 둔다.
   prepareGame(loadGame() ?? createGame(difficulty, day));
   await playIntro();
+  preloadResultImages();
   await beginDay();
 }
 
