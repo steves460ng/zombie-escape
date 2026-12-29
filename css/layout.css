@@ -293,10 +293,16 @@ dialog button:disabled {
   font-size: 18px;
   text-align: center;
 }
-#event-choices {
+#event-choices,
+#move-choices {
   display: flex;
   justify-content: center;
   gap: 6px;
+}
+/* 지도를 가리지 않게 손패 쪽에 띄운다. */
+#move-dialog {
+  width: 220px;
+  margin: auto auto 90px;
 }
 /* 보상 선택과 결과는 게임이 잠시 멈추는 순간이라 가운데에 크게 보여 준다. */
 #event-dialog {
@@ -316,7 +322,8 @@ dialog button:disabled {
 #event-image[hidden] {
   display: none;
 }
-#event-choices button {
+#event-choices button,
+#move-choices button {
   flex: 1;
 }
 #event-dialog h2 {

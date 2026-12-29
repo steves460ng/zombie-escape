@@ -27,6 +27,8 @@ export const LABELS = {
   openRules: '규칙 보기',
   difficultyTitle: '난이도',
   closeDeck: '닫기',
+  confirm: '확인',
+  cancel: '취소',
 };
 
 export const RULES = [
@@ -158,6 +160,7 @@ export const MESSAGES = {
 };
 
 export const DIALOG_TEXTS = {
+  movesRemain: (count) => `아직 ${count}칸 남음`,
   lootTitle: '하나만 선택',
   randomItem: '무작위 아이템',
   lockCard: (cardName) => `${cardName} 보관`,

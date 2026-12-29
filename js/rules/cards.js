@@ -74,6 +74,13 @@ export function findCardProblem(game, cardId) {
   return '';
 }
 
+/** 걸음이 남았는데 이동 카드를 쓰려는 것인지 알려 준다. */
+export function isMoveCardEarly(game, handIndex) {
+  const cardId = game.hand[handIndex];
+  const canPlay = cardId && !game.result && !game.lootOffer && !game.lockedIndexes.includes(handIndex);
+  return Boolean(canPlay && CARD_TYPES[cardId].move && game.movePoints > 0);
+}
+
 /** 손패의 카드를 쓴다. 실제로 썼으면 쓴 결과를, 아니면 null을 돌려준다. */
 export function playCard(game, handIndex) {
   const cardId = game.hand[handIndex];

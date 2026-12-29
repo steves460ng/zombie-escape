@@ -79,6 +79,15 @@ function findResultTitle(game) {
   return RESULT_TITLES.escaped(grade);
 }
 
+/** 걸음이 남았는데도 이동 카드를 쓸지 묻는다. */
+export function askEarlyMove(game, handIndex) {
+  const dialog = getElement('move-dialog');
+  // 확인을 누를 때 어느 카드였는지 알 수 있게 적어 둔다.
+  dialog.dataset.handIndex = handIndex;
+  getElement('move-title').textContent = DIALOG_TEXTS.movesRemain(game.movePoints);
+  dialog.showModal();
+}
+
 /** 설정 페이지를 연다. */
 export function openSettings(difficulty) {
   renderDifficultyChoices(difficulty);
