@@ -5,6 +5,8 @@
   --page-background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .48 0 0 0 0 .42 0 0 0 .5 -.08'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")
     #1d1e1b;
   --alert-text: #ff9a8d;
+  --day-darkness: #050404;
+  --day-mark: #cfc4ab;
   --board-background: #0b0c0a;
   --floating-button: #22241fe6;
   --field-edge: #57503f;
@@ -44,7 +46,9 @@
   --card-shadow: #0009;
   --bright-text: #fff;
   --selected-edge: #d8402c;
-  --kept-edge: #2b7480;
+  --bubble-background: #efe6d2;
+  --lock-color: #ffcf4d;
+  --key-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M7 6a6 6 0 1 0 5.7 8H15v3h3v-3h1.5v3H23v-7H12.700A6 6 0 0 0 7 6Zm0 3.800a2.200 2.200 0 1 1 0 4.400a2.200 2.200 0 0 1 0-4.400Z'/%3E%3C/svg%3E");
   --primary-background: #2b7480;
   --dark-text: #1a1814;
   --light-text: #e9dfca;

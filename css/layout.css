@@ -137,12 +137,47 @@ header button {
   background: var(--card-disabled-background);
   cursor: not-allowed;
 }
-.card.kept img {
+.hand-slot {
+  display: grid;
+  grid-template-rows: 1fr 40px;
+  gap: 6px;
+}
+.card.unusable {
+  opacity: 0.55;
+}
+.card.locked {
+  opacity: 1;
+  outline: 3px solid var(--lock-color);
+  outline-offset: -3px;
+}
+.card.locked img {
   filter: grayscale(1) brightness(0.6);
 }
-.card.kept {
-  outline: 3px dashed var(--kept-edge);
-  outline-offset: -3px;
+.lock {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 8px;
+  background: var(--button-background);
+  border: 1px solid var(--button-edge);
+}
+.lock::before {
+  content: '';
+  width: 24px;
+  height: 24px;
+  background: var(--light-text);
+  -webkit-mask: var(--key-icon) center / contain no-repeat;
+  mask: var(--key-icon) center / contain no-repeat;
+}
+.lock[aria-pressed='true'] {
+  background: var(--lock-color);
+}
+.lock[aria-pressed='true']::before {
+  background: var(--dark-text);
+}
+.lock:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 .card.selected {
   outline: 4px solid var(--selected-edge);
@@ -258,17 +293,46 @@ dialog button:disabled {
   font-size: 18px;
   text-align: center;
 }
-#card-dialog {
-  margin: 0;
-}
-#card-dialog[open],
 #event-choices {
   display: flex;
   justify-content: center;
   gap: 6px;
 }
+/* 보상 선택과 결과는 게임이 잠시 멈추는 순간이라 가운데에 크게 보여 준다. */
+#event-dialog {
+  width: min(512px, calc(100vw - 16px));
+  margin: auto;
+}
+#event-image {
+  display: block;
+  width: 100%;
+  /* 그림을 받는 동안 창 크기가 바뀌지 않게 자리를 잡아 둔다. */
+  aspect-ratio: 6 / 5;
+  max-height: 55svh;
+  object-fit: cover;
+  margin-bottom: 8px;
+  border-radius: 8px;
+}
+#event-image[hidden] {
+  display: none;
+}
+#event-choices button {
+  flex: 1;
+}
+#event-dialog h2 {
+  font-size: 28px;
+}
 #event-choices .card {
-  width: 76px;
+  min-height: 310px;
+}
+#event-choices .card img {
+  max-height: none;
+}
+#event-choices .card b {
+  font-size: 21px;
+}
+#event-choices .card small {
+  font-size: 18px;
 }
 /* 설정은 창이 아니라 화면 전체를 쓰는 페이지로 보여 준다. */
 #settings-page {
@@ -362,17 +426,13 @@ dialog button:disabled {
     grid-template-rows: auto minmax(0, 1fr);
     align-content: stretch;
   }
-  /* 결과와 보상 창은 지도 대신 손패 위에 겹친다. */
-  #event-dialog {
-    margin-bottom: 72px;
-  }
   #hand {
     grid-template-columns: repeat(5, 1fr);
     /* 카드를 쓸 때마다 지도 크기가 바뀌지 않도록 자리를 남겨 둔다. */
-    min-height: 158px;
+    min-height: 190px;
   }
-  .card img {
-    aspect-ratio: 1.25;
+  #hand .card img {
+    aspect-ratio: 1.4;
   }
 }
 nav {

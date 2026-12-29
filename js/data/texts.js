@@ -1,10 +1,11 @@
 // 역할: 화면에 나오는 모든 문구를 모아 둔다. 문구 수정과 번역은 이 파일에서만 한다.
 import {
   BITE_LIMIT,
-  DETECTION_RANGE,
   DAYLIGHT_TURNS,
   FLASHLIGHT_STEPS,
+  FOOTSTEP_CHANCE,
   KEPT_CARD_LIMIT,
+  LAST_DAY,
   MAX_DIFFICULTY,
   NIGHT_SPAWN_BASE_TURNS,
   NOISY_DETECTION_RANGE,
@@ -24,29 +25,31 @@ export const LABELS = {
   undo: '방금 이동 취소',
   endTurn: '턴 끝내기',
   openRules: '규칙 보기',
-  useCard: '사용',
-  keepCard: '보관',
   difficultyTitle: '난이도',
   closeDeck: '닫기',
 };
 
 export const RULES = [
   `물자 ${SUPPLY_GOAL}개를 모아 맨 오른쪽 위 문에서 탈출하세요. 더 챙기면 등급이 오릅니다.`,
+  `탈출하면 하루를 버티고 다음 날로 넘어갑니다. 감염되면 첫날로 돌아갑니다. 마지막은 ${LAST_DAY}일째입니다.`,
   `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 밤에는 ${NIGHT_SPAWN_BASE_TURNS}에서 난이도(1~${MAX_DIFFICULTY})를 뺀 턴마다 지도 아무 곳에나 좀비가 나타납니다.`,
-  `카드를 누르면 사용하거나 보관할 수 있습니다. 보관한 카드는 이번 턴에 잠기고 다음 턴 손패에 남습니다. 다시 누르면 보관을 취소합니다. 한 번에 ${KEPT_CARD_LIMIT}장까지 보관합니다.`,
+  `카드를 누르면 바로 사용합니다. 카드 아래 열쇠를 누르면 잠겨서 이번 턴에는 쓸 수 없고 다음 턴 손패에 남습니다. ${KEPT_CARD_LIMIT}장까지 잠글 수 있고, 다시 누르면 풀립니다.`,
   '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다.',
-  `좀비는 ${DETECTION_RANGE}칸 안에 있는 나를 알아채고 쫓아옵니다. 벽 너머도 알아챕니다.`,
-  `달리기나 전력질주로 소음을 내면 그 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
-  '붉은 선은 나를 알아챈 좀비가 갈 길입니다. 붉은 칸에서 턴을 끝내면 물립니다.',
+  `좀비는 ${SIGHT_RANGE}칸 안에서 벽에 가리지 않은 나를 보면 쫓아옵니다. 벽 너머에서는 눈치채지 못합니다.`,
+  `달리기나 전력질주로 소음을 내면 그 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 벽 너머에서도 알아챕니다.`,
+  `그냥 걸어도 한 칸마다 ${FOOTSTEP_CHANCE * 100}% 확률로 발소리가 나고, 달리기와 똑같이 들립니다.`,
+  `좀비는 ${SIGHT_RANGE}칸 안에 있고 벽에 가리지 않아야 보입니다. 안 보이는 좀비는 가끔 소리를 내고, 그 근처에 말풍선이 잠깐 뜹니다.`,
+  '붉은 선은 나를 알아챈 좀비 중 보이는 좀비가 갈 길입니다. 붉은 칸에서 턴을 끝내면 물립니다.',
   `${BITE_LIMIT}번 물리면 끝납니다. 은신하면 그 턴에는 물리지 않습니다.`,
   '상자가 있는 칸에서 수색하면 물자와 새 카드 중 하나만 가져갑니다.',
+  '몽둥이나 쇠지렛대를 쓸 때 옆에 좀비가 여러 칸 있으면 노란 칸 중 하나를 눌러 공격합니다. 카드를 다시 누르면 취소합니다.',
   '물자, 부상, 감염은 쓸 수 없는 카드로 덱에 섞여 손패를 막습니다.',
   '일반좀비는 한 턴에 1칸, 붉은 옷의 질주좀비는 2칸 움직입니다.',
   '점프좀비는 체스의 나이트처럼 벽을 넘어 움직입니다.',
   `싸이렌 칸을 처음 밟으면 저절로 울립니다. ${SIREN_DURATION}턴 동안 거리에 상관없이 모든 좀비가 평소 속도로 그쪽으로 갑니다.`,
   `돌은 ${SIGHT_RANGE}칸 안에 있고 벽에 가리지 않은 싸이렌에만 던질 수 있습니다.`,
   '지도는 손가락이나 마우스로 끌어서 둘러볼 수 있습니다.',
-  'PC에서는 방향키로 이동하고, 숫자키로 카드를 고르고, T로 턴을 끝냅니다.',
+  'PC에서는 방향키로 이동하고, 숫자키로 카드를 쓰고, T로 턴을 끝냅니다.',
 ];
 
 export const CARD_TEXTS = {
@@ -70,6 +73,16 @@ export const ZOMBIE_TEXTS = {
   jumper: { name: '점프좀비', text: '나이트 점프' },
   runner: { name: '질주좀비', text: '2칸 이동' },
 };
+
+/** 안 보이는 좀비가 내는 소리다. 소리로 종류를 짐작할 수 있다. */
+export const ZOMBIE_SOUNDS = {
+  normal: '덜그덕!',
+  jumper: '쿵!',
+  runner: '타다닥!',
+};
+
+/** 플레이어가 발소리를 냈을 때 나오는 말풍선이다. */
+export const FOOTSTEP_SOUND = '저벅!';
 
 /** 화면 낭독기가 읽는 칸 설명이다. */
 export const TILE_TEXTS = {
@@ -108,12 +121,14 @@ export const MESSAGES = {
   start: '점선 칸을 눌러 움직이세요. 출구는 지도 맨 오른쪽 위에 있습니다.',
   movesLeft: (count) => `${count}칸 더 움직일 수 있습니다.`,
   noise: `소리가 났다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
+  footstep: `발소리가 났다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
   noMoves: '이동력이 없습니다. 이동 카드를 쓰거나 턴을 끝내세요.',
   unreachable: '점선이 있는 옆 칸으로만 움직일 수 있습니다.',
   sirenTrap: '싸이렌이 울렸다! 좀비가 몰려오기 전에 이 칸을 벗어나세요.',
   sirenThrown: `싸이렌이 울린다. ${SIREN_DURATION}턴 동안 좀비가 그쪽으로 달려갑니다.`,
   pickSiren: '울릴 싸이렌 칸을 누르세요.',
-  cancelStone: '돌 던지기를 취소했습니다.',
+  pickZombie: '공격할 좀비 칸을 누르세요.',
+  cancelPicking: '대상 고르기를 취소했습니다.',
   hidden: '숨을 죽였다. 이번 턴에는 물리지 않습니다.',
   flashlight: `${FLASHLIGHT_STEPS}걸음 안을 밝히고 카드 1장을 뽑았습니다.`,
   killed: '좀비를 처치했습니다.',
@@ -130,11 +145,14 @@ export const MESSAGES = {
 
 export const DIALOG_TEXTS = {
   lootTitle: '하나만 선택',
-  keptCard: '보관 중',
+  lockCard: (cardName) => `${cardName} 보관`,
   deckCount: (cardName, count) => `${cardName} ×${count}`,
-  restartNew: '새 지도',
-  restartSame: '같은 지도',
+  nextDay: '오늘도 생존',
+  restart: '게임 다시 하기',
 };
+
+/** 판을 시작할 때 어둠 속에 보이는 날짜다. */
+export const DAY_TITLE = (day) => `DAY ${day}`;
 
 export const RESULT_TITLES = {
   infected: '감염되었다',

@@ -4,8 +4,11 @@ import {
   DAYLIGHT_TURNS,
   DEFAULT_DIFFICULTY,
   EXIT_CELL,
+  FIRST_DAY,
+  FOOTSTEP_CHANCE,
   FREE_MOVES_PER_TURN,
   HAND_SIZE,
+  LAST_DAY,
   LOOT_COUNT,
   NIGHT_SPAWN_BASE_TURNS,
   REINFORCEMENT_TURNS,
@@ -25,11 +28,18 @@ import { expandCounts, shuffleItems } from './random.js';
 import { addNearbyZombie, addRandomZombie, moveZombies } from './zombies.js';
 
 /** 새 게임의 전체 상태를 만든다. */
-export function createGame(difficulty = DEFAULT_DIFFICULTY) {
-  const game = { difficulty, ...createMapState(), ...createPlayerState(), ...createTurnState() };
+export function createGame(difficulty = DEFAULT_DIFFICULTY, day = FIRST_DAY) {
+  const game = { difficulty, day, ...createMapState(), ...createPlayerState(), ...createTurnState() };
   revealCells(game, findVisibleCells(game.passages, game.playerCell));
   drawCards(game, HAND_SIZE);
   return game;
+}
+
+/** 끝난 판의 결과에 따라 다음 판이 며칠째인지 정한다. */
+export function findNextDay({ result, day }) {
+  // 엔딩이 생기기 전까지는 마지막 날에 탈출해도 첫날부터 다시 시작한다.
+  const hasNextDay = result === 'escaped' && day < LAST_DAY;
+  return hasNextDay ? day + 1 : FIRST_DAY;
 }
 
 /** 미로와 그 안에 놓인 것을 정한다. */
@@ -69,7 +79,7 @@ function createPlayerState() {
     supplies: 0,
     drawPile: shuffleItems(expandCounts(STARTING_DECK)),
     hand: [],
-    keptCards: [],
+    lockedIndexes: [],
     discardPile: [],
     lootOffer: null,
     result: null,
@@ -81,7 +91,13 @@ function createPlayerState() {
 
 /** 턴마다 처음으로 돌아가는 값을 만든다. */
 function createTurnState() {
-  return { movePoints: FREE_MOVES_PER_TURN, hasMadeNoise: false, isHidden: false, isPickingSiren: false };
+  return {
+    movePoints: FREE_MOVES_PER_TURN,
+    hasMadeNoise: false,
+    isHidden: false,
+    pickingIndex: null,
+    litCells: [],
+  };
 }
 
 /** 해당 칸으로 지금 움직일 수 있는지 알려 준다. */
@@ -99,6 +115,7 @@ export function movePlayer(game, cell) {
   game.movePoints--;
   game.message = '';
   revealCells(game, findVisibleCells(game.passages, cell));
+  makeFootstep(game);
 
   const isNewSiren = game.sirenCells.includes(cell) && !game.triggeredSirens.includes(cell);
   if (isNewSiren) {
@@ -108,21 +125,41 @@ export function movePlayer(game, cell) {
   return true;
 }
 
+/** 걸을 때 가끔 발소리를 내어 달리기와 같은 소음을 남긴다. */
+function makeFootstep(game) {
+  // 이미 시끄러운 턴에는 발소리가 더 나도 달라지는 것이 없다.
+  if (game.hasMadeNoise || Math.random() >= FOOTSTEP_CHANCE) return;
+
+  game.hasMadeNoise = true;
+  game.message = MESSAGES.footstep;
+}
+
 /** 턴을 끝내고 다음 턴을 준비한다. */
 export function endTurn(game) {
   if (game.result || game.lootOffer) return;
 
   const hasBitten = moveZombies(game);
   game.message = hasBitten ? MESSAGES.bitten : MESSAGES.newTurn;
-  game.discardPile.push(...game.hand);
-  game.hand = game.keptCards;
-  game.keptCards = [];
+  discardUnlockedCards(game);
   if (game.result) return;
 
   countDownSiren(game);
   passTime(game);
   Object.assign(game, createTurnState());
   drawCards(game, HAND_SIZE - game.hand.length);
+}
+
+/** 잠근 카드만 손에 남기고 나머지는 버린다. */
+function discardUnlockedCards(game) {
+  const isLocked = (_, index) => game.lockedIndexes.includes(index);
+  const lockedCards = game.hand.filter(isLocked);
+  const unlockedCards = game.hand.filter((cardId, index) => !isLocked(cardId, index));
+
+  game.discardPile.push(...unlockedCards);
+  game.hand = lockedCards;
+  game.lockedIndexes = [];
+  // 고르던 카드도 버렸으므로 고르기를 끝낸다. 물려서 끝난 판도 여기까지는 온다.
+  game.pickingIndex = null;
 }
 
 /** 낮에는 해 질 때까지의 턴을 줄이고, 밤에는 지난 턴을 세며 때맞춰 좀비를 부른다. */

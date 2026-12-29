@@ -16,8 +16,16 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/board.css" />
+    <link rel="stylesheet" href="css/day.css" />
+    <link rel="stylesheet" href="intro/intro.css" />
   </head>
   <body>
+    <!-- 게임 화면이 잠깐 비쳤다가 인트로가 덮는 일이 없도록 처음부터 열어 둔다. -->
+    <dialog id="intro" open>
+      <div id="intro-stage" aria-hidden="true"></div>
+      <button id="intro-skip"></button>
+    </dialog>
+
     <main>
       <div id="screen">
         <header>
@@ -39,6 +47,7 @@
                     <div id="stage" aria-hidden="true"></div>
                     <div id="alarm" aria-hidden="true" hidden></div>
                     <div id="light" aria-hidden="true"></div>
+                    <div id="sounds" aria-hidden="true"></div>
                     <svg id="plans" aria-hidden="true"></svg>
                   </div>
                 </div>
@@ -63,13 +72,16 @@
       </details>
     </main>
 
+    <dialog id="day-screen">
+      <div id="day-label">
+        <h2 id="day-title"></h2>
+        <div id="day-marks" aria-hidden="true"></div>
+      </div>
+    </dialog>
     <dialog id="event-dialog" class="compact">
       <h2 id="event-title"></h2>
+      <img id="event-image" alt="" hidden />
       <div id="event-choices"></div>
-    </dialog>
-    <dialog id="card-dialog" class="compact">
-      <button id="use-card" class="primary" data-text="useCard"></button>
-      <button id="keep-card" data-text="keepCard"></button>
     </dialog>
     <dialog id="settings-page">
       <div class="settings-header">

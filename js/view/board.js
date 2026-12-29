@@ -1,10 +1,10 @@
 // 역할: 바닥 칸, 불빛, 좀비의 예상 경로를 그리고 지도를 스크롤한다.
 import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.js';
 import { TILE_TEXTS, ZOMBIE_TEXTS } from '../data/texts.js';
-import { findThrowTargets } from '../rules/cards.js';
+import { findPickTargets } from '../rules/cards.js';
 import { canMoveTo } from '../rules/game.js';
 import { CELL_CENTER, findPosition } from '../rules/grid.js';
-import { planZombieMoves } from '../rules/zombies.js';
+import { findVisibleZombies, planZombieMoves } from '../rules/zombies.js';
 import { createElement, getElement, placeAtCell } from './element.js';
 import { renderActors, renderItems } from './stage.js';
 
@@ -25,10 +25,14 @@ export function renderBoard(game) {
   renderLights(game);
 }
 
-/** 화면에 보여 줄 예상 경로를 고른다. 움직이지 않는 좀비는 뺀다. */
+/** 화면에 보여 줄 예상 경로를 고른다. 움직이지 않거나 안 보이는 좀비는 뺀다. */
 function findShownPlans(game) {
   if (game.isHidden || game.result) return [];
-  return planZombieMoves(game).filter((plan) => plan.path.length > 1);
+
+  const visibleZombies = findVisibleZombies(game);
+  return planZombieMoves(game).filter(
+    ({ zombie, path }) => path.length > 1 && visibleZombies.includes(zombie),
+  );
 }
 
 /** 바닥 칸을 모두 그린다. */
@@ -36,20 +40,20 @@ function renderTiles(game, plans) {
   const marks = {
     knownCells: new Set(game.knownCells),
     dangerCells: new Set(plans.flatMap((plan) => plan.path)),
-    throwCells: new Set(game.isPickingSiren ? findThrowTargets(game) : []),
+    pickCells: new Set(findPickTargets(game)),
   };
   const tiles = Array.from({ length: CELL_COUNT }, (_, cell) => createTile(game, cell, marks));
   getElement('tiles').replaceChildren(...tiles);
 }
 
 /** 바닥 칸 하나를 만든다. */
-function createTile(game, cell, { knownCells, dangerCells, throwCells }) {
+function createTile(game, cell, { knownCells, dangerCells, pickCells }) {
   const tile = createElement('button', 'tile');
   tile.dataset.cell = cell;
   tile.classList.toggle('fogged', !knownCells.has(cell));
   tile.classList.toggle('danger', dangerCells.has(cell));
   tile.classList.toggle('target', canMoveTo(game, cell));
-  tile.classList.toggle('pick', throwCells.has(cell));
+  tile.classList.toggle('pick', pickCells.has(cell));
   tile.ariaLabel = describeTile(game, cell, knownCells.has(cell), dangerCells.has(cell));
   return tile;
 }
@@ -57,7 +61,7 @@ function createTile(game, cell, { knownCells, dangerCells, throwCells }) {
 /** 화면 낭독기가 읽을 칸 설명을 만든다. */
 function describeTile(game, cell, isKnown, isDangerous) {
   const { row, column } = findPosition(cell);
-  const zombie = game.zombies.find((other) => other.cell === cell);
+  const zombie = findVisibleZombies(game).find((other) => other.cell === cell);
   const parts = [TILE_TEXTS.position(row + 1, column + 1)];
 
   parts.push(isKnown ? TILE_TEXTS[findItemName(game, cell)] : TILE_TEXTS.unknown);

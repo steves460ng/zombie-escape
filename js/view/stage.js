@@ -1,7 +1,17 @@
 // 역할: 바닥 위에 서 있는 벽, 물건, 인물 그림을 그린다.
 import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.js';
-import { DEPTHS, FLOOR, SPRITES, STEP_HEIGHTS, STEP_MILLISECONDS } from '../data/graphics.js';
+import {
+  DEPTHS,
+  FLOOR,
+  DAWN_MILLISECONDS,
+  DAY_HOLD_MILLISECONDS,
+  SOUND_MILLISECONDS,
+  SPRITES,
+  STEP_HEIGHTS,
+  STEP_MILLISECONDS,
+} from '../data/graphics.js';
 import { DOWN, findOffsetCell, findPosition, NO_CELL, RIGHT } from '../rules/grid.js';
+import { findVisibleZombies } from '../rules/zombies.js';
 import {
   createElement,
   createImage,
@@ -18,6 +28,7 @@ const OVERLAP_SHIFTS = [-0.36, 0, 0.36];
 /** 새 지도의 바닥, 벽, 물건을 놓는다. */
 export function buildStage(game) {
   getElement('stage').replaceChildren();
+  shareSettingsWithStyles();
   layFloor();
   buildOuterWalls();
   for (let cell = 0; cell < CELL_COUNT; cell++) buildInnerWalls(game, cell);
@@ -26,11 +37,18 @@ export function buildStage(game) {
   buildItem('exit', EXIT_CELL);
 }
 
+/** 지도 크기와 움직임 시간을 CSS에 넘긴다. 같은 값을 두 곳에 적지 않기 위해서다. */
+function shareSettingsWithStyles() {
+  const pageStyle = document.documentElement.style;
+  pageStyle.setProperty('--board-size', BOARD_SIZE);
+  pageStyle.setProperty('--step-duration', `${STEP_MILLISECONDS}ms`);
+  pageStyle.setProperty('--sound-duration', `${SOUND_MILLISECONDS}ms`);
+  pageStyle.setProperty('--day-hold', `${DAY_HOLD_MILLISECONDS}ms`);
+  pageStyle.setProperty('--dawn-duration', `${DAWN_MILLISECONDS}ms`);
+}
+
 /** 바닥 그림을 칸 크기에 맞춰 깐다. */
 function layFloor() {
-  // CSS의 칸 크기 계산이 설정 파일의 지도 크기를 따르게 한다.
-  document.documentElement.style.setProperty('--board-size', BOARD_SIZE);
-
   const field = getElement('field');
   const imagePercent = (FLOOR.cellsPerImage / BOARD_SIZE) * 100;
   field.style.backgroundImage = `url(${FLOOR.source})`;
@@ -89,10 +107,11 @@ export function renderItems(game) {
   }
 }
 
-/** 플레이어와 좀비를 그린다. */
+/** 플레이어와 눈에 보이는 좀비를 그린다. */
 export function renderActors(game) {
-  removeMissingZombies(game);
-  game.zombies.forEach((zombie, index) => renderZombie(game, zombie, index));
+  const visibleZombies = findVisibleZombies(game);
+  removeMissingZombies(visibleZombies);
+  visibleZombies.forEach((zombie, index) => renderZombie(game, zombie, index));
 
   const player = findOrCreateActor(PLAYER_ELEMENT_ID, 'player', game.playerCell);
   player.classList.toggle('hidden', game.isHidden);
@@ -100,9 +119,9 @@ export function renderActors(game) {
   player.style.zIndex = findPosition(game.playerCell).row * DEPTHS.perRow + DEPTHS.player;
 }
 
-/** 처치된 좀비의 그림을 치운다. */
-function removeMissingZombies(game) {
-  const activeIds = new Set([PLAYER_ELEMENT_ID, ...game.zombies.map(findZombieElementId)]);
+/** 처치됐거나 시야에서 벗어난 좀비의 그림을 치운다. */
+function removeMissingZombies(visibleZombies) {
+  const activeIds = new Set([PLAYER_ELEMENT_ID, ...visibleZombies.map(findZombieElementId)]);
   for (const actor of getElement('stage').querySelectorAll('.actor')) {
     if (!activeIds.has(actor.id)) actor.remove();
   }

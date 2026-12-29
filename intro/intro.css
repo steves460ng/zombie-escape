@@ -1,0 +1,529 @@
+/* 역할: 인트로의 색, 모양, 움직임을 정한다. 장면 구성은 scenes.js에 있다. */
+#intro {
+  --intro-black: #050404;
+  --intro-button: #f3e9d4;
+  --intro-shadow: #000c;
+  --skip-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5L12 12L3 19ZM12 5L21 12L12 19Z'/%3E%3C/svg%3E");
+  --intro-card-edge: #cdbf9f;
+  --chosen-card-glow: #ffcf4d;
+  --eye-glow: radial-gradient(circle, #120a00 0 8%, #fff3a6 10% 24%, #ffb52e99 30%, #0000 70%);
+  --night-sky: linear-gradient(#0d0b14, #3b1418 58%, #8a2a1a);
+  --blood-sky: radial-gradient(circle at 50% 60%, #a32215, #3a0a08 45%, #0a0404 80%);
+  --moon: radial-gradient(circle at 40% 38%, #ffe9c4, #e8b98a 55%, #c98a5f);
+  --moon-glow: #ffb07a66;
+  --torch-glow-color: radial-gradient(#ffd48a59, #ffbb5e1f 45%, #0000 68%);
+  --torch-beam-color: linear-gradient(90deg, #fff0bccc, #ffe09a33 60%, #0000);
+  --table-light: radial-gradient(#5a4a2f, #1c1710 45%, #0000 68%);
+  --siren-light: conic-gradient(#ff2a12c0, #0000 16% 50%, #ff2a12c0 50%, #0000 66%);
+  --sound-ring: #ff6a4d;
+  --door-light: linear-gradient(#f4fff9, #a8ffd6);
+  --flood: #f4fff9;
+  --exit-glow: radial-gradient(#4dffb866, #1d8a5f33 40%, #0000 66%);
+
+  /* 좁은 쪽에 맞춰 줄여, 세로 화면과 가로 화면 모두에서 구도가 잘리지 않게 한다. */
+  --unit: min(1vw, 0.55dvh);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--intro-black);
+}
+#intro-stage,
+.intro-scene,
+.is-full,
+.is-full > * {
+  position: absolute;
+  inset: 0;
+}
+#intro-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#intro-skip {
+  position: absolute;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 52px;
+  height: 44px;
+  border: 1px solid var(--intro-button);
+  border-radius: 8px;
+  background: var(--intro-black);
+}
+#intro-skip::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  background: var(--intro-button);
+  mask: var(--skip-icon) center / contain no-repeat;
+}
+
+/* 층의 위치 */
+.intro-scene {
+  animation: intro-scene var(--scene-length) linear both;
+}
+.intro-layer {
+  position: absolute;
+  animation: var(--length) ease-out var(--start) both;
+}
+.is-placed {
+  left: calc(50% + var(--x) * var(--unit));
+  top: calc(50% + var(--y) * var(--unit));
+  width: calc(var(--width) * var(--unit));
+  translate: -50% -50%;
+  rotate: var(--turn);
+}
+.is-placed > img {
+  display: block;
+  width: 100%;
+}
+/* 넓은 화면에서도 끊기지 않게 양옆으로 넉넉히 늘려 반복한다. */
+.is-backdrop {
+  left: -10%;
+  right: -10%;
+  top: calc(50% + (var(--y) - var(--height) / 2) * var(--unit));
+  bottom: 0;
+}
+.is-backdrop > * {
+  height: 100%;
+  background: bottom left / auto calc(var(--height) * var(--unit)) repeat-x;
+}
+
+/* 카드 모양 */
+.style-card {
+  border: calc(0.8 * var(--unit)) solid var(--intro-card-edge);
+  border-radius: calc(2.4 * var(--unit));
+  box-shadow: 0 calc(1 * var(--unit)) calc(4 * var(--unit)) var(--intro-shadow);
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+}
+
+/* 도형 */
+.is-placed > [class*='shape-'] {
+  aspect-ratio: 1;
+}
+.shape-night-sky {
+  background: var(--night-sky);
+}
+.shape-blood-sky {
+  background: var(--blood-sky);
+}
+.shape-moon {
+  border-radius: 50%;
+  background: var(--moon);
+  box-shadow: 0 0 calc(16 * var(--unit)) var(--moon-glow);
+}
+.shape-eyes {
+  background:
+    var(--eye-glow) left / 50% 100% no-repeat,
+    var(--eye-glow) right / 50% 100% no-repeat;
+}
+.is-placed > .shape-eyes {
+  aspect-ratio: 2;
+}
+.shape-torch-glow {
+  background: var(--torch-glow-color);
+}
+.shape-torch-beam {
+  background: var(--torch-beam-color);
+  clip-path: polygon(0 47%, 100% 8%, 100% 92%, 0 53%);
+}
+.shape-table-light {
+  background: var(--table-light);
+}
+.shape-siren-light {
+  border-radius: 50%;
+  background: var(--siren-light);
+}
+.shape-sound-ring {
+  border: calc(1.2 * var(--unit)) solid var(--sound-ring);
+  border-radius: 50%;
+}
+.shape-door-light {
+  background: var(--door-light);
+}
+.is-placed > .shape-door-light {
+  aspect-ratio: 100 / 146;
+}
+.shape-flood {
+  background: var(--flood);
+}
+.shape-exit-glow {
+  background: var(--exit-glow);
+}
+
+/* 나타나는 움직임. scenes.js의 motion이 이 이름을 쓴다. */
+.motion-fade-in {
+  animation-name: intro-fade-in;
+}
+.motion-rise {
+  animation-name: intro-rise;
+}
+.motion-drift-up {
+  animation-name: intro-drift-up;
+}
+.motion-drift-left {
+  animation-name: intro-drift-left;
+}
+.motion-blackout {
+  animation-name: intro-blackout;
+}
+.motion-open-eyes {
+  animation-name: intro-open-eyes;
+}
+.motion-switch-on {
+  animation-name: intro-switch-on;
+}
+.motion-light-up {
+  animation-name: intro-light-up;
+}
+.motion-open-circle {
+  animation-name: intro-open-circle;
+}
+.motion-run-maze {
+  animation-name: intro-run-maze;
+  animation-timing-function: linear;
+}
+.motion-collect {
+  animation-name: intro-collect;
+}
+.motion-deal {
+  animation-name: intro-deal;
+}
+.motion-throw {
+  animation-name: intro-throw;
+  animation-timing-function: ease-in;
+}
+.motion-come-left {
+  animation-name: intro-come-left;
+}
+.motion-come-right {
+  animation-name: intro-come-right;
+}
+.motion-open-door {
+  animation-name: intro-open-door;
+  transform-origin: left;
+}
+.motion-run-away {
+  animation-name: intro-run-away;
+}
+.motion-flood {
+  animation-name: intro-flood;
+}
+
+/* 위의 움직임에 겹치는 움직임. scenes.js의 action이 이 이름을 쓴다. */
+[class*='action-'] {
+  animation: 0.5s ease-out var(--action-start) both;
+}
+.action-lunge {
+  transform-origin: 50% 20%;
+  animation-name: intro-lunge;
+  animation-duration: 1.2s;
+  animation-timing-function: ease-in;
+}
+.action-flinch {
+  animation-name: intro-flinch;
+}
+.action-choose {
+  animation-name: intro-choose;
+}
+.action-dim {
+  animation-name: intro-dim;
+}
+.action-sway {
+  transform-origin: bottom;
+  animation: intro-sway 1.6s ease-in-out infinite alternate;
+}
+.action-shake {
+  animation: intro-shake 0.16s linear var(--action-start) infinite;
+}
+.action-spin {
+  animation: intro-spin 1.6s linear infinite;
+}
+.action-ripple {
+  animation: intro-ripple 1.2s ease-out var(--action-start) infinite both;
+}
+.action-pulse {
+  animation: intro-pulse 1s ease-in-out infinite alternate;
+}
+.action-jog {
+  animation: intro-jog 0.34s ease-in-out infinite alternate;
+}
+
+@keyframes intro-scene {
+  from,
+  to {
+    opacity: 0;
+  }
+  6%,
+  92% {
+    opacity: 1;
+  }
+}
+@keyframes intro-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    filter: brightness(0);
+    transform: translateY(45%);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(0);
+  }
+}
+@keyframes intro-drift-up {
+  from {
+    transform: translateY(20%);
+  }
+}
+@keyframes intro-drift-left {
+  to {
+    transform: translateX(-4%);
+  }
+}
+/* 구역마다 한꺼번에 정전되는 느낌을 내려고 뚝뚝 끊어 가린다. */
+@keyframes intro-blackout {
+  from {
+    clip-path: inset(0);
+    animation-timing-function: steps(5);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes intro-switch-on {
+  from,
+  30%,
+  55% {
+    opacity: 0;
+  }
+  20%,
+  45%,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-light-up {
+  from,
+  30%,
+  55% {
+    filter: brightness(0.08);
+  }
+  20%,
+  45%,
+  to {
+    filter: none;
+  }
+}
+@keyframes intro-open-circle {
+  from {
+    clip-path: circle(0% at 8% 92%);
+  }
+  to {
+    clip-path: circle(140% at 8% 92%);
+  }
+}
+/* images/maze.svg의 통로를 출구 앞까지 따라간다. 미로 그림을 바꾸면 이 길도 바꾼다. */
+@keyframes intro-run-maze {
+  from {
+    transform: translate(calc(-39.2 * var(--unit)), calc(39.2 * var(--unit)));
+  }
+  13.3% {
+    transform: translate(calc(-39.2 * var(--unit)), calc(16.8 * var(--unit)));
+  }
+  26.7% {
+    transform: translate(calc(-16.8 * var(--unit)), calc(16.8 * var(--unit)));
+  }
+  46.7% {
+    transform: translate(calc(-16.8 * var(--unit)), calc(-16.8 * var(--unit)));
+  }
+  66.7% {
+    transform: translate(calc(16.8 * var(--unit)), calc(-16.8 * var(--unit)));
+  }
+  80.0% {
+    transform: translate(calc(16.8 * var(--unit)), calc(5.6 * var(--unit)));
+  }
+  93.3% {
+    transform: translate(calc(39.2 * var(--unit)), calc(5.6 * var(--unit)));
+  }
+  to {
+    transform: translate(calc(39.2 * var(--unit)), calc(-5.6 * var(--unit)));
+  }
+}
+/* 눈을 뜨고, 한 번 깜빡인 뒤 사라진다. */
+@keyframes intro-open-eyes {
+  from {
+    transform: scaleY(0);
+  }
+  12%,
+  50% {
+    transform: none;
+  }
+  54% {
+    transform: scaleY(0.1);
+  }
+  58%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-collect {
+  to {
+    opacity: 0;
+    transform: translateY(-80%) scale(1.5);
+  }
+}
+/* 화면 앞에서 싸이렌까지 멀어지며 날아가 맞는 순간 사라진다. */
+@keyframes intro-throw {
+  from {
+    transform: translate(calc(-30 * var(--unit)), calc(130 * var(--unit))) scale(5);
+  }
+  60% {
+    transform: translate(calc(-8 * var(--unit)), calc(-14 * var(--unit))) scale(1.8) rotate(300deg);
+  }
+  99% {
+    opacity: 1;
+    transform: rotate(480deg);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(480deg);
+  }
+}
+@keyframes intro-open-door {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* 문으로 멀어지며 밝은 빛을 등진 그림자가 된다. */
+@keyframes intro-run-away {
+  from {
+    transform: translateY(calc(58 * var(--unit))) scale(2.3);
+  }
+  50% {
+    filter: none;
+  }
+  to {
+    filter: brightness(0.1);
+  }
+}
+@keyframes intro-flood {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(100% at 50% 50%);
+  }
+}
+@keyframes intro-lunge {
+  to {
+    transform: scale(1.35);
+  }
+}
+@keyframes intro-flinch {
+  40% {
+    transform: translate(-9%, -4%) rotate(-5deg);
+  }
+  to {
+    transform: translateX(-6%);
+  }
+}
+@keyframes intro-choose {
+  to {
+    transform: translateY(-32%) scale(1.3);
+    box-shadow: 0 0 calc(9 * var(--unit)) var(--chosen-card-glow);
+    border-color: var(--chosen-card-glow);
+  }
+}
+@keyframes intro-dim {
+  to {
+    filter: brightness(0.35);
+  }
+}
+@keyframes intro-ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.1);
+  }
+  to {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes intro-jog {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: translateY(-4%) rotate(3deg);
+  }
+}
+@keyframes intro-deal {
+  from {
+    opacity: 0;
+    transform: translateY(calc(70 * var(--unit))) rotate(40deg);
+  }
+}
+@keyframes intro-come-left {
+  from {
+    transform: translateX(-100vw);
+  }
+}
+@keyframes intro-come-right {
+  from {
+    transform: translateX(100vw);
+  }
+}
+@keyframes intro-sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes intro-shake {
+  25% {
+    transform: translate(1%, -1%);
+  }
+  75% {
+    transform: translate(-1%, 1%);
+  }
+}
+@keyframes intro-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes intro-pulse {
+  from {
+    opacity: 0.55;
+  }
+}
+/* 움직임 줄이기를 켠 기기에서는 움직임이 멈추므로, 스쳐 지나가야 할 것들이 화면에 남지 않게 숨긴다. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-blackout,
+  .motion-open-eyes,
+  .motion-run-maze,
+  .motion-throw,
+  .motion-flood {
+    display: none;
+  }
+}

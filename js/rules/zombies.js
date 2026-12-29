@@ -2,27 +2,27 @@
 import {
   BITE_LIMIT,
   CELL_COUNT,
-  DETECTION_RANGE,
   EXIT_CELL,
   NOISY_DETECTION_RANGE,
   REINFORCEMENT_DISTANCE,
   ZOMBIE_TYPES,
 } from '../data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from '../data/texts.js';
-import { countCellsBetween, JUMP_LINKS, measureDistances } from './grid.js';
+import { canSee, countCellsBetween, JUMP_LINKS, measureDistances } from './grid.js';
 import { shuffleItems } from './random.js';
 
-/** 싸울 수 있는 거리의 좀비를 찾는다. */
-export function findNearbyZombie(game) {
+/** 지금 눈에 보이는 좀비를 찾는다. 손전등으로 밝힌 칸은 그 턴 동안 벽 너머도 보인다. */
+export function findVisibleZombies(game) {
+  return game.zombies.filter(
+    ({ cell }) => canSee(game.passages, game.playerCell, cell) || game.litCells.includes(cell),
+  );
+}
+
+/** 싸울 수 있는 거리에서 좀비가 있는 칸을 찾는다. */
+export function findNearbyZombieCells(game) {
+  const zombieCells = new Set(game.zombies.map((zombie) => zombie.cell));
   const reachableCells = [game.playerCell, ...game.passages[game.playerCell]];
-
-  // 여럿이면 같은 칸의 좀비를 먼저 고르도록 칸 순서대로 찾는다.
-  for (const cell of reachableCells) {
-    const zombie = game.zombies.find((other) => other.cell === cell);
-    if (zombie) return zombie;
-  }
-
-  return undefined;
+  return reachableCells.filter((cell) => zombieCells.has(cell));
 }
 
 /** 좀비가 이번 턴에 갈 길을 미리 계산한다. 예고와 실제 이동에 함께 쓴다. */
@@ -40,12 +40,13 @@ export function planZombieMoves(game) {
   });
 }
 
-/** 좀비가 플레이어를 알아챘는지 판단한다. 소음이 나면 더 멀리서도 알아챈다. */
+/** 좀비가 플레이어를 알아챘는지 판단한다. 벽 너머에서는 소음이 났을 때만 알아챈다. */
 export function hasNoticedPlayer(game, zombie) {
   if (game.isHidden) return false;
+  if (canSee(game.passages, game.playerCell, zombie.cell)) return true;
 
-  const range = game.hasMadeNoise ? NOISY_DETECTION_RANGE : DETECTION_RANGE;
-  return countCellsBetween(zombie.cell, game.playerCell) <= range;
+  const distance = countCellsBetween(zombie.cell, game.playerCell);
+  return game.hasMadeNoise && distance <= NOISY_DETECTION_RANGE;
 }
 
 /** 좀비가 이번 턴에 몇 번 움직이는지 센다. */

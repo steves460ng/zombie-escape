@@ -12,14 +12,15 @@ import { CARD_TEXTS, MESSAGES, PROBLEMS } from '../data/texts.js';
 import { canSee, measureDistances } from './grid.js';
 import { shuffleItems } from './random.js';
 import { revealCells, ringSiren } from './map-events.js';
-import { findNearbyZombie, takeBite } from './zombies.js';
+import { findNearbyZombieCells, takeBite } from './zombies.js';
 
 /** 카드를 썼을 때 일어나는 일이다. 이동 카드는 applyMoveCard에서 따로 처리한다. */
 const CARD_EFFECTS = {
   search: offerLoot,
   hide: hidePlayer,
   fight: fightWithBat,
-  crowbar: killNearbyZombie,
+  stone: throwStone,
+  crowbar: killZombie,
   bandage: removeInjury,
   flashlight: lightSurroundings,
 };
@@ -36,14 +37,26 @@ export function drawCards(game, count) {
   }
 }
 
-/** 손패, 보관한 카드, 두 더미의 카드를 모두 모은다. */
+/** 손패와 두 더미의 카드를 모두 모은다. */
 export function listAllCards(game) {
-  return [...game.hand, ...game.keptCards, ...game.drawPile, ...game.discardPile];
+  return [...game.hand, ...game.drawPile, ...game.discardPile];
 }
 
 /** 돌을 던질 수 있는 싸이렌을 찾는다. */
-export function findThrowTargets(game) {
+function findThrowTargets(game) {
   return game.sirenCells.filter((cell) => canSee(game.passages, game.playerCell, cell));
+}
+
+/** 카드를 쓸 대상이 될 수 있는 칸을 찾는다. 대상이 필요 없는 카드면 빈 목록이다. */
+function findCardTargets(game, cardId) {
+  if (cardId === 'stone') return findThrowTargets(game);
+  return CARD_TYPES[cardId].isZombieRequired ? findNearbyZombieCells(game) : [];
+}
+
+/** 지금 고를 수 있는 칸을 찾는다. 고르는 중이 아니면 빈 목록이다. */
+export function findPickTargets(game) {
+  if (game.pickingIndex === null) return [];
+  return findCardTargets(game, game.hand[game.pickingIndex]);
 }
 
 /** 카드를 지금 쓸 수 없는 이유를 돌려준다. 쓸 수 있으면 빈 문자열이다. */
@@ -54,7 +67,7 @@ export function findCardProblem(game, cardId) {
   const isMissingInjury = cardId === 'bandage' && !listAllCards(game).includes('injury');
 
   if (isBlocked) return PROBLEMS.blocked;
-  if (isZombieRequired && !findNearbyZombie(game)) return PROBLEMS.noZombie;
+  if (isZombieRequired && findNearbyZombieCells(game).length === 0) return PROBLEMS.noZombie;
   if (isMissingLoot) return PROBLEMS.noLoot;
   if (isMissingSiren) return PROBLEMS.noSiren;
   if (isMissingInjury) return PROBLEMS.noInjury;
@@ -65,6 +78,7 @@ export function findCardProblem(game, cardId) {
 export function playCard(game, handIndex) {
   const cardId = game.hand[handIndex];
   if (!cardId || game.result || game.lootOffer) return;
+  if (game.lockedIndexes.includes(handIndex)) return;
 
   const problem = findCardProblem(game, cardId);
   if (problem) {
@@ -72,45 +86,64 @@ export function playCard(game, handIndex) {
     return;
   }
 
-  // 돌은 어느 싸이렌을 울릴지 고른 뒤에 버린다.
-  if (cardId === 'stone') {
-    togglePickingSiren(game);
+  const targets = findCardTargets(game, cardId);
+  // 돌은 대상이 하나여도 고르게 한다. 울릴 곳을 보고 취소할 수 있어야 하기 때문이다.
+  const isPickNeeded = cardId === 'stone' || targets.length > 1;
+  if (isPickNeeded) {
+    togglePicking(game, handIndex);
     return;
   }
+  spendCard(game, handIndex, targets[0]);
+}
 
-  game.isPickingSiren = false;
-  game.hand.splice(handIndex, 1);
+/** 고른 칸에 카드를 쓴다. 고를 수 없는 칸이면 false를 돌려준다. */
+export function pickTarget(game, cell) {
+  if (!findPickTargets(game).includes(cell)) return false;
+  spendCard(game, game.pickingIndex, cell);
+  return true;
+}
+
+/** 카드를 손에서 내고 효과를 일으킨다. */
+function spendCard(game, handIndex, targetCell) {
+  const cardId = game.hand[handIndex];
+  game.pickingIndex = null;
+  removeHandCard(game, handIndex);
   if (!CARD_TYPES[cardId].isSingleUse) game.discardPile.push(cardId);
 
   if (CARD_TYPES[cardId].move) applyMoveCard(game, cardId);
-  else CARD_EFFECTS[cardId](game);
+  else CARD_EFFECTS[cardId](game, targetCell);
 }
 
-/** 카드를 더 보관할 수 있는지 알려 준다. */
-export function canKeepCard(game) {
-  return game.keptCards.length < KEPT_CARD_LIMIT;
-}
-
-/** 손패의 카드를 잠가 다음 턴까지 보관한다. */
-export function keepCard(game, handIndex) {
-  const cardId = game.hand[handIndex];
-  if (!cardId || game.result || game.lootOffer) return;
-  if (CARD_TYPES[cardId].isBlocked || !canKeepCard(game)) return;
-
-  // 던지려던 돌을 보관할 수도 있으므로 싸이렌 고르기를 끝낸다.
-  game.isPickingSiren = false;
+/** 손패에서 카드 한 장을 뺀다. */
+function removeHandCard(game, handIndex) {
   game.hand.splice(handIndex, 1);
-  game.keptCards.push(cardId);
-  game.message = MESSAGES.cardKept(CARD_TEXTS[cardId].name);
+  // 뒤에 있던 카드가 한 자리씩 당겨지므로 잠근 자리도 함께 당긴다.
+  game.lockedIndexes = game.lockedIndexes.map((index) => (index > handIndex ? index - 1 : index));
 }
 
-/** 보관한 카드를 손패로 되돌려 이번 턴에 쓸 수 있게 한다. */
-export function releaseCard(game, keptIndex) {
-  const [cardId] = game.keptCards.splice(keptIndex, 1);
-  if (!cardId) return;
+/** 이 카드의 잠금을 지금 바꿀 수 있는지 알려 준다. */
+export function canToggleLock(game, handIndex) {
+  const cardId = game.hand[handIndex];
+  if (!cardId || game.result || game.lootOffer) return false;
+  if (CARD_TYPES[cardId].isBlocked) return false;
+  return game.lockedIndexes.includes(handIndex) || game.lockedIndexes.length < KEPT_CARD_LIMIT;
+}
 
-  game.hand.push(cardId);
-  game.message = MESSAGES.cardReleased(CARD_TEXTS[cardId].name);
+/** 카드를 잠가 다음 턴까지 보관하거나, 잠근 카드를 푼다. */
+export function toggleCardLock(game, handIndex) {
+  if (!canToggleLock(game, handIndex)) return;
+
+  const { name } = CARD_TEXTS[game.hand[handIndex]];
+  // 대상을 고르던 카드를 잠글 수도 있으므로 고르기를 끝낸다.
+  game.pickingIndex = null;
+
+  if (game.lockedIndexes.includes(handIndex)) {
+    game.lockedIndexes = game.lockedIndexes.filter((index) => index !== handIndex);
+    game.message = MESSAGES.cardReleased(name);
+    return;
+  }
+  game.lockedIndexes.push(handIndex);
+  game.message = MESSAGES.cardKept(name);
 }
 
 /** 이동력을 더하고, 시끄러운 카드면 소음을 남긴다. */
@@ -140,21 +173,22 @@ function lightSurroundings(game) {
   const distances = measureDistances(game.passages, game.playerCell);
   const litCells = [...distances.keys()].filter((cell) => distances[cell] <= FLASHLIGHT_STEPS);
 
+  game.litCells = litCells;
   revealCells(game, litCells);
   drawCards(game, 1);
   game.message = MESSAGES.flashlight;
 }
 
-/** 바로 옆의 좀비를 없앤다. */
-function killNearbyZombie(game) {
-  const target = findNearbyZombie(game);
+/** 고른 칸의 좀비 하나를 없앤다. */
+function killZombie(game, targetCell) {
+  const target = game.zombies.find((zombie) => zombie.cell === targetCell);
   game.zombies = game.zombies.filter((zombie) => zombie !== target);
   game.message = MESSAGES.killed;
 }
 
 /** 몽둥이로 싸운다. 반드시 다치고 물릴 수도 있다. */
-function fightWithBat(game) {
-  killNearbyZombie(game);
+function fightWithBat(game, targetCell) {
+  killZombie(game, targetCell);
   game.discardPile.push('injury');
   game.message = MESSAGES.killedHurt;
   if (Math.random() >= FIGHT_BITE_CHANCE) return;
@@ -165,27 +199,33 @@ function fightWithBat(game) {
 
 /** 어느 더미에 있든 부상 한 장을 없앤다. */
 function removeInjury(game) {
-  const pile = [game.hand, game.discardPile, game.drawPile].find((cards) => cards.includes('injury'));
-  pile.splice(pile.indexOf('injury'), 1);
   game.message = MESSAGES.healed;
+  const handIndex = game.hand.indexOf('injury');
+  if (handIndex !== -1) {
+    removeHandCard(game, handIndex);
+    return;
+  }
+
+  const pile = [game.discardPile, game.drawPile].find((cards) => cards.includes('injury'));
+  pile.splice(pile.indexOf('injury'), 1);
 }
 
-/** 돌을 던질 싸이렌 고르기를 시작하거나 취소한다. */
-function togglePickingSiren(game) {
-  game.isPickingSiren = !game.isPickingSiren;
-  game.message = game.isPickingSiren ? MESSAGES.pickSiren : MESSAGES.cancelStone;
+/** 대상 고르기를 시작한다. 고르던 카드를 다시 누르면 취소한다. */
+function togglePicking(game, handIndex) {
+  if (game.pickingIndex === handIndex) {
+    game.pickingIndex = null;
+    game.message = MESSAGES.cancelPicking;
+    return;
+  }
+
+  game.pickingIndex = handIndex;
+  game.message = game.hand[handIndex] === 'stone' ? MESSAGES.pickSiren : MESSAGES.pickZombie;
 }
 
-/** 발견한 싸이렌에 돌을 던진다. */
-export function throwStone(game, cell) {
-  const canRing = game.isPickingSiren && findThrowTargets(game).includes(cell);
-  if (!canRing) return false;
-
-  game.hand.splice(game.hand.indexOf('stone'), 1);
-  game.discardPile.push('stone');
-  ringSiren(game, cell);
+/** 싸이렌에 돌을 던져 울린다. */
+function throwStone(game, targetCell) {
+  ringSiren(game, targetCell);
   game.message = MESSAGES.sirenThrown;
-  return true;
 }
 
 /** 수색 보상 하나를 덱에 넣는다. */

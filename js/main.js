@@ -1,43 +1,47 @@
 // 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
-import { BOARD_SIZE, CARD_TYPES } from './data/config.js';
+import { closeIntro, playIntro } from '../intro/intro.js';
+import { BOARD_SIZE } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
-import { keepCard, playCard, releaseCard, takeLoot, throwStone } from './rules/cards.js';
-import { createGame, endTurn, movePlayer } from './rules/game.js';
+import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
+import { createGame, endTurn, findNextDay, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
-import { loadDifficulty, saveDifficulty } from './settings.js';
+import { findVisibleZombies } from './rules/zombies.js';
+import { loadDay, loadDifficulty, saveDay, saveDifficulty } from './settings.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
-import {
-  closeOnOutsideClick,
-  openCardDialog,
-  openDeck,
-  openSettings,
-  renderDifficultyChoices,
-  renderEventDialog,
-} from './view/dialogs.js';
+import { coverWithDay, liftDarkness } from './view/day.js';
+import { openDeck, openSettings, renderDifficultyChoices, renderEventDialog } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
+import { playFootstep, playZombieSounds } from './view/sounds.js';
 import { buildStage } from './view/stage.js';
 
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
-const SAVE_FORMAT = `maze-${BOARD_SIZE}-night`;
+const SAVE_FORMAT = `maze-${BOARD_SIZE}-day`;
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
 
 let game;
 let difficulty = loadDifficulty();
-let firstGameText;
+let day = loadDay();
 let undoText = null;
 let followedCell = null;
 
-/** 새 지도를 만들어 시작한다. */
-function startNewGame() {
-  startGame(JSON.stringify(createGame()));
+/** 오늘의 새 지도를 어둠 속에 준비한 뒤 어둠을 걷고 시작한다. */
+async function startNewGame() {
+  prepareNewGame();
+  await beginDay();
 }
 
-/** 저장한 첫 상태로 시작한다. */
-function startGame(gameText) {
-  firstGameText = gameText;
-  showGame(JSON.parse(firstGameText));
+/** 오늘의 새 지도를 만들고 어둠으로 덮어 둔다. */
+function prepareNewGame() {
+  showGame(createGame(difficulty, day));
+  coverWithDay(day);
+}
+
+/** 어둠을 걷는다. 첫 턴의 소리는 화면이 다 보인 뒤에 들려준다. */
+async function beginDay() {
+  await liftDarkness();
+  playZombieSounds(game);
 }
 
 /** 주어진 상태의 판을 처음부터 그린다. */
@@ -57,10 +61,17 @@ function loadGameState(savedGame) {
 
 /** 화면 전체를 현재 상태로 맞춘다. */
 function render() {
+  if (game.result) recordDay();
   renderBoard(game);
   renderPanel(game, undoText !== null);
   renderEventDialog(game);
   followPlayer();
+}
+
+/** 다음 판이 며칠째인지 저장한다. 결과 창에서 앱을 껐다 켜도 결과를 되돌릴 수 없게 바로 한다. */
+function recordDay() {
+  day = findNextDay(game);
+  saveDay(day);
 }
 
 /** 플레이어가 움직였을 때만 지도를 따라 옮긴다. 둘러보는 중에는 건드리지 않는다. */
@@ -77,11 +88,11 @@ function findScrollBehavior() {
   return hasReducedMotion() ? 'instant' : 'smooth';
 }
 
-/** 누른 칸에 따라 돌을 던지거나, 좀비를 설명하거나, 움직인다. */
+/** 누른 칸에 따라 카드의 대상을 고르거나, 좀비를 설명하거나, 움직인다. */
 function handleCell(cell) {
-  const zombie = game.zombies.find((other) => other.cell === cell);
-  if (game.isPickingSiren) {
-    if (throwStone(game, cell)) undoText = null;
+  const zombie = findVisibleZombies(game).find((other) => other.cell === cell);
+  if (game.pickingIndex !== null) {
+    if (pickTarget(game, cell)) undoText = null;
   } else if (zombie) {
     game.message = MESSAGES.zombieInfo(ZOMBIE_TEXTS[zombie.type]);
   } else {
@@ -95,43 +106,24 @@ function tryMove(cell) {
   const beforeText = JSON.stringify(game);
   const knownCount = game.knownCells.length;
   const sirenCount = game.triggeredSirens.length;
+  const seenZombies = findVisibleZombies(game);
+  const isQuietBefore = !game.hasMadeNoise;
 
   if (!movePlayer(game, cell)) {
     game.message = game.movePoints < 1 ? MESSAGES.noMoves : MESSAGES.unreachable;
     return;
   }
 
+  const hasFootstep = isQuietBefore && game.hasMadeNoise;
+  if (hasFootstep) playFootstep(game);
+
   // 새 정보를 얻은 이동까지 취소하면 공짜 정찰이 되므로 막는다.
-  const hasNewInformation = game.knownCells.length > knownCount || game.triggeredSirens.length > sirenCount;
-  undoText = hasNewInformation ? null : beforeText;
-}
-
-/** 누른 카드의 사용/보관 창을 연다. */
-function handleCard(handIndex) {
-  // 던질 싸이렌을 고르는 중에 돌을 다시 누르면 바로 취소한다.
-  if (game.isPickingSiren && game.hand[handIndex] === 'stone') {
-    changeCards(playCard, handIndex);
-    return;
-  }
-  openCardDialog(game, handIndex);
-}
-
-/** 손패에 있고 막힌 카드가 아닌지 알려 준다. */
-function canChooseCard(handIndex) {
-  const cardId = game.hand[handIndex];
-  return Boolean(cardId) && !CARD_TYPES[cardId].isBlocked;
-}
-
-/** 카드 창에서 고른 일을 하고 창을 닫는다. */
-function finishCardDialog(action) {
-  const dialog = getElement('card-dialog');
-  dialog.close();
-  changeCards(action, Number(dialog.dataset.handIndex));
-}
-
-/** 보관한 카드를 손패로 되돌린다. */
-function handleKeptCard(keptIndex) {
-  changeCards(releaseCard, keptIndex);
+  const hasNewCell = game.knownCells.length > knownCount;
+  const hasNewSiren = game.triggeredSirens.length > sirenCount;
+  const hasNewZombie = findVisibleZombies(game).some((zombie) => !seenZombies.includes(zombie));
+  const hasNewInformation = hasNewCell || hasNewSiren || hasNewZombie;
+  // 발소리가 난 이동을 취소하면 소음을 없던 일로 할 수 있으므로 함께 막는다.
+  undoText = hasNewInformation || hasFootstep ? null : beforeText;
 }
 
 /** 카드에 관한 규칙을 실행하고 화면을 고친다. */
@@ -158,6 +150,7 @@ function handleEndTurn() {
   endTurn(game);
   undoText = null;
   render();
+  playZombieSounds(game);
 }
 
 /** 직전 이동을 되돌린다. */
@@ -174,21 +167,16 @@ function handleEscape() {
   render();
 }
 
-/** 수색 보상이나 다시 하기 버튼을 처리한다. */
+/** 수색 보상이나 다음 판 버튼을 처리한다. */
 function handleEventChoice(event) {
   const button = event.target.closest('button');
   if (!button) return;
 
-  const { restart, lootCard } = button.dataset;
-  if (restart === 'same') {
-    startGame(firstGameText);
-    return;
-  }
-  if (restart === 'new') {
+  if (button.dataset.action === 'start') {
     startNewGame();
     return;
   }
-  takeLoot(game, lootCard);
+  takeLoot(game, button.dataset.lootCard);
   render();
 }
 
@@ -205,7 +193,7 @@ function handleKey(event) {
   }
 
   const handIndex = Number(event.key) - 1;
-  if (canChooseCard(handIndex)) handleCard(handIndex);
+  if (game.hand[handIndex]) changeCards(playCard, handIndex);
   if (event.code === END_TURN_KEY) handleEndTurn();
 }
 
@@ -220,8 +208,6 @@ function connectButtons() {
     'close-settings': () => getElement('settings-page').close(),
     'open-deck': () => openDeck(game),
     'close-deck': () => getElement('deck-dialog').close(),
-    'use-card': () => finishCardDialog(playCard),
-    'keep-card': () => finishCardDialog(keepCard),
     'find-player': () => scrollToPlayer(game, findScrollBehavior()),
   };
 
@@ -239,10 +225,10 @@ function connectBoardAndCards() {
   });
   getElement('hand').addEventListener('click', ({ target }) => {
     const card = target.closest('[data-hand-index]');
-    if (card) handleCard(Number(card.dataset.handIndex));
+    if (card) changeCards(playCard, Number(card.dataset.handIndex));
 
-    const keptCard = target.closest('[data-kept-index]');
-    if (keptCard) handleKeptCard(Number(keptCard.dataset.keptIndex));
+    const lock = target.closest('[data-lock-index]');
+    if (lock) changeCards(toggleCardLock, Number(lock.dataset.lockIndex));
   });
   getElement('difficulty-choices').addEventListener('click', handleDifficultyChoice);
   getElement('event-choices').addEventListener('click', handleEventChoice);
@@ -250,7 +236,6 @@ function connectBoardAndCards() {
 
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */
 function connectPageInputs() {
-  closeOnOutsideClick(getElement('card-dialog'));
   // 보상을 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
   getElement('event-dialog').addEventListener('cancel', (event) => event.preventDefault());
   document.addEventListener('keydown', handleKey);
@@ -258,13 +243,22 @@ function connectPageInputs() {
   enableMouseDrag();
 }
 
+/** 새 판을 준비해 두고 인트로를 보여 준다. */
+async function startWithIntro() {
+  // 인트로가 끝나는 순간 게임 화면이 비치지 않게 어둠을 먼저 깔아 둔다.
+  prepareNewGame();
+  await playIntro();
+  await beginDay();
+}
+
 /** 저장된 판이 있으면 이어 하고, 없으면 새로 시작한다. */
 function resumeOrStart(savedData) {
   if (savedData?.format !== SAVE_FORMAT) {
-    startNewGame();
+    startWithIntro();
     return;
   }
-  firstGameText = savedData.firstGameText;
+
+  closeIntro();
   showGame(savedData.game);
 }
 
@@ -275,6 +269,6 @@ connectPageInputs();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
 const hotReload = window.claude?.hot;
-hotReload?.snapshot?.(() => ({ format: SAVE_FORMAT, game, firstGameText }));
+hotReload?.snapshot?.(() => ({ format: SAVE_FORMAT, game }));
 if (hotReload?.ready) hotReload.ready(resumeOrStart);
 else resumeOrStart(hotReload?.data);

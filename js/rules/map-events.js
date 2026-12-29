@@ -10,5 +10,4 @@ export function revealCells(game, cells) {
 export function ringSiren(game, cell) {
   if (!game.triggeredSirens.includes(cell)) game.triggeredSirens.push(cell);
   game.ringing = { cell, turnsLeft: SIREN_DURATION };
-  game.isPickingSiren = false;
 }

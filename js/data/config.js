@@ -7,6 +7,10 @@ export const EXIT_CELL = BOARD_SIZE - 1;
 // 통로를 늘릴수록 막다른 길이 줄어 좀비를 피하기 쉬워진다.
 export const EXTRA_PASSAGE_COUNT = 48;
 
+// 탈출할 때마다 하루를 버틴다. 마지막 날에 탈출하면 엔딩이다.
+export const FIRST_DAY = 1;
+export const LAST_DAY = 30;
+
 // 해가 지기 전까지의 턴 수다. 해가 진 뒤에도 판은 이어지고 좀비가 늘어난다.
 export const DAYLIGHT_TURNS = 18;
 export const HAND_SIZE = 5;
@@ -15,6 +19,7 @@ export const FREE_MOVES_PER_TURN = 1;
 export const SUPPLY_GOAL = 7;
 export const LOOT_COUNT = 28;
 export const REWARD_CHOICE_COUNT = 2;
+// 플레이어와 좀비가 서로를 볼 수 있는 거리다. 벽에 가리면 이 거리 안이어도 못 본다.
 export const SIGHT_RANGE = 3;
 export const FLASHLIGHT_STEPS = 6;
 
@@ -22,8 +27,12 @@ export const SIREN_COUNT = 12;
 export const SIREN_DURATION = 3;
 
 export const BITE_LIMIT = 3;
+// 한 칸 움직일 때마다 발소리가 날 확률이다.
+export const FOOTSTEP_CHANCE = 0.2;
+// 안 보이는 좀비가 턴마다 소리를 낼 확률이다.
+export const SOUND_CHANCE = 0.3;
 export const FIGHT_BITE_CHANCE = 1 / 3;
-export const DETECTION_RANGE = 3;
+// 소음은 벽 너머까지 들린다.
 export const NOISY_DETECTION_RANGE = 5;
 
 // steps는 한 턴에 움직이는 횟수다. 점프좀비의 1회는 나이트 이동 한 번이다.
