@@ -121,9 +121,9 @@ function chooseWanderCell(game, zombie) {
   const isBusy = zombie.isStunned || game.ringing || isChasingPlayer(game, zombie);
   if (isBusy || Math.random() >= WANDER_CHANCE) return zombie.cell;
 
-  const links = ZOMBIE_TYPES[zombie.type].canJump ? JUMP_LINKS : game.passages;
+  // 떠돌다 벽을 넘으면 가만히 있어도 벽 뒤에서 갑자기 뛰어들므로, 점프하는 좀비도 길로만 떠돈다.
   // 못 알아챈 좀비가 우연히 덮치면 피할 방법이 없으므로 플레이어의 칸은 뺀다.
-  const cells = links[zombie.cell].filter((cell) => cell !== game.playerCell);
+  const cells = game.passages[zombie.cell].filter((cell) => cell !== game.playerCell);
   return shuffleItems(cells)[0] ?? zombie.cell;
 }
 
