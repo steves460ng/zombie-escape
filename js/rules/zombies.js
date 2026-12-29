@@ -47,11 +47,13 @@ export function planZombieMoves(game) {
 /** 좀비가 플레이어를 알아챘는지 판단한다. 벽 너머에서는 이미 쫓던 중이거나 소음이 났을 때만 알아챈다. */
 export function hasNoticedPlayer(game, zombie) {
   if (game.isHidden) return false;
-  if (canSee(game.passages, game.playerCell, zombie.cell)) return true;
+  return isTrackingPlayer(game, zombie) || canHearPlayer(game, zombie);
+}
 
-  const distance = countCellsBetween(zombie.cell, game.playerCell);
-  if (zombie.isAlerted && distance <= CHASE_RANGE) return true;
-  return canHearPlayer(game, zombie);
+/** 좀비가 플레이어를 보고 있거나, 본 뒤로 아직 쫓고 있는지 확인한다. */
+function isTrackingPlayer(game, zombie) {
+  if (canSee(game.passages, game.playerCell, zombie.cell)) return true;
+  return zombie.isAlerted && countCellsBetween(zombie.cell, game.playerCell) <= CHASE_RANGE;
 }
 
 /** 플레이어가 낸 소음이 좀비에게 들리는지 확인한다. */
@@ -65,11 +67,12 @@ export function isChasingPlayer(game, zombie) {
   return !zombie.isStunned && !game.ringing && hasNoticedPlayer(game, zombie);
 }
 
-/** 쫓기 시작한 좀비를 기억하고, 놓쳤으면 잊는다. 누가 움직이거나 카드를 쓸 때마다 부른다. */
+/** 플레이어를 보고 쫓기 시작한 좀비를 기억하고, 놓쳤으면 잊는다. 누가 움직이거나 카드를 쓸 때마다 부른다. */
 export function updateChases(game) {
   for (const zombie of game.zombies) {
     if (isLosingTrack(game, zombie)) zombie.isAlerted = false;
-    zombie.isAlerted = !game.ringing && hasNoticedPlayer(game, zombie);
+    // 소리만 들은 좀비까지 기억하면 발소리 한 번에 벽 너머 좀비들이 계속 따라붙으므로 본 좀비만 기억한다.
+    zombie.isAlerted = !game.ringing && !game.isHidden && isTrackingPlayer(game, zombie);
   }
 }
 
