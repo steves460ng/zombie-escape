@@ -1,4 +1,4 @@
-"""art 폴더의 SVG 원본을 게임이 쓰는 img 폴더의 WebP 그림으로 바꾼다."""
+"""art 폴더의 SVG 원본을 게임이 쓰는 WebP 그림과 PNG 아이콘으로 바꾼다."""
 
 import io
 from pathlib import Path
@@ -14,6 +14,14 @@ WEBP_QUALITY = 86
 INTRO_FOLDER = PROJECT_FOLDER / "intro" / "images"
 INTRO_IMAGE_NAMES = ["player", "normal", "jumper", "runner", "siren"]
 INTRO_IMAGE_SCALE = 3
+# 아이콘은 WebP를 못 읽는 기기가 있어 PNG로 뽑는다. (원본 이름, 저장할 이름, 한 변의 픽셀 수)
+ICON_FOLDER = IMAGE_FOLDER / "icon"
+ICONS = [
+    ("icon", "icon-512", 512),
+    ("icon", "icon-192", 192),
+    ("icon", "apple-touch-icon", 180),
+    ("favicon", "favicon", 96),
+]
 # 가장 큰 SVG도 잘리지 않고 한 화면에 들어가는 크기다.
 PAGE_SIZE = {"width": 1100, "height": 1100}
 PAGE_STYLE = "<style>body { margin: 0 } svg { display: block }</style>"
@@ -42,8 +50,24 @@ def save_images(
     page.close()
 
 
+def save_icons(browser: Browser) -> None:
+    """홈 화면과 브라우저 탭의 아이콘을 크기별 PNG로 저장한다."""
+    ICON_FOLDER.mkdir(exist_ok=True)
+    page = browser.new_page(viewport=PAGE_SIZE)
+
+    for source_name, icon_name, size in ICONS:
+        icon_path = ICON_FOLDER / f"{icon_name}.png"
+        icon = render_svg(page, ART_FOLDER / "icon" / f"{source_name}.svg")
+        icon.resize((size, size), Image.Resampling.LANCZOS).save(
+            icon_path, optimize=True
+        )
+        print(f"{source_name}.svg -> {icon_path.relative_to(PROJECT_FOLDER)}")
+
+    page.close()
+
+
 def build_images() -> None:
-    """게임용 그림과 인트로용 큰 그림을 모두 저장한다."""
+    """게임용 그림, 인트로용 큰 그림, 아이콘을 모두 저장한다."""
     shared_paths = [ART_FOLDER / f"{name}.svg" for name in INTRO_IMAGE_NAMES]
     # 인트로에만 쓰는 그림은 게임용 폴더에 섞이지 않게 따로 둔다.
     intro_paths = shared_paths + sorted((ART_FOLDER / "intro").glob("*.svg"))
@@ -52,6 +76,7 @@ def build_images() -> None:
         browser = playwright.chromium.launch()
         save_images(browser, sorted(ART_FOLDER.glob("*.svg")), IMAGE_FOLDER, scale=1)
         save_images(browser, intro_paths, INTRO_FOLDER, INTRO_IMAGE_SCALE)
+        save_icons(browser)
         browser.close()
 
 

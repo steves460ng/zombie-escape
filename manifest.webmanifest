@@ -1,0 +1,14 @@
+{
+  "name": "좀비 이스케이프",
+  "short_name": "좀비 이스케이프",
+  "lang": "ko",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050404",
+  "theme_color": "#1d1e1b",
+  "icons": [
+    { "src": "img/icon/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
