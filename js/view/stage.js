@@ -15,7 +15,7 @@ import {
 } from '../data/graphics.js';
 import { CHASE_MARK } from '../data/texts.js';
 import { DOWN, findOffsetCell, findPosition, NO_CELL, RIGHT } from '../rules/grid.js';
-import { findVisibleZombies, isChasingPlayer } from '../rules/zombies.js';
+import { findKnownZombies, findVisibleZombies, isChasingPlayer } from '../rules/zombies.js';
 import { createElement, getElement, hasReducedMotion, placeAtCell, toBoardPercent } from './element.js';
 import { createImage } from './images.js';
 
@@ -107,11 +107,16 @@ export function renderItems(game) {
   }
 }
 
-/** 플레이어와 눈에 보이는 좀비를 그린다. */
+/** 플레이어와 눈에 보이는 좀비를 그리고, 벽 너머에서 쫓아오는 좀비는 느낌표만 띄운다. */
 export function renderActors(game) {
   const visibleZombies = findVisibleZombies(game);
-  removeMissingZombies(visibleZombies);
+  const lurkingZombies = findKnownZombies(game).filter((zombie) => !visibleZombies.includes(zombie));
+  removeMissingActors([
+    ...visibleZombies.map(findZombieElementId),
+    ...lurkingZombies.map(findLurkingElementId),
+  ]);
   visibleZombies.forEach((zombie, index) => renderZombie(game, zombie, index));
+  lurkingZombies.forEach(renderLurkingZombie);
 
   const player = findOrCreateActor(PLAYER_ELEMENT_ID, 'player', game.playerCell);
   player.classList.toggle('hidden', game.isHidden);
@@ -119,9 +124,9 @@ export function renderActors(game) {
   player.style.zIndex = findPosition(game.playerCell).row * DEPTHS.perRow + DEPTHS.player;
 }
 
-/** 처치됐거나 시야에서 벗어난 좀비의 그림을 치운다. */
-function removeMissingZombies(visibleZombies) {
-  const activeIds = new Set([PLAYER_ELEMENT_ID, ...visibleZombies.map(findZombieElementId)]);
+/** 처치됐거나 시야에서 벗어난 좀비의 그림과 느낌표를 치운다. */
+function removeMissingActors(shownIds) {
+  const activeIds = new Set([PLAYER_ELEMENT_ID, ...shownIds]);
   for (const actor of getElement('stage').querySelectorAll('.actor')) {
     if (!activeIds.has(actor.id)) actor.remove();
   }
@@ -130,6 +135,23 @@ function removeMissingZombies(visibleZombies) {
 /** 좀비마다 겹치지 않는 요소 id를 정한다. */
 function findZombieElementId(zombie) {
   return `zombie-${zombie.id}`;
+}
+
+/** 벽 너머에서 쫓아오는 좀비의 요소 id를 정한다. 모습이 보일 때와 다른 요소를 쓴다. */
+function findLurkingElementId(zombie) {
+  return `lurking-${zombie.id}`;
+}
+
+/** 벽 너머에서 쫓아오는 좀비가 있는 칸에 느낌표만 띄운다. */
+function renderLurkingZombie(zombie) {
+  const elementId = findLurkingElementId(zombie);
+  const mark = getElement(elementId) ?? createElement('div', 'actor lurking');
+  if (!mark.isConnected) {
+    mark.id = elementId;
+    renderChaseMark(mark, true);
+    getElement('stage').append(mark);
+  }
+  placeAtCell(mark, zombie.cell);
 }
 
 /** 좀비 하나를 그린다. */

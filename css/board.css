@@ -240,6 +240,13 @@
   text-shadow: var(--chase-mark-edge);
   animation: pop 0.3s ease-out;
 }
+/* 벽 너머의 느낌표는 벽 그림에 묻히지 않게 벽보다 앞에 둔다. */
+.actor.lurking {
+  z-index: 140;
+}
+.lurking .chase-mark {
+  bottom: 25%;
+}
 @keyframes pop {
   from {
     scale: 0.2;

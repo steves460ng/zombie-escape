@@ -14,7 +14,7 @@ import {
   movePlayer,
 } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
-import { findVisibleZombies } from './rules/zombies.js';
+import { findKnownZombies, findVisibleZombies } from './rules/zombies.js';
 import {
   loadDay,
   loadDeck,
@@ -267,19 +267,19 @@ function handleRestart({ currentTarget }) {
 
 /** 턴을 끝내고 화면을 고친다. */
 function handleEndTurn() {
-  const seenZombies = findVisibleZombies(game);
+  const expectedZombies = findKnownZombies(game);
   const hasDodged = endTurn(game);
   undoText = null;
   render();
 
   playZombieSounds(game);
-  revealNewZombies(seenZombies);
+  revealNewZombies(expectedZombies);
   if (hasDodged) playDodge(game);
 }
 
-/** 방금 전까지 안 보이던 좀비가 어둠 속에서 나타나는 모습을 보여 준다. */
-function revealNewZombies(seenZombies) {
-  const newZombies = findVisibleZombies(game).filter((zombie) => !seenZombies.includes(zombie));
+/** 쫓아오는 줄도 모르던 좀비가 어둠 속에서 나타나는 모습을 보여 준다. */
+function revealNewZombies(expectedZombies) {
+  const newZombies = findVisibleZombies(game).filter((zombie) => !expectedZombies.includes(zombie));
   if (newZombies.length === 0) return;
 
   for (const zombie of newZombies) playAppearance(zombie);

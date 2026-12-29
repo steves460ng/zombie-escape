@@ -2,6 +2,7 @@
 import {
   BITE_LIMIT,
   CELL_COUNT,
+  CHASE_RANGE,
   DODGE_CHANCE,
   EXIT_CELL,
   NOISY_DETECTION_RANGE,
@@ -42,18 +43,32 @@ export function planZombieMoves(game) {
   });
 }
 
-/** 좀비가 플레이어를 알아챘는지 판단한다. 벽 너머에서는 소음이 났을 때만 알아챈다. */
+/** 좀비가 플레이어를 알아챘는지 판단한다. 벽 너머에서는 이미 쫓던 중이거나 소음이 났을 때만 알아챈다. */
 export function hasNoticedPlayer(game, zombie) {
   if (game.isHidden) return false;
   if (canSee(game.passages, game.playerCell, zombie.cell)) return true;
 
   const distance = countCellsBetween(zombie.cell, game.playerCell);
+  if (zombie.isAlerted && distance <= CHASE_RANGE) return true;
   return game.hasMadeNoise && distance <= NOISY_DETECTION_RANGE;
 }
 
 /** 좀비가 지금 플레이어를 쫓는 중인지 확인한다. 싸이렌이 울리면 싸이렌 쪽에 정신이 팔린다. */
 export function isChasingPlayer(game, zombie) {
   return !zombie.isStunned && !game.ringing && hasNoticedPlayer(game, zombie);
+}
+
+/** 쫓기 시작한 좀비를 기억하고, 놓쳤으면 잊는다. 누가 움직이거나 카드를 쓸 때마다 부른다. */
+export function updateChases(game) {
+  for (const zombie of game.zombies) {
+    zombie.isAlerted = !game.ringing && hasNoticedPlayer(game, zombie);
+  }
+}
+
+/** 플레이어가 위치를 아는 좀비를 찾는다. 쫓아오는 좀비는 벽에 가려도 느낌표로 알 수 있다. */
+export function findKnownZombies(game) {
+  const visibleZombies = findVisibleZombies(game);
+  return game.zombies.filter((zombie) => visibleZombies.includes(zombie) || isChasingPlayer(game, zombie));
 }
 
 /** 좀비가 이번 턴에 몇 번 움직이는지 센다. */

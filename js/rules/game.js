@@ -27,7 +27,7 @@ import { findVisibleCells, measureDistances } from './grid.js';
 import { revealCells, ringSiren } from './map-events.js';
 import { createMaze } from './maze.js';
 import { expandCounts, shuffleItems } from './random.js';
-import { addNearbyZombie, addRandomZombie, chooseZombieType, moveZombies } from './zombies.js';
+import { addNearbyZombie, addRandomZombie, chooseZombieType, moveZombies, updateChases } from './zombies.js';
 
 /** 새 게임의 전체 상태를 만든다. */
 export function createGame(
@@ -45,6 +45,7 @@ export function createGame(
   };
   revealCells(game, findVisibleCells(game.passages, game.playerCell));
   drawCards(game, HAND_SIZE);
+  updateChases(game);
   return game;
 }
 
@@ -141,6 +142,7 @@ export function movePlayer(game, cell) {
     ringSiren(game, cell);
     game.message = MESSAGES.sirenTrap;
   }
+  updateChases(game);
   return true;
 }
 
@@ -166,6 +168,7 @@ export function endTurn(game) {
   countDownSiren(game);
   passTime(game);
   Object.assign(game, createTurnState());
+  updateChases(game);
   drawCards(game, HAND_SIZE - game.hand.length);
   return hasEscapedBite;
 }

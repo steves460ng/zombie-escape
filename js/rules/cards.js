@@ -13,7 +13,7 @@ import { CARD_TEXTS, MESSAGES, PROBLEMS } from '../data/texts.js';
 import { canSee, measureDistances } from './grid.js';
 import { shuffleItems } from './random.js';
 import { revealCells, ringSiren } from './map-events.js';
-import { findNearbyZombieCells, takeBite } from './zombies.js';
+import { findNearbyZombieCells, takeBite, updateChases } from './zombies.js';
 
 /** 카드를 썼을 때 일어나는 일이다. 이동 카드는 applyMoveCard에서 따로 처리한다. */
 const CARD_EFFECTS = {
@@ -124,6 +124,7 @@ function spendCard(game, handIndex, targetCell) {
   else CARD_EFFECTS[cardId](game, targetCell);
 
   const killedZombie = zombiesBefore.find((zombie) => !game.zombies.includes(zombie)) ?? null;
+  updateChases(game);
   if (hasBroken) game.message += ` ${MESSAGES.weaponBroken(CARD_TEXTS[cardId].name)}`;
 
   const gainedCardId = killedZombie ? dropItem(game) : null;
