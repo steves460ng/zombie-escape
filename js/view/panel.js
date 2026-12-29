@@ -5,6 +5,7 @@ import { MESSAGES, STATUS_TEXTS, ZOMBIE_TEXTS } from '../data/texts.js';
 import { canEscape } from '../rules/game.js';
 import { createElement, createImage, fillCard, getElement } from './element.js';
 
+// 남은 턴이 이 수 이하면 현황을 붉게 표시한다.
 const LOW_TURN_COUNT = 5;
 
 /** 현황, 안내 문구, 손패를 현재 상태로 맞춘다. */
@@ -48,13 +49,17 @@ function createHandCard(game, cardId, index) {
 
 /** 게임판 아래의 좀비 종류 안내를 채운다. */
 export function buildZombieGuide() {
-  const items = Object.keys(ZOMBIE_TYPES).map((type) => {
-    const { name, text } = ZOMBIE_TEXTS[type];
-    const label = createElement('span', '', text);
-    label.prepend(createElement('b', '', name));
-    const item = createElement('div');
-    item.append(createImage(SPRITES[type].source), label);
-    return item;
-  });
+  const items = Object.keys(ZOMBIE_TYPES).map(createZombieGuideItem);
   getElement('zombie-guide').replaceChildren(...items);
+}
+
+/** 좀비 한 종류의 그림과 설명을 만든다. */
+function createZombieGuideItem(type) {
+  const { name, text } = ZOMBIE_TEXTS[type];
+  const label = createElement('span', '', text);
+  label.prepend(createElement('b', '', name));
+
+  const item = createElement('div');
+  item.append(createImage(SPRITES[type].source), label);
+  return item;
 }

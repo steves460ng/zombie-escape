@@ -11,7 +11,8 @@ export function createMaze() {
 
   while (path.length > 0) {
     const currentCell = path[path.length - 1];
-    const nextCell = shuffleItems(findGridNeighbors(currentCell)).find((cell) => !visitedCells.has(cell));
+    const neighbors = shuffleItems(findGridNeighbors(currentCell));
+    const nextCell = neighbors.find((cell) => !visitedCells.has(cell));
 
     if (nextCell === undefined) {
       path.pop();
@@ -43,7 +44,8 @@ export function addExtraPassages(passages) {
     }
   }
 
-  for (const [firstCell, secondCell] of shuffleItems(closedPairs).slice(0, EXTRA_PASSAGE_COUNT)) {
+  const pairsToOpen = shuffleItems(closedPairs).slice(0, EXTRA_PASSAGE_COUNT);
+  for (const [firstCell, secondCell] of pairsToOpen) {
     openPassage(passages, firstCell, secondCell);
   }
 }

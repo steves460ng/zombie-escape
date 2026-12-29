@@ -19,15 +19,18 @@ function findSafePassages(game) {
 /** 출구, 상자, 모르는 칸 순서로 다음 목적지를 정한다. */
 function chooseDestination(game, passages) {
   const distances = measureDistances(passages, game.playerCell);
-  const findNearest = (cells) =>
-    cells
-      .filter((cell) => distances[cell] < Infinity)
-      .sort((first, second) => distances[first] - distances[second])[0];
+  if (game.supplies >= SUPPLY_GOAL) return findNearestCell([EXIT_CELL], distances);
 
-  if (game.supplies >= SUPPLY_GOAL) return findNearest([EXIT_CELL]);
   const knownLootCells = game.lootCells.filter((cell) => game.knownCells.includes(cell));
   const unknownCells = [...Array(CELL_COUNT).keys()].filter((cell) => !game.knownCells.includes(cell));
-  return findNearest(knownLootCells) ?? findNearest(unknownCells);
+  return findNearestCell(knownLootCells, distances) ?? findNearestCell(unknownCells, distances);
+}
+
+/** 걸어서 갈 수 있는 칸 중 가장 가까운 칸을 찾는다. 없으면 undefined다. */
+function findNearestCell(cells, distances) {
+  const reachableCells = cells.filter((cell) => distances[cell] < Infinity);
+  reachableCells.sort((first, second) => distances[first] - distances[second]);
+  return reachableCells[0];
 }
 
 /** 목적지 쪽으로 한 칸 움직인다. */
@@ -49,8 +52,8 @@ function takeAction(game) {
     return true;
   }
 
-  const needsLoot = game.lootCells.includes(game.playerCell) && game.supplies < SUPPLY_GOAL;
-  if (needsLoot) return playFirstCard(game, ['search']);
+  const isLootNeeded = game.lootCells.includes(game.playerCell) && game.supplies < SUPPLY_GOAL;
+  if (isLootNeeded) return playFirstCard(game, ['search']);
   if (game.movePoints === 0 && !playFirstCard(game, MOVE_CARDS)) return false;
   return stepTowardDestination(game);
 }
@@ -59,6 +62,7 @@ function takeAction(game) {
 function playFirstCard(game, cardIds) {
   const handIndex = game.hand.findIndex((cardId) => cardIds.includes(cardId));
   if (handIndex === -1) return false;
+
   playCard(game, handIndex);
   return true;
 }
@@ -99,4 +103,5 @@ function simulateGames() {
 }
 
 const counts = simulateGames();
-console.log(`탈출률 ${((counts.escaped / GAME_COUNT) * 100).toFixed(1)}%`, counts);
+const escapePercent = (counts.escaped / GAME_COUNT) * 100;
+console.log(`탈출률 ${escapePercent.toFixed(1)}%`, counts);

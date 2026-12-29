@@ -3,7 +3,7 @@ import { BOARD_SIZE, CARD_TYPES } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { playCard, takeLoot, throwStone } from './rules/cards.js';
 import { createGame, endTurn, movePlayer } from './rules/game.js';
-import { DIRECTIONS, findOffsetCell } from './rules/grid.js';
+import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { openDeck, openMoveConfirm, renderEventDialog } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
@@ -12,8 +12,7 @@ import { buildStage } from './view/stage.js';
 
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
 const SAVE_FORMAT = `maze-${BOARD_SIZE}-detection`;
-// DIRECTIONS의 순서(오른쪽, 아래, 왼쪽, 위)를 가리킨다.
-const DIRECTION_KEYS = { ArrowRight: 0, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 3 };
+const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
 
 let game;
@@ -47,6 +46,7 @@ function render() {
 /** 플레이어가 움직였을 때만 지도를 따라 옮긴다. 둘러보는 중에는 건드리지 않는다. */
 function followPlayer() {
   if (followedCell === game.playerCell) return;
+
   const isFirstView = followedCell === null;
   scrollToPlayer(game, isFirstView ? 'instant' : findScrollBehavior());
   followedCell = game.playerCell;
@@ -88,7 +88,9 @@ function tryMove(cell) {
 
 /** 누른 카드를 쓴다. 이동력이 남아 있으면 먼저 묻는다. */
 function handleCard(handIndex) {
-  const isMoveCard = Boolean(CARD_TYPES[game.hand[handIndex]].move);
+  const cardId = game.hand[handIndex];
+  const isMoveCard = Boolean(CARD_TYPES[cardId].move);
+
   if (isMoveCard && game.movePoints > 0) openMoveConfirm(game, handIndex);
   else usePlayerCard(handIndex);
 }
@@ -142,8 +144,8 @@ function handleKey(event) {
 
   if (event.code in DIRECTION_KEYS) {
     event.preventDefault();
-    const nextCell = findOffsetCell(game.playerCell, DIRECTIONS[DIRECTION_KEYS[event.code]]);
-    if (nextCell !== -1) handleCell(nextCell);
+    const nextCell = findOffsetCell(game.playerCell, DIRECTION_KEYS[event.code]);
+    if (nextCell !== NO_CELL) handleCell(nextCell);
     return;
   }
 
@@ -152,8 +154,8 @@ function handleKey(event) {
   if (event.code === END_TURN_KEY) handleEndTurn();
 }
 
-/** 버튼, 카드, 칸, 키보드 입력을 연결한다. */
-function connectInputs() {
+/** 늘 화면에 있는 버튼을 연결한다. */
+function connectButtons() {
   const buttonActions = {
     'end-turn': handleEndTurn,
     undo: handleUndo,
@@ -168,8 +170,15 @@ function connectInputs() {
       usePlayerCard(Number(getElement('confirm-use').dataset.handIndex));
     },
   };
-  for (const [id, action] of Object.entries(buttonActions)) getElement(id).addEventListener('click', action);
 
+  for (const [id, action] of Object.entries(buttonActions)) {
+    getElement(id).addEventListener('click', action);
+  }
+}
+
+/** 상태에 따라 새로 그려지는 칸, 카드, 선택 버튼을 연결한다. */
+function connectBoardAndCards() {
+  // 안쪽 요소는 그릴 때마다 바뀌므로 바뀌지 않는 바깥 요소에서 누름을 받는다.
   getElement('tiles').addEventListener('click', ({ target }) => {
     const tile = target.closest('[data-cell]');
     if (tile) handleCell(Number(tile.dataset.cell));
@@ -179,6 +188,10 @@ function connectInputs() {
     if (card) handleCard(Number(card.dataset.handIndex));
   });
   getElement('event-choices').addEventListener('click', handleEventChoice);
+}
+
+/** 키보드, 창 크기, 끌기 입력을 연결한다. */
+function connectPageInputs() {
   // 보상을 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
   getElement('event-dialog').addEventListener('cancel', (event) => event.preventDefault());
   document.addEventListener('keydown', handleKey);
@@ -198,7 +211,9 @@ function resumeOrStart(savedData) {
 
 fillStaticTexts();
 buildZombieGuide();
-connectInputs();
+connectButtons();
+connectBoardAndCards();
+connectPageInputs();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
 const hotReload = window.claude?.hot;

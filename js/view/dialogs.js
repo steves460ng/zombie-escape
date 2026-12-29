@@ -36,6 +36,7 @@ function createLootButton(cardId) {
   const { name, text, lootText } = CARD_TEXTS[cardId];
   const label = createElement('div');
   label.append(createElement('b', '', name), createElement('span', '', lootText ?? text));
+
   const button = createElement('button');
   button.dataset.lootCard = cardId;
   button.append(createImage(CARD_IMAGES[cardId]), label);
@@ -46,8 +47,10 @@ function createLootButton(cardId) {
 function fillResultDialog(game) {
   const newButton = createElement('button', 'plain primary', DIALOG_TEXTS.restartNew);
   const sameButton = createElement('button', 'plain', DIALOG_TEXTS.restartSame);
+
   newButton.dataset.restart = 'new';
   sameButton.dataset.restart = 'same';
+
   const { title, text } = findResultTexts(game);
   fillEventDialog(title, text, [newButton, sameButton]);
 }
@@ -69,6 +72,7 @@ export function openMoveConfirm(game, handIndex) {
   const cardId = game.hand[handIndex];
   const movesAfter = game.movePoints + CARD_TYPES[cardId].move;
   const text = DIALOG_TEXTS.confirmMove(game.movePoints, CARD_TEXTS[cardId].name, movesAfter);
+
   getElement('confirm-text').textContent = text;
   getElement('confirm-use').dataset.handIndex = handIndex;
   getElement('confirm-dialog').showModal();
@@ -78,12 +82,16 @@ export function openMoveConfirm(game, handIndex) {
 export function openDeck(game) {
   const allCards = listAllCards(game);
   const ownedCardIds = Object.keys(CARD_TYPES).filter((cardId) => allCards.includes(cardId));
-  const cards = ownedCardIds.map((cardId) => {
-    const count = allCards.filter((otherId) => otherId === cardId).length;
-    const card = createElement('div', 'card');
-    fillCard(card, cardId, DIALOG_TEXTS.deckCount(CARD_TEXTS[cardId].name, count));
-    return card;
-  });
+  const cards = ownedCardIds.map((cardId) => createDeckCard(cardId, allCards));
+
   getElement('deck-cards').replaceChildren(...cards);
   getElement('deck-dialog').showModal();
+}
+
+/** 카드 한 종류를 가진 장수와 함께 만든다. */
+function createDeckCard(cardId, allCards) {
+  const count = allCards.filter((otherId) => otherId === cardId).length;
+  const card = createElement('div', 'card');
+  fillCard(card, cardId, DIALOG_TEXTS.deckCount(CARD_TEXTS[cardId].name, count));
+  return card;
 }

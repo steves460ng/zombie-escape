@@ -10,6 +10,8 @@ PROJECT_FOLDER = Path(__file__).resolve().parent.parent
 ART_FOLDER = PROJECT_FOLDER / "art"
 IMAGE_FOLDER = PROJECT_FOLDER / "img"
 WEBP_QUALITY = 86
+# 가장 큰 SVG도 잘리지 않고 한 화면에 들어가는 크기다.
+PAGE_SIZE = {"width": 1100, "height": 1100}
 PAGE_STYLE = "<style>body { margin: 0 } svg { display: block }</style>"
 
 
@@ -27,7 +29,7 @@ def build_images() -> None:
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        page = browser.new_page(viewport={"width": 1100, "height": 1100})
+        page = browser.new_page(viewport=PAGE_SIZE)
 
         for svg_path in sorted(ART_FOLDER.glob("*.svg")):
             image_path = IMAGE_FOLDER / f"{svg_path.stem}.webp"

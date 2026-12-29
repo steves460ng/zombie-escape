@@ -3,7 +3,7 @@ import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.
 import { TILE_TEXTS, ZOMBIE_TEXTS } from '../data/texts.js';
 import { findThrowTargets } from '../rules/cards.js';
 import { canMoveTo } from '../rules/game.js';
-import { findPosition } from '../rules/grid.js';
+import { CELL_CENTER, findPosition } from '../rules/grid.js';
 import { planZombieMoves } from '../rules/zombies.js';
 import { createElement, getElement, placeAtCell } from './element.js';
 import { renderActors, renderItems } from './stage.js';
@@ -16,13 +16,19 @@ const DRAG_THRESHOLD_PIXELS = 6;
 
 /** 게임판 전체를 현재 상태로 맞춘다. */
 export function renderBoard(game) {
-  const canShowDanger = !game.isHidden && !game.result;
-  const plans = canShowDanger ? planZombieMoves(game).filter((plan) => plan.path.length > 1) : [];
+  const plans = findShownPlans(game);
+
   renderTiles(game, plans);
   renderPlans(plans);
   renderItems(game);
   renderActors(game);
   renderLights(game);
+}
+
+/** 화면에 보여 줄 예상 경로를 고른다. 움직이지 않는 좀비는 뺀다. */
+function findShownPlans(game) {
+  if (game.isHidden || game.result) return [];
+  return planZombieMoves(game).filter((plan) => plan.path.length > 1);
 }
 
 /** 바닥 칸을 모두 그린다. */
@@ -53,9 +59,11 @@ function describeTile(game, cell, isKnown, isDangerous) {
   const { row, column } = findPosition(cell);
   const zombie = game.zombies.find((other) => other.cell === cell);
   const parts = [TILE_TEXTS.position(row + 1, column + 1)];
+
   parts.push(isKnown ? TILE_TEXTS[findItemName(game, cell)] : TILE_TEXTS.unknown);
   if (zombie) parts.push(ZOMBIE_TEXTS[zombie.type].name);
   if (isDangerous) parts.push(TILE_TEXTS.danger);
+
   return parts.join(', ');
 }
 
@@ -90,7 +98,7 @@ function buildPlanMarkup({ zombie, path }) {
 /** 칸의 중심을 예상 경로 좌표로 바꾼다. */
 function findPlanPoint(cell) {
   const { row, column } = findPosition(cell);
-  return { x: (column + 0.5) * PLAN_CELL_SIZE, y: (row + 0.5) * PLAN_CELL_SIZE };
+  return { x: (column + CELL_CENTER) * PLAN_CELL_SIZE, y: (row + CELL_CENTER) * PLAN_CELL_SIZE };
 }
 
 /** 걷는 길은 곧은 선으로 잇는다. */
@@ -120,10 +128,16 @@ export function scrollToPlayer(game, behavior) {
   const board = getElement('board');
   const field = getElement('field');
   const { row, column } = findPosition(game.playerCell);
+
   const cellSize = field.clientWidth / BOARD_SIZE;
-  const centerX = field.offsetLeft + (column + 0.5) * cellSize;
-  const centerY = field.offsetTop + (row + 0.5) * cellSize;
-  board.scrollTo({ left: centerX - board.clientWidth / 2, top: centerY - board.clientHeight / 2, behavior });
+  const centerX = field.offsetLeft + (column + CELL_CENTER) * cellSize;
+  const centerY = field.offsetTop + (row + CELL_CENTER) * cellSize;
+
+  board.scrollTo({
+    left: centerX - board.clientWidth / 2,
+    top: centerY - board.clientHeight / 2,
+    behavior,
+  });
 }
 
 /** PC에서 마우스로 지도를 끌어 볼 수 있게 한다. 휴대폰은 기본 스크롤을 쓴다. */
@@ -144,6 +158,9 @@ export function enableMouseDrag() {
     if (Math.hypot(moveX, moveY) > DRAG_THRESHOLD_PIXELS) hasDragged = true;
     if (hasDragged) board.scrollTo(dragStart.left - moveX, dragStart.top - moveY);
   };
+  const stopDrag = () => {
+    dragStart = null;
+  };
   // 끌고 나서 손을 뗀 칸으로 움직이는 실수를 막는다.
   const blockClickAfterDrag = (event) => {
     if (hasDragged) event.stopPropagation();
@@ -152,6 +169,6 @@ export function enableMouseDrag() {
 
   board.addEventListener('pointerdown', startDrag);
   addEventListener('pointermove', continueDrag);
-  addEventListener('pointerup', () => (dragStart = null));
+  addEventListener('pointerup', stopDrag);
   board.addEventListener('click', blockClickAfterDrag, true);
 }

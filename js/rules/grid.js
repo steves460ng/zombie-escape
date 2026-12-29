@@ -1,13 +1,17 @@
 // 역할: 칸의 위치, 거리, 시야를 계산한다. 게임 상태는 바꾸지 않는다.
 import { BOARD_SIZE, CELL_COUNT, SIGHT_RANGE } from '../data/config.js';
 
-// 오른쪽부터 시계 방향으로 90도씩 도는 순서다. 방향키도 이 순서를 쓴다.
-export const DIRECTIONS = [
-  [0, 1],
-  [1, 0],
-  [0, -1],
-  [-1, 0],
-];
+// 판 밖이거나 벽에 막혀 갈 칸이 없다는 뜻이다. 칸 번호는 0부터라 음수와 겹치지 않는다.
+export const NO_CELL = -1;
+// 칸의 왼쪽 위에서 중심까지의 거리다. 단위는 칸이다.
+export const CELL_CENTER = 0.5;
+
+// 방향은 [행 변화, 열 변화]로 적는다.
+export const RIGHT = [0, 1];
+export const DOWN = [1, 0];
+export const LEFT = [0, -1];
+export const UP = [-1, 0];
+const DIRECTIONS = [RIGHT, DOWN, LEFT, UP];
 const KNIGHT_JUMPS = [
   [1, 2],
   [2, 1],
@@ -19,22 +23,24 @@ const KNIGHT_JUMPS = [
   [-1, 2],
 ];
 
-/** 행과 열만큼 떨어진 칸을 찾는다. 판 밖이면 -1이다. */
+/** 행과 열만큼 떨어진 칸을 찾는다. 판 밖이면 NO_CELL이다. */
 export function findOffsetCell(cell, [rowOffset, columnOffset]) {
   const row = Math.floor(cell / BOARD_SIZE) + rowOffset;
   const column = (cell % BOARD_SIZE) + columnOffset;
   const isInside = row >= 0 && row < BOARD_SIZE && column >= 0 && column < BOARD_SIZE;
-  return isInside ? row * BOARD_SIZE + column : -1;
+  return isInside ? row * BOARD_SIZE + column : NO_CELL;
 }
 
 /** 벽을 무시하고 맞닿은 칸을 모두 찾는다. */
 export function findGridNeighbors(cell) {
-  return DIRECTIONS.map((offset) => findOffsetCell(cell, offset)).filter((neighbor) => neighbor !== -1);
+  return DIRECTIONS.map((offset) => findOffsetCell(cell, offset)).filter((neighbor) => neighbor !== NO_CELL);
 }
 
 /** 점프좀비가 체스의 나이트처럼 착지할 수 있는 칸을 찾는다. */
 export function findJumpCells(cell) {
-  return KNIGHT_JUMPS.map((offset) => findOffsetCell(cell, offset)).filter((jumpCell) => jumpCell !== -1);
+  return KNIGHT_JUMPS.map((offset) => findOffsetCell(cell, offset)).filter(
+    (jumpCell) => jumpCell !== NO_CELL,
+  );
 }
 
 // 점프는 벽의 영향을 받지 않으므로 지도와 상관없이 한 번만 계산한다.
@@ -95,32 +101,32 @@ export function hasClearLine(passages, startCell, rowChange, columnChange) {
 
   while (rowsCrossed < rowCount || columnsCrossed < columnCount) {
     // 선이 다음 가로 경계와 세로 경계 중 어느 쪽을 먼저 지나는지 비교한다.
-    const nextRowCrossing = (rowsCrossed + 0.5) * columnCount;
-    const nextColumnCrossing = (columnsCrossed + 0.5) * rowCount;
-    const crossesRow = nextRowCrossing <= nextColumnCrossing && rowChange !== 0;
-    const crossesColumn = nextColumnCrossing <= nextRowCrossing && columnChange !== 0;
+    const nextRowCrossing = (rowsCrossed + CELL_CENTER) * columnCount;
+    const nextColumnCrossing = (columnsCrossed + CELL_CENTER) * rowCount;
+    const isCrossingRow = nextRowCrossing <= nextColumnCrossing && rowChange !== 0;
+    const isCrossingColumn = nextColumnCrossing <= nextRowCrossing && columnChange !== 0;
     const nextCell = crossLine(
       passages,
       currentCell,
-      crossesRow ? rowOffset : null,
-      crossesColumn ? columnOffset : null,
+      isCrossingRow ? rowOffset : null,
+      isCrossingColumn ? columnOffset : null,
     );
-    if (nextCell === -1) return false;
+    if (nextCell === NO_CELL) return false;
 
     currentCell = nextCell;
-    if (crossesRow) rowsCrossed++;
-    if (crossesColumn) columnsCrossed++;
+    if (isCrossingRow) rowsCrossed++;
+    if (isCrossingColumn) columnsCrossed++;
   }
 
   return true;
 }
 
-/** 경계를 넘은 칸을 돌려준다. 벽에 막히면 -1이다. */
+/** 경계를 넘은 칸을 돌려준다. 벽에 막히면 NO_CELL이다. */
 export function crossLine(passages, cell, rowOffset, columnOffset) {
   const canPass = (from, to) => passages[from].includes(to);
   if (!rowOffset || !columnOffset) {
     const nextCell = findOffsetCell(cell, rowOffset ?? columnOffset);
-    return canPass(cell, nextCell) ? nextCell : -1;
+    return canPass(cell, nextCell) ? nextCell : NO_CELL;
   }
 
   // 모서리를 정확히 지날 때는 둘러 가는 두 길 중 하나만 열려 있어도 보인다.
@@ -130,5 +136,5 @@ export function crossLine(passages, cell, rowOffset, columnOffset) {
   const isOpen = [rowCell, columnCell].some(
     (middleCell) => canPass(cell, middleCell) && canPass(middleCell, diagonalCell),
   );
-  return isOpen ? diagonalCell : -1;
+  return isOpen ? diagonalCell : NO_CELL;
 }
