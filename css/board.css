@@ -244,6 +244,9 @@
 .actor.lurking {
   z-index: 140;
 }
+.noise-mark {
+  color: var(--noise-mark);
+}
 .lurking .chase-mark {
   bottom: 25%;
 }

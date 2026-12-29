@@ -13,9 +13,9 @@ import {
   STEP_MILLISECONDS,
   ZOMBIE_EYES,
 } from '../data/graphics.js';
-import { CHASE_MARK } from '../data/texts.js';
+import { CHASE_MARK, NOISE_MARK } from '../data/texts.js';
 import { DOWN, findOffsetCell, findPosition, NO_CELL, RIGHT } from '../rules/grid.js';
-import { findKnownZombies, findVisibleZombies, isChasingPlayer } from '../rules/zombies.js';
+import { findKnownZombies, findVisibleZombies, isChasingPlayer, isTrackingPlayer } from '../rules/zombies.js';
 import { createElement, getElement, hasReducedMotion, placeAtCell, toBoardPercent } from './element.js';
 import { createImage } from './images.js';
 
@@ -107,7 +107,7 @@ export function renderItems(game) {
   }
 }
 
-/** 플레이어와 눈에 보이는 좀비를 그리고, 벽 너머에서 쫓아오는 좀비는 느낌표만 띄운다. */
+/** 플레이어와 눈에 보이는 좀비를 그리고, 벽 너머에서 다가오는 좀비는 머리 위 표시만 띄운다. */
 export function renderActors(game) {
   const visibleZombies = findVisibleZombies(game);
   const lurkingZombies = findKnownZombies(game).filter((zombie) => !visibleZombies.includes(zombie));
@@ -116,7 +116,7 @@ export function renderActors(game) {
     ...lurkingZombies.map(findLurkingElementId),
   ]);
   visibleZombies.forEach((zombie, index) => renderZombie(game, zombie, index));
-  lurkingZombies.forEach(renderLurkingZombie);
+  lurkingZombies.forEach((zombie) => renderLurkingZombie(game, zombie));
 
   const player = findOrCreateActor(PLAYER_ELEMENT_ID, 'player', game.playerCell);
   player.classList.toggle('hidden', game.isHidden);
@@ -124,7 +124,7 @@ export function renderActors(game) {
   player.style.zIndex = findPosition(game.playerCell).row * DEPTHS.perRow + DEPTHS.player;
 }
 
-/** 처치됐거나 시야에서 벗어난 좀비의 그림과 느낌표를 치운다. */
+/** 처치됐거나 시야에서 벗어난 좀비의 그림과 표시를 치운다. */
 function removeMissingActors(shownIds) {
   const activeIds = new Set([PLAYER_ELEMENT_ID, ...shownIds]);
   for (const actor of getElement('stage').querySelectorAll('.actor')) {
@@ -142,15 +142,15 @@ function findLurkingElementId(zombie) {
   return `lurking-${zombie.id}`;
 }
 
-/** 벽 너머에서 쫓아오는 좀비가 있는 칸에 느낌표만 띄운다. */
-function renderLurkingZombie(zombie) {
+/** 벽 너머에서 다가오는 좀비가 있는 칸에 머리 위 표시만 띄운다. */
+function renderLurkingZombie(game, zombie) {
   const elementId = findLurkingElementId(zombie);
   const mark = getElement(elementId) ?? createElement('div', 'actor lurking');
   if (!mark.isConnected) {
     mark.id = elementId;
-    renderChaseMark(mark, true);
     getElement('stage').append(mark);
   }
+  renderZombieMark(mark, findZombieMark(game, zombie));
   placeAtCell(mark, zombie.cell);
 }
 
@@ -164,7 +164,7 @@ function renderZombie(game, zombie, index) {
 
   const actor = findOrCreateActor(findZombieElementId(zombie), zombie.type, zombie.cell);
   actor.classList.toggle('stunned', zombie.isStunned);
-  renderChaseMark(actor, isChasingPlayer(game, zombie));
+  renderZombieMark(actor, findZombieMark(game, zombie));
   moveActor(actor, zombie.cell, stepHeight);
   actor.style.marginLeft = toBoardPercent(shift);
   actor.style.zIndex = findPosition(zombie.cell).row * DEPTHS.perRow + DEPTHS.zombie;
@@ -201,15 +201,23 @@ function createGlowingEyes(zombieType) {
   return eyes;
 }
 
-/** 쫓아오는 좀비의 머리 위에만 느낌표를 둔다. */
-function renderChaseMark(actor, isChasing) {
+/** 좀비 머리 위에 띄울 표시를 고른다. 쫓지 않으면 null이다. */
+function findZombieMark(game, zombie) {
+  if (!isChasingPlayer(game, zombie)) return null;
+  return isTrackingPlayer(game, zombie) ? CHASE_MARK : NOISE_MARK;
+}
+
+/** 좀비 머리 위의 표시를 지금 상태에 맞춘다. */
+function renderZombieMark(actor, markText) {
   const mark = actor.querySelector('.chase-mark');
-  if (!isChasing) {
-    mark?.remove();
-    return;
-  }
-  // 이미 있으면 그대로 두어야 다시 그릴 때마다 튀어나오지 않는다.
-  if (!mark) actor.append(createElement('b', 'chase-mark', CHASE_MARK));
+  // 그대로인 표시까지 새로 만들면 화면을 고칠 때마다 튀어나오는 움직임이 되풀이된다.
+  if ((mark?.textContent ?? null) === markText) return;
+
+  mark?.remove();
+  if (markText === null) return;
+  const newMark = createElement('b', 'chase-mark', markText);
+  newMark.classList.toggle('noise-mark', markText === NOISE_MARK);
+  actor.append(newMark);
 }
 
 /** 칸 안에서의 크기와 위치를 맞춘 그림을 만든다. */
