@@ -78,7 +78,6 @@ let boardWidth = 0;
 
 /** 첫날이면 난이도부터 묻는다. 오늘의 새 지도를 어둠 속에 준비하고, 좀비가 늘었으면 감염 장면을 보여 준 뒤 어둠을 걷는다. */
 async function startNewGame(hasNewZombie = false) {
-  enterFullscreen();
   if (day === FIRST_DAY) await prepareFirstDay();
   else prepareGame(createTodayGame());
   // 장면이 끝났을 때 지도가 비치지 않게 날짜 화면 위에 겹쳐 보여 준다.
@@ -444,8 +443,8 @@ function connectPageInputs() {
   getElement('pack-page').addEventListener('close', () => {
     if (pack) openPackPage(pack);
   });
-  // 인트로를 누르지 않고 끝까지 봐도 넓어지도록 어디든 처음 누른 순간에 한다.
-  document.addEventListener('click', enterFullscreen, { once: true });
+  // 다른 앱에 다녀오면 전체화면이 풀리므로, 돌아와서 어디든 누르면 다시 넓힌다.
+  document.addEventListener('click', enterFullscreen);
   document.addEventListener('keydown', handleKey);
   addEventListener('resize', handleResize);
   enableMouseDrag();
