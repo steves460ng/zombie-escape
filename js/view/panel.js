@@ -6,14 +6,11 @@ import { createElement, fillCard, getElement } from './element.js';
 
 // 남은 턴이 이 수 이하면 현황을 붉게 표시한다.
 const LOW_TURN_COUNT = 5;
-const MESSAGE_MILLISECONDS = 3000;
-
-let messageTimer;
 
 /** 현황, 안내 문구, 손패를 현재 상태로 맞춘다. */
 export function renderPanel(game, canUndo) {
   renderStatus(game);
-  showMessage(findMessage(game));
+  getElement('message').textContent = findMessage(game);
   getElement('hand').replaceChildren(
     ...game.hand.map((cardId, index) => createHandCard(game, cardId, index)),
   );
@@ -21,22 +18,10 @@ export function renderPanel(game, canUndo) {
   getElement('undo').disabled = !canUndo;
 }
 
-/** 지금 보여 줄 안내 문구를 고른다. 알릴 것이 없으면 빈 문자열이다. */
+/** 화면 낭독기가 읽을 안내 문구를 고른다. 알릴 것이 없으면 빈 문자열이다. */
 function findMessage(game) {
   if (game.message) return game.message;
   return game.movePoints > 0 ? MESSAGES.movesLeft(game.movePoints) : '';
-}
-
-/** 안내 문구를 지도 위에 잠깐 띄운다. */
-function showMessage(text) {
-  const message = getElement('message');
-  // 앞 문구의 타이머가 새 문구를 일찍 지우지 않게 한다.
-  clearTimeout(messageTimer);
-  message.classList.toggle('shown', text !== '');
-  if (!text) return;
-
-  message.textContent = text;
-  messageTimer = setTimeout(() => message.classList.remove('shown'), MESSAGE_MILLISECONDS);
 }
 
 /** 남은 턴, 물자, 물림을 그린다. */
