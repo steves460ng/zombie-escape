@@ -1,5 +1,6 @@
 // 역할: 수색 보상, 결과, 내 덱 창과 설정 페이지을 그린다.
 import { CARD_TYPES, MAX_DIFFICULTY, SUPPLY_GOAL } from '../data/config.js';
+import { RESULT_IMAGES } from '../data/graphics.js';
 import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TITLES } from '../data/texts.js';
 import { listAllCards } from '../rules/cards.js';
 import { createElement, fillCard, getElement } from './element.js';
@@ -12,14 +13,17 @@ export function renderEventDialog(game) {
     return;
   }
 
-  dialog.classList.toggle('loot', Boolean(game.lootOffer));
   if (game.lootOffer) fillLootDialog(game);
   else fillResultDialog(game);
   if (!dialog.open) dialog.showModal();
 }
 
-/** 창의 제목과 버튼을 바꾼다. */
-function fillEventDialog(title, buttons) {
+/** 창의 제목, 그림, 버튼을 바꾼다. 그림은 없어도 된다. */
+function fillEventDialog(title, buttons, imageSource = '') {
+  const image = getElement('event-image');
+  image.hidden = imageSource === '';
+  if (imageSource) image.src = imageSource;
+
   getElement('event-title').textContent = title;
   getElement('event-choices').replaceChildren(...buttons);
 }
@@ -45,7 +49,7 @@ function fillResultDialog(game) {
 
   newButton.dataset.restart = 'new';
   sameButton.dataset.restart = 'same';
-  fillEventDialog(findResultTitle(game), [newButton, sameButton]);
+  fillEventDialog(findResultTitle(game), [newButton, sameButton], RESULT_IMAGES[game.result]);
 }
 
 /** 결과에 맞는 제목을 고른다. */

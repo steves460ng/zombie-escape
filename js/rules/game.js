@@ -81,7 +81,7 @@ function createPlayerState() {
 
 /** 턴마다 처음으로 돌아가는 값을 만든다. */
 function createTurnState() {
-  return { movePoints: FREE_MOVES_PER_TURN, hasMadeNoise: false, isHidden: false, isPickingSiren: false };
+  return { movePoints: FREE_MOVES_PER_TURN, hasMadeNoise: false, isHidden: false, pickingIndex: null };
 }
 
 /** 해당 칸으로 지금 움직일 수 있는지 알려 준다. */
@@ -132,6 +132,8 @@ function discardUnlockedCards(game) {
   game.discardPile.push(...unlockedCards);
   game.hand = lockedCards;
   game.lockedIndexes = [];
+  // 고르던 카드도 버렸으므로 고르기를 끝낸다. 물려서 끝난 판도 여기까지는 온다.
+  game.pickingIndex = null;
 }
 
 /** 낮에는 해 질 때까지의 턴을 줄이고, 밤에는 지난 턴을 세며 때맞춰 좀비를 부른다. */

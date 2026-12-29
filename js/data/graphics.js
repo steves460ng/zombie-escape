@@ -26,6 +26,11 @@ export const DEPTHS = { item: 3, zombie: 4, player: 5, wallVertical: 6, wallHori
 export const STEP_HEIGHTS = { walk: 0.07, jump: 0.75 };
 export const STEP_MILLISECONDS = 380;
 
+/** 결과 창에 넣는 그림이다. 그림이 없는 결과는 제목만 보여 준다. */
+export const RESULT_IMAGES = {
+  infected: `${IMAGE_FOLDER}/player-infected.webp`,
+};
+
 export const CARD_IMAGES = {
   walk: `${IMAGE_FOLDER}/card-walk.webp`,
   run: `${IMAGE_FOLDER}/card-run.webp`,

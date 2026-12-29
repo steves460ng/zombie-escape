@@ -1,6 +1,6 @@
 // 역할: 단순한 자동 플레이로 승률을 재어 난이도를 비교한다. 실행: npm run simulate
 import { CELL_COUNT, EXIT_CELL, MAX_DIFFICULTY, SUPPLY_GOAL } from '../js/data/config.js';
-import { playCard, takeLoot } from '../js/rules/cards.js';
+import { findPickTargets, pickTarget, playCard, takeLoot } from '../js/rules/cards.js';
 import { canEscape, canMoveTo, createGame, endTurn, movePlayer } from '../js/rules/game.js';
 import { measureDistances } from '../js/rules/grid.js';
 import { planZombieMoves } from '../js/rules/zombies.js';
@@ -66,6 +66,9 @@ function playFirstCard(game, cardIds) {
   if (handIndex === -1) return false;
 
   playCard(game, handIndex);
+
+  const [targetCell] = findPickTargets(game);
+  if (targetCell !== undefined) pickTarget(game, targetCell);
   return true;
 }
 

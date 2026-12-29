@@ -1,7 +1,7 @@
 // 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
 import { BOARD_SIZE } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
-import { playCard, takeLoot, throwStone, toggleCardLock } from './rules/cards.js';
+import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
 import { createGame, endTurn, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { loadDifficulty, saveDifficulty } from './settings.js';
@@ -12,7 +12,7 @@ import { renderPanel } from './view/panel.js';
 import { buildStage } from './view/stage.js';
 
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
-const SAVE_FORMAT = `maze-${BOARD_SIZE}-lock`;
+const SAVE_FORMAT = `maze-${BOARD_SIZE}-target`;
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
 
@@ -70,11 +70,11 @@ function findScrollBehavior() {
   return hasReducedMotion() ? 'instant' : 'smooth';
 }
 
-/** 누른 칸에 따라 돌을 던지거나, 좀비를 설명하거나, 움직인다. */
+/** 누른 칸에 따라 카드의 대상을 고르거나, 좀비를 설명하거나, 움직인다. */
 function handleCell(cell) {
   const zombie = game.zombies.find((other) => other.cell === cell);
-  if (game.isPickingSiren) {
-    if (throwStone(game, cell)) undoText = null;
+  if (game.pickingIndex !== null) {
+    if (pickTarget(game, cell)) undoText = null;
   } else if (zombie) {
     game.message = MESSAGES.zombieInfo(ZOMBIE_TEXTS[zombie.type]);
   } else {

@@ -298,25 +298,40 @@ dialog button:disabled {
   justify-content: center;
   gap: 6px;
 }
-/* 수색 보상은 고민해서 고르는 자리라 가운데에 크게 보여 준다. */
-#event-dialog.loot {
+/* 보상 선택과 결과는 게임이 잠시 멈추는 순간이라 가운데에 크게 보여 준다. */
+#event-dialog {
   width: min(512px, calc(100vw - 16px));
   margin: auto;
 }
-.loot h2 {
+#event-image {
+  display: block;
+  width: 100%;
+  /* 그림을 받는 동안 창 크기가 바뀌지 않게 자리를 잡아 둔다. */
+  aspect-ratio: 6 / 5;
+  max-height: 55svh;
+  object-fit: cover;
+  margin-bottom: 8px;
+  border-radius: 8px;
+}
+#event-image[hidden] {
+  display: none;
+}
+#event-choices button {
+  flex: 1;
+}
+#event-dialog h2 {
   font-size: 28px;
 }
-.loot .card {
-  flex: 1;
+#event-choices .card {
   min-height: 310px;
 }
-.loot .card img {
+#event-choices .card img {
   max-height: none;
 }
-.loot .card b {
+#event-choices .card b {
   font-size: 21px;
 }
-.loot .card small {
+#event-choices .card small {
   font-size: 18px;
 }
 /* 설정은 창이 아니라 화면 전체를 쓰는 페이지로 보여 준다. */
@@ -410,10 +425,6 @@ dialog button:disabled {
   .column:first-child {
     grid-template-rows: auto minmax(0, 1fr);
     align-content: stretch;
-  }
-  /* 결과와 보상 창은 지도 대신 손패 위에 겹친다. */
-  #event-dialog {
-    margin-bottom: 72px;
   }
   #hand {
     grid-template-columns: repeat(5, 1fr);

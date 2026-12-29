@@ -12,17 +12,11 @@ import { MESSAGES, ZOMBIE_TEXTS } from '../data/texts.js';
 import { countCellsBetween, JUMP_LINKS, measureDistances } from './grid.js';
 import { shuffleItems } from './random.js';
 
-/** 싸울 수 있는 거리의 좀비를 찾는다. */
-export function findNearbyZombie(game) {
+/** 싸울 수 있는 거리에서 좀비가 있는 칸을 찾는다. */
+export function findNearbyZombieCells(game) {
+  const zombieCells = new Set(game.zombies.map((zombie) => zombie.cell));
   const reachableCells = [game.playerCell, ...game.passages[game.playerCell]];
-
-  // 여럿이면 같은 칸의 좀비를 먼저 고르도록 칸 순서대로 찾는다.
-  for (const cell of reachableCells) {
-    const zombie = game.zombies.find((other) => other.cell === cell);
-    if (zombie) return zombie;
-  }
-
-  return undefined;
+  return reachableCells.filter((cell) => zombieCells.has(cell));
 }
 
 /** 좀비가 이번 턴에 갈 길을 미리 계산한다. 예고와 실제 이동에 함께 쓴다. */

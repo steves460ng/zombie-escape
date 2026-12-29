@@ -60,7 +60,7 @@ function createHandCard(game, cardId, index) {
   const card = createElement('button', 'card');
   card.dataset.handIndex = index;
   card.disabled = Boolean(CARD_TYPES[cardId].isBlocked);
-  card.classList.toggle('selected', cardId === 'stone' && game.isPickingSiren && !isLocked);
+  card.classList.toggle('selected', index === game.pickingIndex);
   card.classList.toggle('locked', isLocked);
   // 눌러도 반응이 없는 카드를 고장으로 오해하지 않게 흐리게 보여 준다.
   card.classList.toggle('unusable', findCardProblem(game, cardId) !== '');

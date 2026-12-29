@@ -1,7 +1,7 @@
 // 역할: 바닥 칸, 불빛, 좀비의 예상 경로를 그리고 지도를 스크롤한다.
 import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.js';
 import { TILE_TEXTS, ZOMBIE_TEXTS } from '../data/texts.js';
-import { findThrowTargets } from '../rules/cards.js';
+import { findPickTargets } from '../rules/cards.js';
 import { canMoveTo } from '../rules/game.js';
 import { CELL_CENTER, findPosition } from '../rules/grid.js';
 import { planZombieMoves } from '../rules/zombies.js';
@@ -36,20 +36,20 @@ function renderTiles(game, plans) {
   const marks = {
     knownCells: new Set(game.knownCells),
     dangerCells: new Set(plans.flatMap((plan) => plan.path)),
-    throwCells: new Set(game.isPickingSiren ? findThrowTargets(game) : []),
+    pickCells: new Set(findPickTargets(game)),
   };
   const tiles = Array.from({ length: CELL_COUNT }, (_, cell) => createTile(game, cell, marks));
   getElement('tiles').replaceChildren(...tiles);
 }
 
 /** 바닥 칸 하나를 만든다. */
-function createTile(game, cell, { knownCells, dangerCells, throwCells }) {
+function createTile(game, cell, { knownCells, dangerCells, pickCells }) {
   const tile = createElement('button', 'tile');
   tile.dataset.cell = cell;
   tile.classList.toggle('fogged', !knownCells.has(cell));
   tile.classList.toggle('danger', dangerCells.has(cell));
   tile.classList.toggle('target', canMoveTo(game, cell));
-  tile.classList.toggle('pick', throwCells.has(cell));
+  tile.classList.toggle('pick', pickCells.has(cell));
   tile.ariaLabel = describeTile(game, cell, knownCells.has(cell), dangerCells.has(cell));
   return tile;
 }
