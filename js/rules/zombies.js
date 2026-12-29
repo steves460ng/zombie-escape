@@ -51,7 +51,7 @@ export function hasNoticedPlayer(game, zombie) {
 }
 
 /** 좀비가 플레이어를 보고 있거나, 본 뒤로 아직 쫓고 있는지 확인한다. */
-function isTrackingPlayer(game, zombie) {
+export function isTrackingPlayer(game, zombie) {
   if (canSee(game.passages, game.playerCell, zombie.cell)) return true;
   return zombie.isAlerted && countCellsBetween(zombie.cell, game.playerCell) <= CHASE_RANGE;
 }
@@ -87,7 +87,7 @@ function isLosingTrack(game, zombie) {
   return Math.random() < LOSE_TRACK_CHANCE;
 }
 
-/** 플레이어가 위치를 아는 좀비를 찾는다. 쫓아오는 좀비는 벽에 가려도 느낌표로 알 수 있다. */
+/** 플레이어가 위치를 아는 좀비를 찾는다. 다가오는 좀비는 벽에 가려도 머리 위 표시로 알 수 있다. */
 export function findKnownZombies(game) {
   const visibleZombies = findVisibleZombies(game);
   return game.zombies.filter((zombie) => visibleZombies.includes(zombie) || isChasingPlayer(game, zombie));
