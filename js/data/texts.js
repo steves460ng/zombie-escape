@@ -29,11 +29,14 @@ export const LABELS = {
   closeDeck: '닫기',
   confirm: '확인',
   cancel: '취소',
+  packTitle: '덱 정리',
+  packSpares: '두고 갈 카드',
+  startNextDay: '다음 날로',
 };
 
 export const RULES = [
   `물자 ${SUPPLY_GOAL}개를 모아 맨 오른쪽 위 문에서 탈출하세요. 더 챙기면 등급이 오릅니다.`,
-  `탈출하면 하루를 버티고 다음 날로 넘어갑니다. 감염되면 첫날로 돌아갑니다. 마지막은 ${LAST_DAY}일째입니다.`,
+  `탈출하면 하루를 버티고, 그날 얻은 카드로 덱을 정리해 다음 날로 넘어갑니다. 감염되면 첫날로 돌아갑니다. 마지막은 ${LAST_DAY}일째입니다.`,
   `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 밤에는 ${NIGHT_SPAWN_BASE_TURNS}에서 난이도(1~${MAX_DIFFICULTY})를 뺀 턴마다 지도 아무 곳에나 좀비가 나타납니다.`,
   `카드를 누르면 바로 사용합니다. 카드 아래 열쇠를 누르면 잠겨서 이번 턴에는 쓸 수 없고 다음 턴 손패에 남습니다. ${KEPT_CARD_LIMIT}장까지 잠글 수 있고, 다시 누르면 풀립니다.`,
   '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다. 좀비가 있는 칸도 밀치고 지나갈 수 있습니다.',
@@ -169,6 +172,12 @@ export const DIALOG_TEXTS = {
   restart: '게임 다시 하기',
   restartFromFirstDay: '처음부터 다시하기',
   confirmRestart: '한 번 더 누르면 첫날로 돌아갑니다',
+};
+
+/** 덱 정리 페이지의 카드에 붙는 문구다. */
+export const PACK_TEXTS = {
+  copies: (count) => `×${count}`,
+  newCard: '새로 얻은 카드',
 };
 
 /** 판을 시작할 때 어둠 속에 보이는 날짜다. */

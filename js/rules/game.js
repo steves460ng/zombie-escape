@@ -14,13 +14,13 @@ import {
   REINFORCEMENT_TURNS,
   SIREN_COUNT,
   START_CELL,
-  STARTING_DECK,
   STARTING_ZOMBIE_DISTANCE,
   STARTING_ZOMBIES,
   SUPPLY_GOAL,
 } from '../data/config.js';
 import { MESSAGES } from '../data/texts.js';
 import { drawCards } from './cards.js';
+import { createStartingDeck } from './deck.js';
 import { findVisibleCells, measureDistances } from './grid.js';
 import { revealCells, ringSiren } from './map-events.js';
 import { createMaze } from './maze.js';
@@ -28,8 +28,8 @@ import { expandCounts, shuffleItems } from './random.js';
 import { addNearbyZombie, addRandomZombie, moveZombies } from './zombies.js';
 
 /** 새 게임의 전체 상태를 만든다. */
-export function createGame(difficulty = DEFAULT_DIFFICULTY, day = FIRST_DAY) {
-  const game = { difficulty, day, ...createMapState(), ...createPlayerState(), ...createTurnState() };
+export function createGame(difficulty = DEFAULT_DIFFICULTY, day = FIRST_DAY, deck = createStartingDeck()) {
+  const game = { difficulty, day, ...createMapState(), ...createPlayerState(deck), ...createTurnState() };
   revealCells(game, findVisibleCells(game.passages, game.playerCell));
   drawCards(game, HAND_SIZE);
   return game;
@@ -72,12 +72,12 @@ function createStartingZombies(zombieCells) {
 }
 
 /** 플레이어의 위치, 덱, 모은 물자를 정한다. */
-function createPlayerState() {
+function createPlayerState(deck) {
   return {
     playerCell: START_CELL,
     bites: 0,
     supplies: 0,
-    drawPile: shuffleItems(expandCounts(STARTING_DECK)),
+    drawPile: shuffleItems(deck),
     hand: [],
     lockedIndexes: [],
     discardPile: [],

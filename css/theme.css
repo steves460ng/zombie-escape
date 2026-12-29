@@ -50,6 +50,8 @@
   --bright-text: #fff;
   --selected-edge: #d8402c;
   --bubble-background: #efe6d2;
+  --pack-background: #0b0c0a88;
+  --copies-background: #000c;
   --lock-color: #ffcf4d;
   --key-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M7 6a6 6 0 1 0 5.7 8H15v3h3v-3h1.5v3H23v-7H12.700A6 6 0 0 0 7 6Zm0 3.800a2.200 2.200 0 1 1 0 4.400a2.200 2.200 0 0 1 0-4.400Z'/%3E%3C/svg%3E");
   --primary-background: #2b7480;

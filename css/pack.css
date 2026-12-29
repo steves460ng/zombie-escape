@@ -1,0 +1,180 @@
+/* 역할: 하루를 버틴 뒤 나오는 덱 정리 페이지의 모양을 정한다. */
+#pack-page {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0 max(16px, calc(50vw - 240px));
+  border-radius: 0;
+  background: var(--page-background);
+  color: var(--light-text);
+}
+#pack-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 100%;
+  padding-top: 12px;
+}
+#pack-page h2 {
+  font-size: 26px;
+  line-height: 36px;
+}
+#pack-page h3 {
+  margin: 4px 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+#pack-deck,
+#pack-spares {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+#pack-deck {
+  margin: 0 -10px;
+  padding: 10px;
+  border: 1px solid var(--status-edge);
+  border-radius: 12px;
+  background: var(--pack-background);
+}
+#pack-spares.many {
+  grid-template-columns: repeat(5, 1fr);
+}
+#pack-page .card {
+  position: relative;
+  min-height: 0;
+  padding-bottom: 7px;
+}
+#pack-page .card b {
+  font-size: clamp(14px, 4vw, 17px);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+#pack-spares.many .card b {
+  font-size: clamp(11px, 3.5vw, 15px);
+}
+/* 한 화면에 모두 들어오도록 설명은 뺀다. */
+#pack-page .card small {
+  display: none;
+}
+#pack-spares .card {
+  filter: brightness(0.72);
+}
+.new-mark,
+#pack-page .card.fixed::after {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+.new-mark {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lock-color);
+  box-shadow: 0 0 0 2px var(--soft-shadow);
+}
+/* 뺄 수 없는 카드는 손패를 잠글 때와 같은 열쇠로 알린다. */
+#pack-page .card.fixed {
+  cursor: not-allowed;
+}
+#pack-page .card.fixed::after {
+  content: '';
+  width: 22px;
+  height: 22px;
+  background: var(--lock-color);
+  -webkit-mask: var(--key-icon) center / contain no-repeat;
+  mask: var(--key-icon) center / contain no-repeat;
+}
+.copies {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: var(--copies-background);
+  color: var(--bright-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.empty-slot {
+  aspect-ratio: 0.78;
+  border: 2px dashed var(--lock-color);
+  border-radius: 8px;
+}
+#pack-count {
+  place-self: center;
+  margin: 0;
+  font-size: clamp(17px, 5.4vw, 24px);
+  font-weight: 700;
+  white-space: nowrap;
+}
+#pack-count.short {
+  color: var(--alert-text);
+}
+#pack-count.refused {
+  animation: refuse 0.35s;
+}
+@keyframes refuse {
+  25%,
+  75% {
+    color: var(--lock-color);
+    translate: -5px 0;
+  }
+  50% {
+    color: var(--lock-color);
+    translate: 5px 0;
+  }
+}
+/* 카드가 많아 화면을 밀어야 할 때도 버튼은 늘 아래에 보인다. */
+#pack-footer {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 4px 0 12px;
+}
+#start-next-day {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+/* 흐리게 하면 뒤에 지나가는 카드가 비치므로 색으로 막힌 것을 알린다. */
+#pack-page #start-next-day:disabled {
+  opacity: 1;
+  background: var(--button-background);
+  color: var(--choice-edge);
+}
+/* 가로로 돌린 휴대폰: 왼쪽에 가져갈 덱, 오른쪽에 두고 갈 카드와 버튼을 놓는다. */
+@media (max-height: 500px) and (orientation: landscape) {
+  #pack-page {
+    padding: 0 12px;
+  }
+  #pack-layout {
+    display: grid;
+    grid-template: auto 1fr auto / 1fr 1fr;
+    gap: 0 20px;
+    padding-top: 8px;
+  }
+  #pack-deck {
+    grid-row: 1 / -1;
+    align-self: start;
+    margin: 0;
+    padding: 8px;
+  }
+  #pack-page h2 {
+    grid-area: 1 / 2;
+  }
+  #pack-deck .card img {
+    aspect-ratio: 1.3;
+  }
+  #pack-deck .card b,
+  #pack-spares .card b,
+  #pack-spares.many .card b {
+    font-size: clamp(11px, 1.9vw, 15px);
+  }
+  .empty-slot {
+    aspect-ratio: 0.9;
+  }
+}
