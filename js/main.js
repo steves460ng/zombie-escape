@@ -42,6 +42,7 @@ import {
   playFootstep,
   playZombieSounds,
   showAlerts,
+  showAttackResult,
   showGainedItem,
   showShortage,
 } from './view/sounds.js';
@@ -207,7 +208,10 @@ function changeCards(action, target) {
   const usedCard = action(game, target);
   undoText = null;
   render();
-  if (usedCard?.killedZombie) playAttack(usedCard.cardId, game.playerCell, usedCard.killedZombie);
+  if (!usedCard?.killedZombie) return;
+
+  playAttack(usedCard.cardId, game.playerCell, usedCard.killedZombie);
+  showAttackResult(game, usedCard);
 }
 
 /** 고른 난이도를 저장하고 하던 판에도 바로 적용한다. */

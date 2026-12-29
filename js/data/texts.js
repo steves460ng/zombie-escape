@@ -49,6 +49,7 @@ export const RULES = [
   `${BITE_LIMIT}번 물리면 끝납니다. 은신하면 그 턴에는 물리지 않습니다.`,
   `상자가 있는 칸에서 수색하면 물자와 새 카드 중 하나만 가져갑니다. 물자 ${SUPPLY_GOAL}개를 채운 뒤에 물자를 고르면 짐 대신 무작위 아이템을 얻습니다.`,
   '몽둥이나 쇠지렛대를 쓸 때 옆에 좀비가 여러 칸 있으면 노란 칸 중 하나를 눌러 공격합니다. 카드를 다시 누르면 취소합니다.',
+  '쇠지렛대는 쓸 때마다 1/3 확률로 부서져 사라집니다. 좀비를 처치하면 1/8 확률로 무작위 아이템을 얻습니다.',
   '물자, 부상, 감염은 쓸 수 없는 카드로 덱에 섞여 손패를 막습니다.',
   '일반좀비는 한 턴에 1칸, 붉은 옷의 질주좀비는 2칸 움직입니다.',
   '점프좀비는 체스의 나이트처럼 벽을 넘어 움직입니다.',
@@ -66,7 +67,7 @@ export const CARD_TEXTS = {
   hide: { name: '은신', text: '이번 턴 추적 피함' },
   fight: { name: '몽둥이', text: '처치, 부상 입음' },
   stone: { name: '돌', text: '보이는 싸이렌 울리기' },
-  crowbar: { name: '쇠지렛대', text: '다치지 않고 처치, 1회용' },
+  crowbar: { name: '쇠지렛대', text: '다치지 않고 처치' },
   bandage: { name: '붕대', text: '부상 1장 제거, 1회용' },
   flashlight: { name: '손전등', text: `${FLASHLIGHT_STEPS}걸음 안을 밝히고 1장 뽑기` },
   supply: { name: '물자', text: '무거운 짐' },
@@ -98,6 +99,9 @@ export const ALERT_MARK = '!';
 
 /** 무작위로 얻은 아이템을 알려 주는 말풍선이다. */
 export const GAINED_ITEM = (cardName) => `${cardName} 획득!`;
+
+/** 무기가 부서졌을 때 나오는 말풍선이다. */
+export const BROKEN_WEAPON = '부서졌다!';
 
 /** 물자가 모자란 채 출구에 섰을 때 나오는 말풍선이다. */
 export const SHORTAGE_SPEECH = '물자가 부족하다!';
@@ -152,6 +156,7 @@ export const MESSAGES = {
   killed: '좀비를 처치했습니다.',
   killedHurt: '좀비를 처치했지만 다쳤습니다. 부상이 덱에 섞입니다.',
   killedBitten: '좀비를 처치했지만 다치고 물렸습니다. 부상과 감염이 덱에 섞입니다.',
+  weaponBroken: (cardName) => `${cardName} 카드가 부서져 사라졌습니다.`,
   healed: '부상 1장을 덱에서 없앴습니다.',
   cardGained: (cardName) => `${cardName} 카드가 덱에 들어갔습니다.`,
   missingSupplies: (count) => `물자가 ${count}개 더 있어야 탈출할 수 있습니다.`,
