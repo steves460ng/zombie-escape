@@ -150,6 +150,17 @@
   place-items: center;
   width: calc(100% / var(--board-size));
   height: calc(100% / var(--board-size));
+  animation: sound 2.5s ease-out both;
+}
+@keyframes sound {
+  from,
+  to {
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
 }
 .sound span {
   position: relative;

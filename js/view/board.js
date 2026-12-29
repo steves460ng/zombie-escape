@@ -6,7 +6,6 @@ import { canMoveTo } from '../rules/game.js';
 import { CELL_CENTER, findPosition } from '../rules/grid.js';
 import { findVisibleZombies, planZombieMoves } from '../rules/zombies.js';
 import { createElement, getElement, placeAtCell } from './element.js';
-import { renderSounds } from './sounds.js';
 import { renderActors, renderItems } from './stage.js';
 
 // 예상 경로를 그리는 좌표의 단위다. 칸 하나의 폭이 100이다.
@@ -23,7 +22,6 @@ export function renderBoard(game) {
   renderPlans(plans);
   renderItems(game);
   renderActors(game);
-  renderSounds(game);
   renderLights(game);
 }
 

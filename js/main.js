@@ -10,6 +10,7 @@ import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { openDeck, openSettings, renderDifficultyChoices, renderEventDialog } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
+import { playZombieSounds } from './view/sounds.js';
 import { buildStage } from './view/stage.js';
 
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
@@ -41,6 +42,7 @@ function showGame(nextGame) {
   followedCell = null;
   buildStage(game);
   render();
+  playZombieSounds(game);
 }
 
 /** 저장된 상태를 불러온다. 저장한 뒤 난이도를 바꿨어도 지금 설정을 따르게 한다. */
@@ -128,6 +130,7 @@ function handleEndTurn() {
   endTurn(game);
   undoText = null;
   render();
+  playZombieSounds(game);
 }
 
 /** 직전 이동을 되돌린다. */

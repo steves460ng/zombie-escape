@@ -22,6 +22,8 @@ export const SIREN_COUNT = 12;
 export const SIREN_DURATION = 3;
 
 export const BITE_LIMIT = 3;
+// 안 보이는 좀비가 턴마다 소리를 낼 확률이다.
+export const SOUND_CHANCE = 0.3;
 export const FIGHT_BITE_CHANCE = 1 / 3;
 export const DETECTION_RANGE = 3;
 export const NOISY_DETECTION_RANGE = 5;
