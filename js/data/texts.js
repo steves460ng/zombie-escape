@@ -18,6 +18,7 @@ import {
 /** index.html에서 data-text로 불러 쓰는 고정 문구다. */
 export const LABELS = {
   title: '좀비 이스케이프',
+  loading: '불러오는 중',
   openDeck: '내 덱',
   openSettings: '설정',
   findPlayer: '내 위치',

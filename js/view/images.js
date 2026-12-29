@@ -2,29 +2,39 @@
 import { CARD_IMAGES, FLOOR, RESULT_IMAGES, SPRITES, WEAPON_IMAGES } from '../data/graphics.js';
 
 // 통신이 아주 느려도 게임을 시작할 수 있게 그림을 기다리는 시간을 제한한다.
-const LONGEST_WAIT_MILLISECONDS = 4000;
+const LONGEST_WAIT_MILLISECONDS = 15000;
 
 // 받은 그림을 들고 있지 않으면 브라우저가 버려서, 판이 길어졌을 때 다시 받느라 늦게 보인다.
-const heldImages = new Map();
+const heldImages = [];
 
-/** 게임에 쓰는 모든 그림을 받기 시작한다. */
-export function preloadImages() {
-  const sources = [
-    FLOOR.source,
-    ...Object.values(SPRITES).map((sprite) => sprite.source),
-    ...Object.values(CARD_IMAGES),
-    ...Object.values(WEAPON_IMAGES),
-    ...Object.values(RESULT_IMAGES),
-  ];
-  for (const source of sources) heldImages.set(source, createImage(source));
+/** 게임에 쓰는 모든 그림을 받고, 한 장을 받을 때마다 받은 수와 전체 수를 알린다. */
+export async function loadImages(reportProgress) {
+  const sources = listImageSources();
+  let loadedCount = 0;
+  reportProgress(loadedCount, sources.length);
+
+  const loadings = sources.map(async (source) => {
+    await loadImage(source);
+    loadedCount++;
+    reportProgress(loadedCount, sources.length);
+  });
+  const timeLimit = new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT_MILLISECONDS));
+  await Promise.race([Promise.all(loadings), timeLimit]);
 }
 
-/** 그림을 다 받을 때까지 기다린다. 너무 오래 걸리면 그냥 넘어간다. */
-export async function waitForImages() {
-  // 받지 못한 그림이 있어도 게임은 할 수 있으므로 실패는 무시한다.
-  const loading = Promise.allSettled([...heldImages.values()].map((image) => image.decode()));
-  const timeLimit = new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT_MILLISECONDS));
-  await Promise.race([loading, timeLimit]);
+/** 게임에 쓰는 그림의 경로를 겹치지 않게 모은다. */
+function listImageSources() {
+  const sprites = Object.values(SPRITES).map((sprite) => sprite.source);
+  const others = [CARD_IMAGES, WEAPON_IMAGES, RESULT_IMAGES].flatMap(Object.values);
+  return [...new Set([FLOOR.source, ...sprites, ...others])];
+}
+
+/** 그림 한 장을 받아 들고 있는다. */
+async function loadImage(source) {
+  const image = createImage(source);
+  heldImages.push(image);
+  // 받지 못한 그림이 있어도 게임은 할 수 있으므로 실패는 넘어간다.
+  await image.decode().catch(() => {});
 }
 
 /** 장식용 그림을 만든다. 뜻은 옆의 글자가 전하므로 대체 문구는 비운다. */

@@ -1,0 +1,44 @@
+/* 역할: 그림을 받는 동안 보이는 로딩 화면의 모양을 정한다. */
+#loading-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+  outline: 0;
+  background: var(--day-darkness);
+  color: var(--light-text);
+}
+#loading-layout {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  height: 100%;
+}
+#loading-screen p {
+  margin: 0;
+  font-weight: 600;
+}
+#loading-bar {
+  appearance: none;
+  width: min(240px, 60vw);
+  height: 8px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--loading-track);
+  overflow: hidden;
+}
+#loading-bar::-webkit-progress-bar {
+  background: none;
+}
+#loading-bar::-webkit-progress-value {
+  background: var(--loading-fill);
+  transition: inline-size 0.2s;
+}
+#loading-bar::-moz-progress-bar {
+  background: var(--loading-fill);
+}
