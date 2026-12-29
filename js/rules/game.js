@@ -3,6 +3,7 @@ import {
   CELL_COUNT,
   DAYLIGHT_TURNS,
   DEFAULT_DIFFICULTY,
+  DIFFICULTY_ZOMBIES,
   EXIT_CELL,
   FIRST_DAY,
   FOOTSTEP_CHANCE,
@@ -39,7 +40,7 @@ export function createGame(
   const game = {
     difficulty,
     day,
-    ...createMapState(extraZombieCount),
+    ...createMapState(difficulty, extraZombieCount),
     ...createPlayerState(deck),
     ...createTurnState(),
   };
@@ -47,6 +48,14 @@ export function createGame(
   drawCards(game, HAND_SIZE);
   updateChases(game);
   return game;
+}
+
+/** 첫날의 판을 받고 아직 아무 행동도 하지 않았는지 알려 준다. */
+export function isBeforeFirstAction(game) {
+  const isFirstTurn = game.day === FIRST_DAY && game.turnsLeft === DAYLIGHT_TURNS;
+  const hasMoved = game.playerCell !== START_CELL || game.movePoints !== FREE_MOVES_PER_TURN;
+  // 첫 턴에 쓴 카드는 모두 버린 더미로 간다.
+  return isFirstTurn && !hasMoved && game.discardPile.length === 0;
 }
 
 /** 끝난 판의 결과에 따라 다음 판이 며칠째인지 정한다. */
@@ -62,7 +71,7 @@ export function hasZombieGrowth({ day }) {
 }
 
 /** 미로와 그 안에 놓인 것을 정한다. */
-function createMapState(extraZombieCount) {
+function createMapState(difficulty, extraZombieCount) {
   const passages = createMaze();
   const distances = measureDistances(passages, START_CELL);
   const allCells = [...Array(CELL_COUNT).keys()];
@@ -73,17 +82,18 @@ function createMapState(extraZombieCount) {
     passages,
     lootCells: freeCells.slice(0, LOOT_COUNT),
     sirenCells: freeCells.slice(LOOT_COUNT, LOOT_COUNT + SIREN_COUNT),
-    zombies: createStartingZombies(zombieCells, extraZombieCount),
+    zombies: createStartingZombies(zombieCells, difficulty, extraZombieCount),
     knownCells: [EXIT_CELL],
     triggeredSirens: [],
     ringing: null,
   };
 }
 
-/** 정해진 수의 좀비와 그동안 늘어난 좀비를 주어진 칸에 차례로 놓는다. */
-function createStartingZombies(zombieCells, extraZombieCount) {
+/** 난이도에 맞는 좀비와 그동안 늘어난 좀비를 주어진 칸에 차례로 놓는다. */
+function createStartingZombies(zombieCells, difficulty, extraZombieCount) {
+  const difficultyTypes = DIFFICULTY_ZOMBIES.slice(0, difficulty - 1);
   const extraTypes = Array.from({ length: extraZombieCount }, chooseZombieType);
-  const types = [...expandCounts(STARTING_ZOMBIES), ...extraTypes];
+  const types = [...expandCounts(STARTING_ZOMBIES), ...difficultyTypes, ...extraTypes];
   return types.map((type, index) => ({
     id: index,
     type,

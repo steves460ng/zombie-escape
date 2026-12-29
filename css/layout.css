@@ -250,7 +250,7 @@ dialog p {
   margin: 8px 0 14px;
 }
 /* :where는 우선순위를 낮춰 아래의 .primary 색이 이기게 한다. */
-:where(#deck-dialog, #settings-page) button,
+:where(#deck-dialog, #settings-page, #difficulty-page) button,
 .compact button:not(.card) {
   min-height: 48px;
   padding: 0 12px;
@@ -356,7 +356,7 @@ dialog button:disabled {
   align-items: center;
   margin-bottom: 24px;
 }
-#settings-page button:not(.primary) {
+:is(#settings-page, #difficulty-page) button:not(.primary) {
   background: var(--button-background);
   border-color: var(--button-edge);
 }
@@ -376,10 +376,34 @@ dialog button:disabled {
   border-color: var(--end-turn-edge);
   color: var(--bright-text);
 }
+#difficulty-page {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--day-darkness);
+  color: var(--light-text);
+}
+/* 닫혀 있을 때도 보이지 않도록 열렸을 때만 배치를 정한다. */
+#difficulty-page[open] {
+  display: grid;
+  place-content: center;
+  gap: 32px;
+  text-align: center;
+}
 #difficulty-choices {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 64px));
+  justify-content: center;
+  gap: 10px;
+}
+#difficulty-choices button {
+  height: 64px;
+  padding: 0;
+  font-size: 24px;
 }
 @media (min-width: 760px) {
   main {

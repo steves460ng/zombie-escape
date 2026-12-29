@@ -51,7 +51,10 @@ export const ZOMBIE_TYPES = {
   jumper: { steps: 1, canJump: true },
   runner: { steps: 2 },
 };
-export const STARTING_ZOMBIES = { normal: 6, jumper: 2, runner: 2 };
+// 난이도 1에서 시작하는 좀비다.
+export const STARTING_ZOMBIES = { normal: 6, jumper: 1, runner: 1 };
+// 난이도가 1 오를 때마다 앞에서부터 한 마리씩 더한다. 최고 난이도까지 필요한 수만큼 있어야 한다.
+export const DIFFICULTY_ZOMBIES = ['runner', 'jumper', 'normal', 'runner'];
 // 이 날수를 버틸 때마다 다음 날부터 좀비가 한 마리 늘어날 수 있다. 감염되면 처음 수로 돌아간다.
 export const ZOMBIE_GROWTH_DAYS = 3;
 export const ZOMBIE_GROWTH_CHANCE = 1 / 3;
