@@ -186,14 +186,14 @@
   transform: translateX(-50%);
 }
 /* 플레이어를 가리지 않게 오른쪽 위에 두고, 위험을 알리는 색을 쓴다. */
-.sound.footstep {
+.sound.from-player {
   translate: 68% -50%;
 }
-.sound.footstep span {
+.sound.from-player span {
   background: var(--lock-color);
 }
 /* 꼬리는 왼쪽 아래의 플레이어를 가리킨다. */
-.sound.footstep span::after {
+.sound.from-player span::after {
   top: calc(100% - 4px);
   left: 0;
   width: 14px;
@@ -203,10 +203,10 @@
   clip-path: polygon(25% 0, 100% 0, 0 100%);
   transform: none;
 }
-.sound.footstep.flipped {
+.sound.from-player.flipped {
   translate: -68% -50%;
 }
-.sound.footstep.flipped span::after {
+.sound.from-player.flipped span::after {
   left: auto;
   right: 0;
   transform: scaleX(-1);

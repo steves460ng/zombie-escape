@@ -2,6 +2,7 @@
 import {
   BITE_LIMIT,
   DAYLIGHT_TURNS,
+  DODGE_CHANCE,
   FLASHLIGHT_STEPS,
   FOOTSTEP_CHANCE,
   KEPT_CARD_LIMIT,
@@ -33,12 +34,12 @@ export const RULES = [
   `탈출하면 하루를 버티고 다음 날로 넘어갑니다. 감염되면 첫날로 돌아갑니다. 마지막은 ${LAST_DAY}일째입니다.`,
   `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 밤에는 ${NIGHT_SPAWN_BASE_TURNS}에서 난이도(1~${MAX_DIFFICULTY})를 뺀 턴마다 지도 아무 곳에나 좀비가 나타납니다.`,
   `카드를 누르면 바로 사용합니다. 카드 아래 열쇠를 누르면 잠겨서 이번 턴에는 쓸 수 없고 다음 턴 손패에 남습니다. ${KEPT_CARD_LIMIT}장까지 잠글 수 있고, 다시 누르면 풀립니다.`,
-  '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다.',
+  '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다. 좀비가 있는 칸도 밀치고 지나갈 수 있습니다.',
   `좀비는 ${SIGHT_RANGE}칸 안에서 벽에 가리지 않은 나를 보면 쫓아옵니다. 벽 너머에서는 눈치채지 못합니다.`,
   `달리기나 전력질주로 소음을 내면 그 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 벽 너머에서도 알아챕니다.`,
   `그냥 걸어도 한 칸마다 ${FOOTSTEP_CHANCE * 100}% 확률로 발소리가 나고, 달리기와 똑같이 들립니다.`,
   `좀비는 ${SIGHT_RANGE}칸 안에 있고 벽에 가리지 않아야 보입니다. 안 보이는 좀비는 가끔 소리를 내고, 그 근처에 말풍선이 잠깐 뜹니다.`,
-  '붉은 선은 나를 알아챈 좀비 중 보이는 좀비가 갈 길입니다. 붉은 칸에서 턴을 끝내면 물립니다.',
+  `붉은 선은 나를 알아챈 좀비 중 보이는 좀비가 갈 길입니다. 붉은 칸에서 턴을 끝내면 물립니다. ${DODGE_CHANCE * 100}% 확률로 뿌리칩니다.`,
   `${BITE_LIMIT}번 물리면 끝납니다. 은신하면 그 턴에는 물리지 않습니다.`,
   '상자가 있는 칸에서 수색하면 물자와 새 카드 중 하나만 가져갑니다.',
   '몽둥이나 쇠지렛대를 쓸 때 옆에 좀비가 여러 칸 있으면 노란 칸 중 하나를 눌러 공격합니다. 카드를 다시 누르면 취소합니다.',
@@ -82,6 +83,9 @@ export const ZOMBIE_SOUNDS = {
 
 /** 플레이어가 발소리를 냈을 때 나오는 말풍선이다. */
 export const FOOTSTEP_SOUND = '저벅!';
+
+/** 플레이어가 좀비를 뿌리쳤을 때 나오는 말풍선이다. */
+export const DODGE_SOUND = '휙!';
 
 /** 화면 낭독기가 읽는 칸 설명이다. */
 export const TILE_TEXTS = {
@@ -137,6 +141,7 @@ export const MESSAGES = {
   cardGained: (cardName) => `${cardName} 카드가 덱에 들어갔습니다.`,
   goalReached: '목표 달성! 출구로 가거나, 더 챙길 수 있습니다.',
   bitten: '물렸다! 감염 카드가 덱에 섞입니다. 어서 떨어지세요.',
+  dodged: '좀비를 뿌리쳤습니다. 어서 떨어지세요.',
   newTurn: '새 카드를 뽑았습니다.',
   reinforcement: (zombieName) => `근처 어둠 속에서 ${zombieName}가 나타났습니다.`,
   zombieInfo: (zombie) => `${zombie.name}: 한 턴에 ${zombie.text}합니다.`,

@@ -2,6 +2,7 @@
 import {
   BITE_LIMIT,
   CELL_COUNT,
+  DODGE_CHANCE,
   EXIT_CELL,
   NOISY_DETECTION_RANGE,
   REINFORCEMENT_DISTANCE,
@@ -75,9 +76,10 @@ export function findZombiePath(links, targetDistances, startCell, steps) {
   return path;
 }
 
-/** 좀비를 움직이고 물림을 처리한다. */
+/** 좀비를 움직이고, 물렸는지와 뿌리쳤는지를 돌려준다. */
 export function moveZombies(game) {
   let hasBitten = false;
+  let hasDodged = false;
 
   for (const { zombie, path } of planZombieMoves(game)) {
     const canAttack = !zombie.isStunned && !game.isHidden && !hasBitten;
@@ -87,14 +89,19 @@ export function moveZombies(game) {
     zombie.cell = path[path.length - 1];
     if (!canBite) continue;
 
+    zombie.cell = game.playerCell;
+    if (Math.random() < DODGE_CHANCE) {
+      hasDodged = true;
+      continue;
+    }
+
     // 한 번에 여러 번 물려 바로 지지 않도록 턴마다 한 번만 문다.
     hasBitten = true;
-    zombie.cell = game.playerCell;
     zombie.isStunned = true;
     takeBite(game);
   }
 
-  return hasBitten;
+  return { hasBitten, hasDodged };
 }
 
 /** 물린 횟수를 올리고 감염 카드를 덱에 넣는다. */
@@ -121,7 +128,7 @@ export function addRandomZombie(game) {
 
 /** 좀비가 새로 나타날 수 있는 칸을 찾는다. */
 function findFreeCells(game) {
-  // 출구에 나타나면 가만히 서서 탈출을 막을 수 있으므로 뺀다.
+  // 출구에 다 와서 피할 틈 없이 덮치는 일이 없도록 출구를 뺀다.
   const blockedCells = new Set([EXIT_CELL, game.playerCell, ...game.zombies.map((zombie) => zombie.cell)]);
   return [...Array(CELL_COUNT).keys()].filter((cell) => !blockedCells.has(cell));
 }
