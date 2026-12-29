@@ -82,7 +82,9 @@ export const CARD_TYPES = {
   injury: { isBlocked: true },
   infection: { isBlocked: true },
 };
-export const STARTING_DECK = { walk: 4, run: 1, search: 3, hide: 1, fight: 1, stone: 1 };
+export const STARTING_DECK = { walk: 4, run: 2, search: 3, hide: 1, fight: 1, stone: 1 };
+// 덱의 장수를 늘릴 때 더한 카드다. 그 전부터 하던 판의 덱에도 한 장 넣어 준다.
+export const DECK_UPGRADE_CARD = 'run';
 // 덱을 정리할 때 얻지 않아도 더 넣을 수 있는 장수다.
 export const RESERVE_CARDS = { walk: 2, search: 2 };
 export const REWARD_CARDS = ['sprint', 'crowbar', 'bandage', 'flashlight', 'stone', 'hide'];
