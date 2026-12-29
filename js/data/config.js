@@ -61,7 +61,7 @@ export const CARD_TYPES = {
   sprint: { move: 3, isNoisy: true },
   search: {},
   hide: {},
-  fight: { isZombieRequired: true, breakChance: 1 / 2 },
+  fight: { isZombieRequired: true },
   stone: {},
   crowbar: { isZombieRequired: true, breakChance: 1 / 3 },
   bandage: { isSingleUse: true },

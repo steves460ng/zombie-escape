@@ -4,7 +4,7 @@ import { listAllCards } from './cards.js';
 import { expandCounts } from './random.js';
 
 const CARD_ORDER = Object.keys(CARD_TYPES);
-// 무기가 부서지거나 붕대를 써서 모자란 자리는 가장 기본인 이 카드로 채운다.
+// 쇠지렛대가 부서지거나 붕대를 써서 모자란 자리는 가장 기본인 이 카드로 채운다.
 const FILLER_CARD = 'walk';
 // 이 카드가 하나도 없으면 물자를 모을 수 없어 탈출할 수 없다.
 const REQUIRED_CARD = 'search';
