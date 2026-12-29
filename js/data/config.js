@@ -37,7 +37,7 @@ export const SOUND_CHANCE = 0.3;
 export const ITEM_DROP_CHANCE = 1 / 8;
 export const FIGHT_BITE_CHANCE = 1 / 3;
 // 나를 쫓지 않는 좀비가 한 턴에 무작위로 떠돌 확률이다.
-export const WANDER_CHANCE = 1 / 4;
+export const WANDER_CHANCE = 1 / 3;
 // 소음은 벽 너머까지 들린다.
 export const NOISY_DETECTION_RANGE = 5;
 

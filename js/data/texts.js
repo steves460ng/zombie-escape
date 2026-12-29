@@ -97,6 +97,9 @@ export const FOOTSTEP_SOUND = '저벅!';
 /** 플레이어가 좀비를 뿌리쳤을 때 나오는 말풍선이다. */
 export const DODGE_SOUND = '휙!';
 
+/** 시야 밖에서 좀비가 갑자기 나타났을 때 플레이어가 놀라는 말풍선이다. */
+export const STARTLED_SOUND = '헉!';
+
 /** 나를 쫓아오는 좀비 머리 위에 뜨는 표시다. */
 export const CHASE_MARK = '!';
 

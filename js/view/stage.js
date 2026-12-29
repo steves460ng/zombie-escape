@@ -1,6 +1,7 @@
 // 역할: 바닥 위에 서 있는 벽, 물건, 인물 그림을 그린다.
 import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.js';
 import {
+  APPEAR_MILLISECONDS,
   ATTACK_MILLISECONDS,
   DEPTHS,
   FLOOR,
@@ -10,6 +11,7 @@ import {
   SPRITES,
   STEP_HEIGHTS,
   STEP_MILLISECONDS,
+  ZOMBIE_EYES,
 } from '../data/graphics.js';
 import { CHASE_MARK } from '../data/texts.js';
 import { DOWN, findOffsetCell, findPosition, NO_CELL, RIGHT } from '../rules/grid.js';
@@ -39,6 +41,7 @@ function shareSettingsWithStyles() {
   pageStyle.setProperty('--board-size', BOARD_SIZE);
   pageStyle.setProperty('--step-duration', `${STEP_MILLISECONDS}ms`);
   pageStyle.setProperty('--attack-duration', `${ATTACK_MILLISECONDS}ms`);
+  pageStyle.setProperty('--appear-duration', `${APPEAR_MILLISECONDS}ms`);
   pageStyle.setProperty('--sound-duration', `${SOUND_MILLISECONDS}ms`);
   pageStyle.setProperty('--day-hold', `${DAY_HOLD_MILLISECONDS}ms`);
   pageStyle.setProperty('--dawn-duration', `${DAWN_MILLISECONDS}ms`);
@@ -143,6 +146,37 @@ function renderZombie(game, zombie, index) {
   moveActor(actor, zombie.cell, stepHeight);
   actor.style.marginLeft = toBoardPercent(shift);
   actor.style.zIndex = findPosition(zombie.cell).row * DEPTHS.perRow + DEPTHS.zombie;
+}
+
+/** 좀비가 어둠 속에서 눈부터 빛나며 나타나게 한다. */
+export function playAppearance(zombie) {
+  const actor = getElement(findZombieElementId(zombie));
+  const eyes = createGlowingEyes(zombie.type);
+  actor.append(eyes);
+  actor.classList.add('appearing');
+
+  setTimeout(() => {
+    eyes.remove();
+    actor.classList.remove('appearing');
+  }, APPEAR_MILLISECONDS);
+}
+
+/** 좀비 그림의 눈 위치에 맞춰 빛나는 두 눈을 만든다. */
+function createGlowingEyes(zombieType) {
+  const { width, left, top } = SPRITES[zombieType];
+  const { x, y, gap } = ZOMBIE_EYES[zombieType];
+  // 좀비 그림은 가로와 세로가 같아 폭만으로 한가운데를 구할 수 있다.
+  const middleX = left + width * (0.5 + x);
+  const middleY = top + width * (0.5 + y);
+
+  const eyes = createElement('div', 'glowing-eyes');
+  for (const side of [-0.5, 0.5]) {
+    const eye = createElement('i');
+    eye.style.left = `${(middleX + width * gap * side) * 100}%`;
+    eye.style.top = `${middleY * 100}%`;
+    eyes.append(eye);
+  }
+  return eyes;
 }
 
 /** 쫓아오는 좀비의 머리 위에만 느낌표를 둔다. */

@@ -19,6 +19,13 @@ export const SPRITES = {
   runner: { source: `${IMAGE_FOLDER}/runner.webp`, width: 1.16, left: -0.08, top: -0.24, swaySeconds: 1.2 },
 };
 
+/** 좀비 그림에서 두 눈의 한가운데 위치와 눈 사이 거리다. 단위는 그림 폭이고, 그림 한가운데에서 잰다. */
+export const ZOMBIE_EYES = {
+  normal: { x: 0.015, y: -0.304, gap: 0.115 },
+  jumper: { x: 0, y: -0.206, gap: 0.122 },
+  runner: { x: 0.115, y: -0.305, gap: 0.112 },
+};
+
 /** 한 줄 안에서 앞뒤로 겹치는 순서다. 숫자가 클수록 앞에 보인다. */
 export const DEPTHS = { item: 3, zombie: 4, player: 5, wallVertical: 6, wallHorizontal: 9, perRow: 10 };
 
@@ -27,6 +34,8 @@ export const STEP_HEIGHTS = { walk: 0.07, jump: 0.75 };
 export const STEP_MILLISECONDS = 380;
 /** 무기를 휘둘러 좀비가 날아갈 때까지의 시간이다. 맞는 순간은 45% 지점이다. */
 export const ATTACK_MILLISECONDS = 600;
+/** 갑자기 나타난 좀비가 눈만 빛나다가 모습을 드러낼 때까지의 시간이다. */
+export const APPEAR_MILLISECONDS = 1200;
 /** 소리 말풍선이 떠 있는 시간이다. */
 export const SOUND_MILLISECONDS = 2500;
 /** 날짜를 보여 주는 시간과, 그 뒤 어둠이 걷히는 데 걸리는 시간이다. */

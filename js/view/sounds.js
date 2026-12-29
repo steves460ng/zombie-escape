@@ -9,6 +9,7 @@ import {
   GAINED_ITEM,
   SHORTAGE_SPEECH,
   ZOMBIE_SOUNDS,
+  STARTLED_SOUND,
 } from '../data/texts.js';
 import { findGridNeighbors, findPosition } from '../rules/grid.js';
 import { shuffleItems } from '../rules/random.js';
@@ -65,10 +66,9 @@ function showPlayerBubble(game, sound) {
   showSoundBubble(game.playerCell, sound, isNearRightEdge ? 'from-player flipped' : 'from-player');
 }
 
-/** 시야 밖에서 갑자기 나타난 좀비의 발밑에 퍼지는 원을 띄운다. 쫓아온다는 느낌표와 헷갈리지 않게 글자는 쓰지 않는다. */
-export function showAppearances(zombies) {
-  const cells = new Set(zombies.map((zombie) => zombie.cell));
-  for (const cell of cells) showSoundBubble(cell, '', 'appeared');
+/** 갑자기 나타난 좀비를 보고 놀란 것을 말풍선으로 보여 준다. */
+export function showStartled(game) {
+  showPlayerBubble(game, STARTLED_SOUND);
 }
 
 /** 안 보이는 좀비 중 이번 턴에 소리를 낼 좀비를 고른다. */

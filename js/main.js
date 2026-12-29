@@ -51,12 +51,12 @@ import {
   playDodge,
   playFootstep,
   playZombieSounds,
-  showAppearances,
   showAttackResult,
   showGainedItem,
   showShortage,
+  showStartled,
 } from './view/sounds.js';
-import { buildStage } from './view/stage.js';
+import { buildStage, playAppearance } from './view/stage.js';
 
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
@@ -273,8 +273,17 @@ function handleEndTurn() {
   render();
 
   playZombieSounds(game);
-  showAppearances(findVisibleZombies(game).filter((zombie) => !seenZombies.includes(zombie)));
+  revealNewZombies(seenZombies);
   if (hasDodged) playDodge(game);
+}
+
+/** 방금 전까지 안 보이던 좀비가 어둠 속에서 나타나는 모습을 보여 준다. */
+function revealNewZombies(seenZombies) {
+  const newZombies = findVisibleZombies(game).filter((zombie) => !seenZombies.includes(zombie));
+  if (newZombies.length === 0) return;
+
+  for (const zombie of newZombies) playAppearance(zombie);
+  showStartled(game);
 }
 
 /** 직전 이동을 되돌린다. */
