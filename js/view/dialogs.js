@@ -76,19 +76,10 @@ function findResultTitle(game) {
 }
 
 /** 설정 페이지를 연다. */
-export function openSettings(difficulty, isSoundOn) {
+export function openSettings(difficulty) {
   renderDifficultyChoices(difficulty);
-  renderSoundToggle(isSoundOn);
   renderRestartButton(false);
   getElement('settings-page').showModal();
-}
-
-/** 효과음 버튼에 지금 켜졌는지 보여 준다. */
-export function renderSoundToggle(isSoundOn) {
-  const button = getElement('sound-toggle');
-  button.textContent = isSoundOn ? DIALOG_TEXTS.soundOn : DIALOG_TEXTS.soundOff;
-  button.classList.toggle('primary', isSoundOn);
-  button.ariaPressed = isSoundOn;
 }
 
 /** 처음부터 다시하기 버튼을 그린다. 한 번 누른 뒤에는 한 번 더 누르라고 알린다. */

@@ -801,20 +801,8 @@
 
 <!-- MESSAGES.missingSupplies -->
 
-**130.** 효과음 _(설정 화면의 제목)_
+**130.** ! _(시야 밖에서 갑자기 나타난 좀비 머리 위의 표시)_
 
 - 수정:
 
-<!-- LABELS.soundTitle -->
-
-**131.** 켜짐 _(효과음 버튼)_
-
-- 수정:
-
-<!-- DIALOG_TEXTS.soundOn -->
-
-**132.** 꺼짐 _(효과음 버튼)_
-
-- 수정:
-
-<!-- DIALOG_TEXTS.soundOff -->
+<!-- ALERT_MARK -->
