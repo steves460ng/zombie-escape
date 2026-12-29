@@ -359,9 +359,13 @@ dialog button:disabled {
   margin: 0 0 8px;
   font-size: 18px;
 }
+#sound-toggle,
 #restart-game {
   width: 100%;
-  margin-top: 32px;
+}
+#difficulty-choices,
+#sound-toggle {
+  margin-bottom: 28px;
 }
 #settings-page #restart-game.confirming {
   background: var(--end-turn-background);

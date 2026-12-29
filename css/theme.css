@@ -13,6 +13,8 @@
   --fog-overlay: #0a0b0cb5;
   --danger-overlay: radial-gradient(#d2200f8f, #8d0f0866);
   --danger-fog-overlay: radial-gradient(#b81c0ea8, #4a0a06b8);
+  --impact-center: #fff6d8;
+  --impact-edge: #f0a02c;
   --target-line: #a8f0f4;
   --target-glow: #59dbe599;
   --target-inner-glow: #59dbe544;

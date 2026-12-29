@@ -200,6 +200,11 @@ function countDownSiren(game) {
   if (game.ringing.turnsLeft === 0) game.ringing = null;
 }
 
+/** 물자가 모자란 채 출구에 서 있는지 알려 준다. */
+export function isShortAtExit(game) {
+  return game.playerCell === EXIT_CELL && game.supplies < SUPPLY_GOAL && !game.result;
+}
+
 /** 출구에서 목표를 채웠는지 알려 준다. */
 export function canEscape(game) {
   return game.playerCell === EXIT_CELL && game.supplies >= SUPPLY_GOAL && !game.result;

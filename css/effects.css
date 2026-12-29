@@ -1,0 +1,105 @@
+/* 역할: 무기를 휘두르고 좀비가 맞아 날아가는 움직임을 정한다. 길이는 js/data/graphics.js에 있다. */
+#effects {
+  position: absolute;
+  inset: 0;
+  /* 벽과 인물 그림(최대 약 130)보다 앞, 말풍선(150)보다 뒤에 둔다. */
+  z-index: 140;
+  pointer-events: none;
+}
+.effect {
+  position: absolute;
+  width: calc(100% / var(--board-size));
+  height: calc(100% / var(--board-size));
+}
+.effect img {
+  position: absolute;
+  max-width: none;
+}
+.weapon img {
+  left: 30%;
+  bottom: 46%;
+  width: 40%;
+  /* 손잡이 끝을 쥐고 도는 것처럼 보이게 한다. */
+  transform-origin: 50% 94%;
+  animation: swing var(--attack-duration) ease-in both;
+}
+.struck img {
+  transform-origin: 50% 60%;
+  animation: fly-away var(--attack-duration) ease-out both;
+}
+.impact {
+  scale: 1.15;
+  background: radial-gradient(var(--impact-center) 25%, var(--impact-edge) 60%);
+  clip-path: polygon(
+    50% 0,
+    59% 32%,
+    88% 12%,
+    69% 42%,
+    100% 52%,
+    68% 60%,
+    82% 90%,
+    55% 70%,
+    42% 100%,
+    38% 68%,
+    8% 84%,
+    30% 56%,
+    0 44%,
+    32% 38%,
+    16% 10%,
+    42% 30%
+  );
+  animation: impact var(--attack-duration) linear both;
+}
+/* 세 움직임 모두 45%에서 맞는다. */
+@keyframes swing {
+  0%,
+  22% {
+    transform: rotate(calc(var(--aim) - var(--turn) * 120deg));
+  }
+  45% {
+    transform: rotate(var(--aim));
+  }
+  62% {
+    transform: rotate(calc(var(--aim) + var(--turn) * 35deg));
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(calc(var(--aim) + var(--turn) * 35deg));
+    opacity: 0;
+  }
+}
+@keyframes fly-away {
+  0%,
+  45% {
+    transform: none;
+    filter: none;
+    opacity: 1;
+  }
+  48% {
+    filter: brightness(2.2);
+  }
+  100% {
+    transform: translate(calc(var(--fly-x) * 70%), calc(var(--fly-y) * 70%)) rotate(calc(var(--turn) * 80deg));
+    opacity: 0;
+  }
+}
+@keyframes impact {
+  0%,
+  44% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  47% {
+    transform: scale(0.7);
+    opacity: 1;
+  }
+  62% {
+    transform: scale(1) rotate(12deg);
+    opacity: 0.9;
+  }
+  75%,
+  100% {
+    transform: scale(1.1) rotate(16deg);
+    opacity: 0;
+  }
+}

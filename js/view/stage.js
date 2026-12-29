@@ -1,6 +1,7 @@
 // 역할: 바닥 위에 서 있는 벽, 물건, 인물 그림을 그린다.
 import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.js';
 import {
+  ATTACK_MILLISECONDS,
   DEPTHS,
   FLOOR,
   DAWN_MILLISECONDS,
@@ -42,6 +43,7 @@ function shareSettingsWithStyles() {
   const pageStyle = document.documentElement.style;
   pageStyle.setProperty('--board-size', BOARD_SIZE);
   pageStyle.setProperty('--step-duration', `${STEP_MILLISECONDS}ms`);
+  pageStyle.setProperty('--attack-duration', `${ATTACK_MILLISECONDS}ms`);
   pageStyle.setProperty('--sound-duration', `${SOUND_MILLISECONDS}ms`);
   pageStyle.setProperty('--day-hold', `${DAY_HOLD_MILLISECONDS}ms`);
   pageStyle.setProperty('--dawn-duration', `${DAWN_MILLISECONDS}ms`);
@@ -147,16 +149,23 @@ function renderZombie(game, zombie, index) {
   actor.style.zIndex = findPosition(zombie.cell).row * DEPTHS.perRow + DEPTHS.zombie;
 }
 
+/** 칸 안에서의 크기와 위치를 맞춘 그림을 만든다. */
+export function createSpriteImage(spriteName) {
+  const { source, width, left, top } = SPRITES[spriteName];
+  const image = createImage(source);
+  image.style.width = `${width * 100}%`;
+  image.style.left = `${left * 100}%`;
+  image.style.top = `${top * 100}%`;
+  return image;
+}
+
 /** 이미 있는 인물은 다시 써서 움직임이 부드럽게 이어지게 한다. */
 function findOrCreateActor(elementId, spriteName, cell) {
   const existingActor = getElement(elementId);
   if (existingActor) return existingActor;
 
-  const { source, width, left, top, swaySeconds } = SPRITES[spriteName];
-  const image = createImage(source);
-  image.style.width = `${width * 100}%`;
-  image.style.left = `${left * 100}%`;
-  image.style.top = `${top * 100}%`;
+  const { swaySeconds } = SPRITES[spriteName];
+  const image = createSpriteImage(spriteName);
   if (swaySeconds) image.style.animationDuration = `${swaySeconds}s`;
 
   const actor = createElement('div', swaySeconds ? 'actor swaying' : 'actor');

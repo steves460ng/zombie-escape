@@ -203,7 +203,9 @@
   clip-path: polygon(25% 0, 100% 0, 0 100%);
   transform: none;
 }
+/* 긴 말이 플레이어를 덮지 않게 왼쪽으로만 늘어난다. */
 .sound.from-player.flipped {
+  justify-items: end;
   translate: -68% -50%;
 }
 .sound.from-player.flipped span::after {

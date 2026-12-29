@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="176" viewBox="-30 -96 60 176">
+<defs>
+<filter id="m" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="4" seed="9" result="n"/><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/><feComposite in="b" in2="n" operator="arithmetic" k2="1" k3=".12" result="h"/><feDiffuseLighting in="h" surfaceScale="9" diffuseConstant="1.15" lighting-color="#eef4f6" result="l"><feDistantLight azimuth="232" elevation="48"/></feDiffuseLighting><feSpecularLighting in="h" surfaceScale="7" specularConstant=".9" specularExponent="22" lighting-color="#fff" result="p"><feDistantLight azimuth="232" elevation="52"/></feSpecularLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.2" result="c"/><feComposite in="c" in2="p" operator="arithmetic" k2="1" k3=".55" result="d"/><feComposite in="d" in2="SourceAlpha" operator="in"/></filter>
+</defs>
+<g filter="url(#m)"><path d="M-6 66 L-6 -58 C-6 -88 20 -88 20 -64" fill="none" stroke="#9c3323" stroke-width="11" stroke-linecap="round"/><path d="M-13 58 L1 58 L-1 76 L-11 76Z M13 -66 L27 -66 L22 -50 L17 -50Z" fill="#8b9092"/></g>
+</svg>

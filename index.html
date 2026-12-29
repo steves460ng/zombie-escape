@@ -5,6 +5,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>좀비 이스케이프</title>
+    <meta name="theme-color" content="#1d1e1b" />
+    <link rel="icon" type="image/png" sizes="96x96" href="img/icon/favicon.png" />
+    <link rel="apple-touch-icon" href="img/icon/apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <meta
       name="claude:search"
       content="좀비를 피해 미로에서 물자를 모아 탈출하는 1인용 덱빌딩 카드 게임 시제품. 카드로 이동, 수색, 은신, 싸움을 하고, 가까이 가거나 소음을 내면 알아채는 세 종류의 좀비를 싸이렌으로 유인한다. 손전등 불빛과 벽돌 벽이 있는 어두운 폐허를 2D 그림으로 보여 주는 턴제 로그라이크 보드게임이다."
@@ -16,6 +20,7 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/board.css" />
+    <link rel="stylesheet" href="css/effects.css" />
     <link rel="stylesheet" href="css/day.css" />
     <link rel="stylesheet" href="intro/intro.css" />
   </head>
@@ -46,6 +51,7 @@
                     <div id="stage" aria-hidden="true"></div>
                     <div id="alarm" aria-hidden="true" hidden></div>
                     <div id="light" aria-hidden="true"></div>
+                    <div id="effects" aria-hidden="true"></div>
                     <div id="sounds" aria-hidden="true"></div>
                     <svg id="plans" aria-hidden="true"></svg>
                   </div>
@@ -89,6 +95,8 @@
       </div>
       <h3 id="difficulty-title" data-text="difficultyTitle"></h3>
       <div id="difficulty-choices" role="group" aria-labelledby="difficulty-title"></div>
+      <h3 data-text="soundTitle"></h3>
+      <button id="sound-toggle"></button>
       <button id="restart-game"></button>
     </dialog>
     <dialog id="deck-dialog">

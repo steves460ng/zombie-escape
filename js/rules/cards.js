@@ -74,16 +74,16 @@ export function findCardProblem(game, cardId) {
   return '';
 }
 
-/** 손패의 카드를 쓴다. */
+/** 손패의 카드를 쓴다. 실제로 썼으면 쓴 결과를, 아니면 null을 돌려준다. */
 export function playCard(game, handIndex) {
   const cardId = game.hand[handIndex];
-  if (!cardId || game.result || game.lootOffer) return;
-  if (game.lockedIndexes.includes(handIndex)) return;
+  if (!cardId || game.result || game.lootOffer) return null;
+  if (game.lockedIndexes.includes(handIndex)) return null;
 
   const problem = findCardProblem(game, cardId);
   if (problem) {
     game.message = problem;
-    return;
+    return null;
   }
 
   const targets = findCardTargets(game, cardId);
@@ -91,27 +91,30 @@ export function playCard(game, handIndex) {
   const isPickNeeded = cardId === 'stone' || targets.length > 1;
   if (isPickNeeded) {
     togglePicking(game, handIndex);
-    return;
+    return null;
   }
-  spendCard(game, handIndex, targets[0]);
+  return spendCard(game, handIndex, targets[0]);
 }
 
-/** 고른 칸에 카드를 쓴다. 고를 수 없는 칸이면 false를 돌려준다. */
+/** 고른 칸에 카드를 쓴다. 실제로 썼으면 쓴 결과를, 아니면 null을 돌려준다. */
 export function pickTarget(game, cell) {
-  if (!findPickTargets(game).includes(cell)) return false;
-  spendCard(game, game.pickingIndex, cell);
-  return true;
+  if (!findPickTargets(game).includes(cell)) return null;
+  return spendCard(game, game.pickingIndex, cell);
 }
 
-/** 카드를 손에서 내고 효과를 일으킨다. */
+/** 카드를 손에서 내고 효과를 일으킨다. 어떤 카드로 어떤 좀비를 처치했는지 돌려준다. */
 function spendCard(game, handIndex, targetCell) {
   const cardId = game.hand[handIndex];
+  const zombiesBefore = game.zombies;
   game.pickingIndex = null;
   removeHandCard(game, handIndex);
   if (!CARD_TYPES[cardId].isSingleUse) game.discardPile.push(cardId);
 
   if (CARD_TYPES[cardId].move) applyMoveCard(game, cardId);
   else CARD_EFFECTS[cardId](game, targetCell);
+
+  const killedZombie = zombiesBefore.find((zombie) => !game.zombies.includes(zombie)) ?? null;
+  return { cardId, killedZombie };
 }
 
 /** 손패에서 카드 한 장을 뺀다. */
