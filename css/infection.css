@@ -1,0 +1,702 @@
+/* 역할: 감염 장면의 모양과 움직임, 시간을 정한다. */
+/* 길이는 412 x 751 화면에 그린 시안의 1px을 --unit 하나로 놓고 화면 크기에 맞춰 늘리거나 줄인다. */
+#infection-screen {
+  --unit: min(100vw / 412, 100dvh / 751);
+  --infection-black: #050404;
+  --eye-color: #fff2b0;
+  --eye-near-glow: #ff3a20;
+  --eye-far-glow: #ff2a12;
+  --beam-light: linear-gradient(90deg, #fff0bcaa, #ffe09a33 60%, #0000);
+  --floor-beam-light: linear-gradient(90deg, #fff0bccc, #ffe09a44 55%, #0000);
+  --skip-color: #8d877c;
+  --skip-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5L12 12L3 19ZM12 5L21 12L12 19Z'/%3E%3C/svg%3E");
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  overflow: hidden;
+  background: var(--infection-black);
+}
+#infection-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#skip-infection {
+  position: absolute;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 52px;
+  height: 44px;
+  border: 1px solid var(--skip-color);
+  border-radius: 8px;
+  background: var(--infection-black);
+}
+#skip-infection::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  background: var(--skip-color);
+  mask: var(--skip-shape) center / contain no-repeat;
+}
+.infection-frame {
+  position: absolute;
+  left: calc(50% - 206 * var(--unit));
+  top: calc(50% - 375.5 * var(--unit));
+  width: calc(412 * var(--unit));
+  height: calc(751 * var(--unit));
+}
+.infection-frame * {
+  position: absolute;
+}
+.infection-frame img {
+  width: 100%;
+  max-width: none;
+}
+/* 화면 비율이 시안과 달라도 가장자리가 비지 않게 화면 전체를 덮는다. */
+.infection-frame .full-view {
+  inset: calc((100% - 100dvh) / 2) calc((100% - 100vw) / 2);
+}
+/* 움직임 줄이기를 켜면 움직임이 모두 꺼져 이 기본 모습만 남으므로 마지막 장면만 보이게 둔다. */
+.infection-scene {
+  inset: 0;
+  opacity: 0;
+}
+.turning-scene {
+  opacity: 1;
+}
+.eye {
+  opacity: 0;
+  border-radius: 50%;
+  background: var(--eye-color);
+  box-shadow:
+    0 0 calc(6 * var(--unit)) calc(3 * var(--unit)) var(--eye-near-glow),
+    0 0 calc(20 * var(--unit)) calc(8 * var(--unit)) var(--eye-far-glow);
+}
+
+/* 1. 걷다가 뒤돌아 발견 (0 ~ 4.75초) */
+.discovery-scene {
+  animation: discovery-scene 4.75s both;
+}
+.corridor-wall,
+.corridor-floor {
+  left: calc(-840 * var(--unit));
+  width: calc(2300 * var(--unit));
+  animation: pass-by 2.4s cubic-bezier(0.4, 0.3, 0.7, 1) both;
+}
+.corridor-wall {
+  top: calc(110 * var(--unit));
+  height: calc(345 * var(--unit));
+  background: var(--wall-image) 0 0 / calc(200 * var(--unit)) calc(160 * var(--unit));
+}
+.corridor-floor {
+  top: calc(455 * var(--unit));
+  height: calc(500 * var(--unit));
+  background: var(--floor-image) 0 0 / calc(380 * var(--unit));
+}
+.darkness-ahead {
+  background:
+    radial-gradient(
+      ellipse calc(330 * var(--unit)) calc(260 * var(--unit)) at calc(50% + 140 * var(--unit))
+        calc(50% + 45 * var(--unit)),
+      #0000 0,
+      #0a060488 48%,
+      #050404f0 85%
+    ),
+    linear-gradient(
+      90deg,
+      var(--infection-black) calc(50% - 173 * var(--unit)),
+      #0000 calc(50% + 21 * var(--unit))
+    );
+  animation: vanish 0.12s 3.1s both;
+}
+.darkness-behind {
+  background: radial-gradient(
+    ellipse calc(330 * var(--unit)) calc(270 * var(--unit)) at calc(50% - 99 * var(--unit))
+      calc(50% + 37 * var(--unit)),
+    #0000 0,
+    #0a060466 50%,
+    #050404f0 88%
+  );
+  animation: show 0.12s 3.1s both;
+}
+.survivor {
+  left: calc(158 * var(--unit));
+  top: calc(305 * var(--unit));
+  width: calc(240 * var(--unit));
+  height: calc(240 * var(--unit));
+  transform-origin: 50% 100%;
+  animation: recoil 0.35s 4.2s ease-out both;
+}
+.turner {
+  inset: 0;
+  animation: turn-around 0.22s 3.02s steps(1) both;
+}
+.walker {
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: walk 0.4s ease-in-out 6 alternate both;
+}
+.torch-beam {
+  left: calc(196 * var(--unit));
+  top: calc(5 * var(--unit));
+  width: calc(330 * var(--unit));
+  height: calc(260 * var(--unit));
+  background: var(--beam-light);
+  clip-path: polygon(0 46%, 100% 0, 100% 100%, 0 54%);
+}
+.stalker {
+  left: calc(-38 * var(--unit));
+  top: calc(285 * var(--unit));
+  width: calc(250 * var(--unit));
+  height: calc(250 * var(--unit));
+  transform-origin: 60% 100%;
+  animation:
+    show 0.5s 1.7s both,
+    lunge-at 0.5s 4.2s cubic-bezier(0.6, 0, 0.9, 0.6) forwards;
+}
+.stalker img {
+  animation: light-up-zombie 0.16s 3.13s both;
+}
+.stalker .eye {
+  top: calc(44 * var(--unit));
+  width: calc(12 * var(--unit));
+  height: calc(10 * var(--unit));
+  animation: open-and-blink 1.15s 2s both;
+}
+.stalker .left-eye {
+  left: calc(109 * var(--unit));
+}
+.stalker .right-eye {
+  left: calc(138 * var(--unit));
+}
+@keyframes discovery-scene {
+  0% {
+    opacity: 0;
+  }
+  9%,
+  99.9% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pass-by {
+  to {
+    transform: translateX(calc(-170 * var(--unit)));
+  }
+}
+@keyframes vanish {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes recoil {
+  to {
+    transform: translateX(calc(26 * var(--unit))) rotate(13deg);
+  }
+}
+@keyframes turn-around {
+  0% {
+    transform: none;
+  }
+  50%,
+  100% {
+    transform: scaleX(-1);
+  }
+}
+@keyframes walk {
+  from {
+    transform: rotate(-2.2deg);
+  }
+  to {
+    transform: translateY(calc(-7 * var(--unit))) rotate(2.2deg);
+  }
+}
+@keyframes lunge-at {
+  to {
+    transform: translateX(calc(120 * var(--unit))) scale(1.35) rotate(8deg);
+  }
+}
+@keyframes light-up-zombie {
+  from {
+    filter: brightness(0);
+  }
+  to {
+    filter: none;
+  }
+}
+@keyframes open-and-blink {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  15%,
+  55% {
+    opacity: 1;
+    transform: none;
+  }
+  62% {
+    transform: scaleY(0.1);
+  }
+  69%,
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 2. 물림 (4.7 ~ 6.55초) */
+.bite-scene {
+  animation: bite-scene 1.85s 4.7s both;
+}
+.bite-light {
+  background: radial-gradient(circle at 50% 46%, #8a6a48, #2f1c14 52%, #0a0404 85%);
+}
+.bite-shade {
+  box-shadow: inset 0 0 calc(130 * var(--unit)) calc(50 * var(--unit)) #1a0302;
+}
+.victim {
+  left: calc(-184 * var(--unit));
+  top: calc(60 * var(--unit));
+  width: calc(780 * var(--unit));
+  height: calc(780 * var(--unit));
+  transform-origin: 50% 30%;
+  animation: come-near 1.1s 4.7s ease-in both;
+}
+.victim img {
+  animation: tremble 0.09s linear 4.7s 14 both;
+}
+.jaw {
+  /* 화면이 시안보다 길면 이빨이 미리 보이지 않게 그만큼 더 밖에서 기다린다. */
+  --outside: calc(442 * var(--unit) + (100dvh - 751 * var(--unit)) / 2);
+  left: calc((100% - 100vw) / 2);
+  width: 100vw;
+  height: calc(590 * var(--unit));
+  background: var(--teeth-image) 50% 0 / calc(472 * var(--unit)) 100% repeat-x;
+}
+.upper-jaw {
+  top: calc(-169 * var(--unit));
+  animation: close-upper-jaw 0.42s 5.4s cubic-bezier(0.7, 0, 1, 0.6) both;
+}
+.lower-jaw {
+  bottom: calc(-169 * var(--unit));
+  animation: close-lower-jaw 0.42s 5.4s cubic-bezier(0.7, 0, 1, 0.6) both;
+}
+.bite-flash {
+  opacity: 0;
+  background: #c01508;
+  animation: bite-flash 0.75s 5.84s both;
+}
+@keyframes bite-scene {
+  0% {
+    opacity: 0;
+  }
+  5%,
+  84% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes come-near {
+  0% {
+    transform: scale(0.8) translateY(calc(70 * var(--unit)));
+  }
+  100% {
+    transform: scale(1.2) translateY(calc(70 * var(--unit)));
+  }
+}
+@keyframes tremble {
+  25% {
+    transform: translate(calc(4 * var(--unit)), calc(-2 * var(--unit)));
+  }
+  75% {
+    transform: translate(calc(-4 * var(--unit)), calc(2 * var(--unit)));
+  }
+}
+@keyframes close-upper-jaw {
+  from {
+    transform: translateY(calc(-1 * var(--outside)));
+  }
+  to {
+    transform: translateY(calc(-8 * var(--unit)));
+  }
+}
+@keyframes close-lower-jaw {
+  from {
+    transform: translateY(var(--outside)) scaleY(-1);
+  }
+  to {
+    transform: translateY(calc(8 * var(--unit))) scaleY(-1);
+  }
+}
+@keyframes bite-flash {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 3. 떨어진 손전등 (6.6 ~ 8.75초) */
+.torch-scene {
+  animation: torch-scene 2.15s 6.6s both;
+}
+.lit-floor,
+.floor-beam {
+  animation: torch-flicker 1.9s 6.7s steps(1) both;
+}
+.lit-floor {
+  background: var(--floor-image) 50% 0 / calc(520 * var(--unit));
+  mask: linear-gradient(#0000 12%, #000 45%);
+}
+.light-pool {
+  background: radial-gradient(
+    ellipse calc(250 * var(--unit)) calc(120 * var(--unit)) at calc(50% + 91 * var(--unit))
+      calc(50% + 83 * var(--unit)),
+    #0000 0,
+    #05040499 60%,
+    var(--infection-black) 100%
+  );
+}
+.fallen-torch {
+  inset: 0;
+  transform-origin: calc(150 * var(--unit)) calc(458 * var(--unit));
+  animation: drop-torch 0.7s 6.65s ease-out both;
+}
+.floor-beam {
+  left: calc(215 * var(--unit));
+  top: calc(330 * var(--unit));
+  width: calc(330 * var(--unit));
+  height: calc(250 * var(--unit));
+  background: var(--floor-beam-light);
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+}
+.infection-frame .fallen-torch img {
+  left: calc(70 * var(--unit));
+  top: calc(418 * var(--unit));
+  width: calc(160 * var(--unit));
+  animation: dim-torch 1.9s 6.7s steps(1) both;
+}
+@keyframes torch-scene {
+  0% {
+    opacity: 0;
+  }
+  5%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes drop-torch {
+  0% {
+    transform: translate(calc(-70 * var(--unit)), calc(-230 * var(--unit))) rotate(-150deg);
+  }
+  55% {
+    transform: translate(calc(-10 * var(--unit)), 0) rotate(18deg);
+  }
+  75% {
+    transform: translate(0, calc(-14 * var(--unit))) rotate(-6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes torch-flicker {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+  54% {
+    opacity: 1;
+  }
+  66% {
+    opacity: 0.12;
+  }
+  70% {
+    opacity: 0.8;
+  }
+  82% {
+    opacity: 0.1;
+  }
+  86% {
+    opacity: 0.5;
+  }
+  92%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes dim-torch {
+  0% {
+    filter: none;
+  }
+  50% {
+    filter: brightness(0.4);
+  }
+  54% {
+    filter: none;
+  }
+  66% {
+    filter: brightness(0.35);
+  }
+  70% {
+    filter: brightness(0.9);
+  }
+  82% {
+    filter: brightness(0.3);
+  }
+  86% {
+    filter: brightness(0.6);
+  }
+  92%,
+  100% {
+    filter: brightness(0.16);
+  }
+}
+
+/* 4. 변해서 일어섬 (8.7 ~ 15.2초). 11.45초에 다 드러나 3.5초 동안 보인다. */
+.turning-scene {
+  animation: turning-scene 6.5s 8.7s both;
+}
+.dim-light {
+  opacity: 0;
+  background: radial-gradient(circle at 50% 56%, #6b5a44, #2a1d16 42%, #070505 78%);
+  animation: dim-light 1.75s 8.75s both;
+}
+.red-light {
+  background: radial-gradient(circle at 50% 52%, #a32215, #3a0a08 45%, #0a0404 80%);
+  animation: red-light 0.5s 10.95s both;
+}
+.approach {
+  inset: 0;
+  transform-origin: 50% 52%;
+  animation: approach 3.7s 11.45s ease-in-out both;
+}
+.body {
+  left: calc(26 * var(--unit));
+  top: calc(225 * var(--unit));
+  width: calc(360 * var(--unit));
+  height: calc(360 * var(--unit));
+  transform-origin: 50% 100%;
+  animation:
+    slump 1.75s 8.75s ease-in-out both,
+    stand-up 0.7s 10.2s cubic-bezier(0.3, 0.8, 0.4, 1) forwards;
+}
+.human {
+  inset: 0;
+  opacity: 0;
+  animation:
+    lose-human 1.75s 8.75s both,
+    tremble 0.11s linear 9.35s 10 both;
+}
+.sickness {
+  animation: show 0.9s 9.15s ease-in-out both;
+}
+.turned {
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation:
+    show 0.01s 10.33s both,
+    sway-body 1.2s 11.45s ease-in-out infinite alternate;
+}
+.turned img {
+  animation: reveal-turned 0.5s 10.95s both;
+}
+.body .eye {
+  top: calc(80 * var(--unit));
+  width: calc(15 * var(--unit));
+  height: calc(12 * var(--unit));
+  animation: open-red-eyes 1.07s 10.38s both;
+}
+.body .left-eye {
+  left: calc(155 * var(--unit));
+}
+.body .right-eye {
+  left: calc(195 * var(--unit));
+}
+.companion {
+  opacity: 0.95;
+  filter: brightness(0) drop-shadow(0 0 3px #ff5a45);
+  animation: rise 1s 12.2s both;
+}
+.infection-frame .companion {
+  width: calc(230 * var(--unit));
+}
+.left-companion {
+  left: calc(-62 * var(--unit));
+  top: calc(260 * var(--unit));
+}
+.right-companion {
+  left: calc(252 * var(--unit));
+  top: calc(255 * var(--unit));
+}
+@keyframes turning-scene {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  96.2% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes dim-light {
+  0%,
+  70% {
+    opacity: 0.8;
+  }
+  78% {
+    opacity: 0.1;
+  }
+  84% {
+    opacity: 0.6;
+  }
+  92%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes red-light {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.3;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes approach {
+  to {
+    transform: scale(1.16);
+  }
+}
+@keyframes slump {
+  0% {
+    transform: translateY(calc(10 * var(--unit))) rotate(-4deg);
+  }
+  60%,
+  100% {
+    transform: translateY(calc(46 * var(--unit))) rotate(-13deg);
+  }
+}
+@keyframes stand-up {
+  0% {
+    transform: translateY(calc(46 * var(--unit))) rotate(-13deg);
+  }
+  55% {
+    transform: translateY(calc(6 * var(--unit))) rotate(7deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes lose-human {
+  0% {
+    opacity: 1;
+    filter: brightness(0.95);
+  }
+  70% {
+    filter: brightness(0.8);
+  }
+  78% {
+    filter: brightness(0.05);
+  }
+  84% {
+    filter: brightness(0.65);
+  }
+  90% {
+    opacity: 1;
+    filter: brightness(0);
+  }
+  91%,
+  100% {
+    opacity: 0;
+    filter: brightness(0);
+  }
+}
+@keyframes sway-body {
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes reveal-turned {
+  0% {
+    filter: brightness(0);
+  }
+  30% {
+    filter: none;
+  }
+  50% {
+    filter: brightness(0.15);
+  }
+  100% {
+    filter: none;
+  }
+}
+@keyframes open-red-eyes {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  28%,
+  79% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translateY(calc(50 * var(--unit)));
+  }
+  100% {
+    opacity: 0.95;
+    transform: none;
+  }
+}

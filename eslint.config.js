@@ -11,6 +11,7 @@ const BROWSER_GLOBALS = [
   'clearTimeout',
   'localStorage',
   'Image',
+  'URL',
 ];
 
 export default [

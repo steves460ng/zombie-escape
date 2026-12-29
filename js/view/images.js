@@ -2,6 +2,7 @@
 import {
   CARD_IMAGES,
   FLOOR,
+  INFECTION_IMAGES,
   RESULT_IMAGES,
   SPRITES,
   STATUS_IMAGES,
@@ -12,7 +13,7 @@ import {
 const LONGEST_WAIT_MILLISECONDS = 15000;
 
 // 받은 그림을 들고 있지 않으면 브라우저가 버려서, 판이 길어졌을 때 다시 받느라 늦게 보인다.
-const heldImages = [];
+const heldImages = new Map();
 
 /** 게임에 쓰는 모든 그림을 받고, 한 장을 받을 때마다 받은 수와 전체 수를 알린다. */
 export async function loadImages(reportProgress) {
@@ -20,11 +21,20 @@ export async function loadImages(reportProgress) {
   let loadedCount = 0;
   reportProgress(loadedCount, sources.length);
 
-  const loadings = sources.map(async (source) => {
-    await loadImage(source);
+  await waitForImages(sources, () => {
     loadedCount++;
     reportProgress(loadedCount, sources.length);
   });
+}
+
+/** 감염 장면의 그림을 받는다. 가끔만 나오므로 게임을 시작할 때가 아니라 필요해졌을 때 받는다. */
+export async function loadInfectionImages() {
+  await waitForImages(Object.values(INFECTION_IMAGES));
+}
+
+/** 그림을 모두 받을 때까지, 너무 오래 걸리면 정해진 시간까지만 기다린다. */
+async function waitForImages(sources, reportLoaded = () => {}) {
+  const loadings = sources.map((source) => loadImage(source).then(reportLoaded));
   const timeLimit = new Promise((resolve) => setTimeout(resolve, LONGEST_WAIT_MILLISECONDS));
   await Promise.race([Promise.all(loadings), timeLimit]);
 }
@@ -38,10 +48,12 @@ function listImageSources() {
 
 /** 그림 한 장을 받아 들고 있는다. */
 async function loadImage(source) {
-  const image = createImage(source);
-  heldImages.push(image);
+  if (!heldImages.has(source)) heldImages.set(source, createImage(source));
   // 받지 못한 그림이 있어도 게임은 할 수 있으므로 실패는 넘어간다.
-  await image.decode().catch(() => {});
+  await heldImages
+    .get(source)
+    .decode()
+    .catch(() => {});
 }
 
 /** 장식용 그림을 만든다. 뜻은 옆의 글자가 전하므로 대체 문구는 비운다. */

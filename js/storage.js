@@ -9,7 +9,7 @@ const EXTRA_ZOMBIES_KEY = 'zombie-escape-extra-zombies';
 const PACK_KEY = 'zombie-escape-pack';
 const GAME_KEY = 'zombie-escape-game';
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
-const GAME_FORMAT = `maze-${BOARD_SIZE}-day`;
+const GAME_FORMAT = `maze-${BOARD_SIZE}-track`;
 
 /** 저장한 난이도를 불러온다. 없거나 잘못된 값이면 기본 난이도다. */
 export function loadDifficulty() {

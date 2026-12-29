@@ -108,3 +108,24 @@ export const NIGHT_SHADOWS = [
   { spriteName: 'jumper', left: 52 },
   { spriteName: 'runner', left: 77 },
 ];
+
+const INFECTION_FOLDER = `${IMAGE_FOLDER}/infection`;
+
+/** 좀비가 늘어난 날에 보여 주는 감염 장면의 그림이다. 움직임과 시간은 infection.css가 정한다. */
+export const INFECTION_IMAGES = {
+  wall: `${INFECTION_FOLDER}/wall.svg`,
+  survivor: `${INFECTION_FOLDER}/survivor.webp`,
+  scared: `${INFECTION_FOLDER}/scared.webp`,
+  teeth: `${INFECTION_FOLDER}/teeth.webp`,
+  torch: `${INFECTION_FOLDER}/torch.webp`,
+  bitten: `${INFECTION_FOLDER}/bitten.webp`,
+  sick: `${INFECTION_FOLDER}/sick.webp`,
+  turned: `${INFECTION_FOLDER}/turned.webp`,
+  normal: `${INFECTION_FOLDER}/normal.webp`,
+  runner: `${INFECTION_FOLDER}/runner.webp`,
+};
+
+/** 감염 장면의 전체 길이다. infection.css의 마지막 움직임이 끝나는 때와 맞춘다. */
+export const INFECTION_MILLISECONDS = 15200;
+/** 움직임 줄이기를 켠 기기에서 마지막 모습만 보여 주는 시간이다. */
+export const INFECTION_STILL_MILLISECONDS = 3500;
