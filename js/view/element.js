@@ -3,6 +3,7 @@ import { BOARD_SIZE } from '../data/config.js';
 import { CARD_IMAGES } from '../data/graphics.js';
 import { CARD_TEXTS, LABELS, RULES } from '../data/texts.js';
 import { findPosition } from '../rules/grid.js';
+import { createImage } from './images.js';
 
 const CELL_PERCENT = 100 / BOARD_SIZE;
 
@@ -17,14 +18,6 @@ export function createElement(tagName, className = '', text = '') {
   element.className = className;
   element.textContent = text;
   return element;
-}
-
-/** 장식용 그림을 만든다. 뜻은 옆의 글자가 전하므로 대체 문구는 비운다. */
-export function createImage(source) {
-  const image = document.createElement('img');
-  image.src = source;
-  image.alt = '';
-  return image;
 }
 
 /** 칸 단위 길이를 게임판 폭에 대한 백분율로 바꾼다. */

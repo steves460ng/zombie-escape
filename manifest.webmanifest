@@ -3,7 +3,7 @@
   "short_name": "좀비 이스케이프",
   "lang": "ko",
   "start_url": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#050404",
   "theme_color": "#1d1e1b",
   "icons": [

@@ -382,9 +382,12 @@ dialog button:disabled {
   margin: 0 0 8px;
   font-size: 18px;
 }
+#settings-page details {
+  margin-top: 32px;
+}
 #restart-game {
   width: 100%;
-  margin-top: 32px;
+  margin-top: 12px;
 }
 #settings-page #restart-game.confirming {
   background: var(--end-turn-background);
@@ -399,10 +402,8 @@ dialog button:disabled {
 @media (min-width: 760px) {
   main {
     grid-template-columns: 1.5fr 1fr;
-    grid-template-rows: auto auto 1fr;
     column-gap: 20px;
   }
-  /* 규칙을 오른쪽 열에 두려고 묶음을 풀어 한 격자에 놓는다. */
   #screen,
   #play {
     display: contents;
@@ -410,21 +411,15 @@ dialog button:disabled {
   header {
     grid-column: 1/-1;
   }
-  .column:first-child {
-    grid-row: 2 / span 2;
-  }
-  details {
-    grid-column: 2;
-    align-self: start;
-  }
   #hand {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 /* 휴대폰: 지도가 남는 높이를 채워 카드와 턴 끝내기까지 한 화면에 들어온다. */
 @media (max-width: 759px) {
+  /* 게임이 화면을 꽉 채우므로 여백이 있으면 쓸데없이 밀린다. */
   main {
-    padding-top: 0;
+    padding-block: 0;
   }
   h1 {
     font-size: clamp(15px, 5vw, 32px);
@@ -493,7 +488,7 @@ nav {
   main {
     display: block;
     max-width: none;
-    padding: 0 12px 12px;
+    padding: 0 12px;
   }
   #screen {
     display: grid;

@@ -27,7 +27,6 @@ import {
   askEarlyMove,
   openDeck,
   openSettings,
-  preloadResultImages,
   renderDifficultyChoices,
   renderEventDialog,
   renderRestartButton,
@@ -35,6 +34,8 @@ import {
 import { playAttack } from './view/effects.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { openPackPage, renderPackPage, shakePackCount } from './view/pack.js';
+import { enterFullscreen } from './view/fullscreen.js';
+import { preloadImages, waitForImages } from './view/images.js';
 import { renderPanel } from './view/panel.js';
 import {
   playDodge,
@@ -61,6 +62,7 @@ let boardWidth = 0;
 
 /** 오늘의 새 지도를 어둠 속에 준비한 뒤 어둠을 걷고 시작한다. */
 async function startNewGame() {
+  enterFullscreen();
   prepareGame(createGame(difficulty, day, deck));
   await beginDay();
 }
@@ -71,8 +73,9 @@ function prepareGame(nextGame) {
   coverWithDay(game.day);
 }
 
-/** 어둠을 걷는다. 첫 턴의 말풍선은 화면이 다 보인 뒤에 띄운다. */
+/** 그림이 준비되면 어둠을 걷는다. 첫 턴의 말풍선은 화면이 다 보인 뒤에 띄운다. */
 async function beginDay() {
+  await waitForImages();
   await liftDarkness();
   playZombieSounds(game);
 }
@@ -386,6 +389,8 @@ function connectPageInputs() {
   getElement('pack-page').addEventListener('close', () => {
     if (pack) openPackPage(pack);
   });
+  // 인트로를 누르지 않고 끝까지 봐도 넓어지도록 어디든 처음 누른 순간에 한다.
+  document.addEventListener('click', enterFullscreen, { once: true });
   document.addEventListener('keydown', handleKey);
   addEventListener('resize', handleResize);
   enableMouseDrag();
@@ -422,7 +427,7 @@ fillStaticTexts();
 connectButtons();
 connectBoardAndCards();
 connectPageInputs();
-preloadResultImages();
+preloadImages();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
 const hotReload = window.claude?.hot;

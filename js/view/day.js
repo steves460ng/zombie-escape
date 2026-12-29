@@ -17,6 +17,9 @@ export function coverWithDay(day) {
 /** 잠시 날짜를 보여 준 뒤 주인공 둘레부터 어둠을 걷고, 다 걷힐 때까지 기다린다. */
 export async function liftDarkness() {
   const screen = getElement('day-screen');
+  // 그림을 기다리는 동안 뒤로 가기로 이미 닫았으면 닫힘을 기다리다 멈춘다.
+  if (!screen.open) return;
+
   aimAtPlayer(screen);
   screen.classList.add('is-dawning');
 

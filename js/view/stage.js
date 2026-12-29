@@ -13,14 +13,8 @@ import {
 } from '../data/graphics.js';
 import { DOWN, findOffsetCell, findPosition, NO_CELL, RIGHT } from '../rules/grid.js';
 import { findVisibleZombies } from '../rules/zombies.js';
-import {
-  createElement,
-  createImage,
-  getElement,
-  hasReducedMotion,
-  placeAtCell,
-  toBoardPercent,
-} from './element.js';
+import { createElement, getElement, hasReducedMotion, placeAtCell, toBoardPercent } from './element.js';
+import { createImage } from './images.js';
 
 const PLAYER_ELEMENT_ID = 'actor-player';
 // 같은 칸에 겹친 인물을 왼쪽, 가운데, 오른쪽으로 조금씩 벌린다. 단위는 칸이다.
