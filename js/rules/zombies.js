@@ -1,10 +1,11 @@
 // 역할: 좀비가 플레이어를 알아채고, 움직이고, 무는 규칙을 다룬다.
 import {
   BITE_LIMIT,
+  CELL_COUNT,
   DETECTION_RANGE,
+  EXIT_CELL,
   NOISY_DETECTION_RANGE,
   REINFORCEMENT_DISTANCE,
-  SIREN_EXTRA_STEPS,
   ZOMBIE_TYPES,
 } from '../data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from '../data/texts.js';
@@ -52,8 +53,8 @@ export function countZombieSteps(game, zombie) {
   if (zombie.isStunned) return 0;
 
   const { steps } = ZOMBIE_TYPES[zombie.type];
-  if (game.ringing) return steps + SIREN_EXTRA_STEPS;
-  return hasNoticedPlayer(game, zombie) ? steps : 0;
+  const isMoving = game.ringing || hasNoticedPlayer(game, zombie);
+  return isMoving ? steps : 0;
 }
 
 /** 목표에 가까워지는 길을 걸음 수만큼 따라간다. */
@@ -103,16 +104,32 @@ export function takeBite(game) {
 }
 
 /** 플레이어에게서 조금 떨어진 곳에 좀비를 추가한다. */
-export function addZombie(game) {
-  const spawnCell = chooseSpawnCell(game);
-  const type = shuffleItems(Object.keys(ZOMBIE_TYPES))[0];
-
-  game.zombies.push({ id: findNextZombieId(game), type, cell: spawnCell, isStunned: false });
+export function addNearbyZombie(game) {
+  const type = addZombie(game, chooseNearbyCell(game));
   game.message += ` ${MESSAGES.reinforcement(ZOMBIE_TEXTS[type].name)}`;
 }
 
-/** 좀비가 새로 나타날 칸을 고른다. 알맞은 칸이 없으면 가장 먼 칸이다. */
-function chooseSpawnCell(game) {
+/** 지도 아무 곳에나 좀비를 추가한다. */
+export function addRandomZombie(game) {
+  // 출구에 나타나면 가만히 서서 탈출을 막을 수 있으므로 뺀다.
+  const blockedCells = new Set([EXIT_CELL, game.playerCell, ...game.zombies.map((zombie) => zombie.cell)]);
+  const freeCells = [...Array(CELL_COUNT).keys()].filter((cell) => !blockedCells.has(cell));
+  if (freeCells.length === 0) return;
+
+  const type = addZombie(game, shuffleItems(freeCells)[0]);
+  game.message += ` ${MESSAGES.nightZombie(ZOMBIE_TEXTS[type].name)}`;
+}
+
+/** 무작위 종류의 좀비를 칸에 놓고 그 종류를 돌려준다. */
+function addZombie(game, cell) {
+  const type = shuffleItems(Object.keys(ZOMBIE_TYPES))[0];
+
+  game.zombies.push({ id: findNextZombieId(game), type, cell, isStunned: false });
+  return type;
+}
+
+/** 플레이어 근처에서 좀비가 나타날 칸을 고른다. 알맞은 칸이 없으면 가장 먼 칸이다. */
+function chooseNearbyCell(game) {
   const distances = measureDistances(game.passages, game.playerCell);
   const { minimum, maximum } = REINFORCEMENT_DISTANCE;
 

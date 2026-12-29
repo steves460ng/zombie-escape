@@ -1,10 +1,13 @@
 // 역할: 새 판을 만들고, 플레이어 이동과 턴 진행을 다룬다.
 import {
   CELL_COUNT,
+  DAYLIGHT_TURNS,
+  DEFAULT_DIFFICULTY,
   EXIT_CELL,
   FREE_MOVES_PER_TURN,
   HAND_SIZE,
   LOOT_COUNT,
+  NIGHT_SPAWN_BASE_TURNS,
   REINFORCEMENT_TURNS,
   SIREN_COUNT,
   START_CELL,
@@ -12,7 +15,6 @@ import {
   STARTING_ZOMBIE_DISTANCE,
   STARTING_ZOMBIES,
   SUPPLY_GOAL,
-  TURN_LIMIT,
 } from '../data/config.js';
 import { MESSAGES } from '../data/texts.js';
 import { drawCards } from './cards.js';
@@ -20,11 +22,11 @@ import { findVisibleCells, measureDistances } from './grid.js';
 import { revealCells, ringSiren } from './map-events.js';
 import { createMaze } from './maze.js';
 import { expandCounts, shuffleItems } from './random.js';
-import { addZombie, moveZombies } from './zombies.js';
+import { addNearbyZombie, addRandomZombie, moveZombies } from './zombies.js';
 
 /** 새 게임의 전체 상태를 만든다. */
-export function createGame() {
-  const game = { ...createMapState(), ...createPlayerState(), ...createTurnState() };
+export function createGame(difficulty = DEFAULT_DIFFICULTY) {
+  const game = { difficulty, ...createMapState(), ...createPlayerState(), ...createTurnState() };
   revealCells(game, findVisibleCells(game.passages, game.playerCell));
   drawCards(game, HAND_SIZE);
   return game;
@@ -67,10 +69,12 @@ function createPlayerState() {
     supplies: 0,
     drawPile: shuffleItems(expandCounts(STARTING_DECK)),
     hand: [],
+    keptCards: [],
     discardPile: [],
     lootOffer: null,
     result: null,
-    turnsLeft: TURN_LIMIT,
+    turnsLeft: DAYLIGHT_TURNS,
+    nightTurns: 0,
     message: MESSAGES.start,
   };
 }
@@ -111,16 +115,37 @@ export function endTurn(game) {
   const hasBitten = moveZombies(game);
   game.message = hasBitten ? MESSAGES.bitten : MESSAGES.newTurn;
   game.discardPile.push(...game.hand);
-  game.hand = [];
-
-  game.turnsLeft--;
-  if (game.turnsLeft === 0 && !game.result) game.result = 'dark';
+  game.hand = game.keptCards;
+  game.keptCards = [];
   if (game.result) return;
 
   countDownSiren(game);
-  if (REINFORCEMENT_TURNS.includes(game.turnsLeft)) addZombie(game);
+  passTime(game);
   Object.assign(game, createTurnState());
-  drawCards(game, HAND_SIZE);
+  drawCards(game, HAND_SIZE - game.hand.length);
+}
+
+/** 낮에는 해 질 때까지의 턴을 줄이고, 밤에는 지난 턴을 세며 때맞춰 좀비를 부른다. */
+function passTime(game) {
+  if (game.turnsLeft > 0) {
+    game.turnsLeft--;
+    if (REINFORCEMENT_TURNS.includes(game.turnsLeft)) addNearbyZombie(game);
+    return;
+  }
+
+  game.nightTurns++;
+  if (game.nightTurns % findNightSpawnInterval(game) === 0) addRandomZombie(game);
+}
+
+/** 밤에 몇 턴마다 좀비가 나타나는지 구한다. */
+function findNightSpawnInterval(game) {
+  return NIGHT_SPAWN_BASE_TURNS - game.difficulty;
+}
+
+/** 밤에 다음 좀비가 나타날 때까지 남은 턴을 구한다. */
+export function countTurnsToNightSpawn(game) {
+  const interval = findNightSpawnInterval(game);
+  return interval - (game.nightTurns % interval);
 }
 
 /** 울리는 싸이렌의 남은 시간을 줄인다. */

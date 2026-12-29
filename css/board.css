@@ -46,6 +46,15 @@
   font-weight: 600;
   font-size: 14px;
 }
+/* 안내 문구는 눈에 보이지 않게 두고 화면 낭독기만 읽게 한다. */
+#message {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 #tiles {
   display: grid;
   grid-template-columns: repeat(var(--board-size), 1fr);
@@ -211,4 +220,15 @@
   fill: var(--plan-line);
   stroke: var(--plan-edge);
   stroke-width: 3;
+}
+/* 휴대폰: 지도를 정사각형으로 묶지 않고 남는 높이에 맞춘다. */
+@media (max-width: 759px) {
+  #board-frame {
+    max-width: none;
+    margin: 0;
+  }
+  #board {
+    aspect-ratio: auto;
+    height: 100%;
+  }
 }

@@ -2,7 +2,11 @@
 import {
   BITE_LIMIT,
   DETECTION_RANGE,
+  DAYLIGHT_TURNS,
   FLASHLIGHT_STEPS,
+  KEPT_CARD_LIMIT,
+  MAX_DIFFICULTY,
+  NIGHT_SPAWN_BASE_TURNS,
   NOISY_DETECTION_RANGE,
   SIGHT_RANGE,
   SIREN_DURATION,
@@ -19,14 +23,16 @@ export const LABELS = {
   undo: '방금 이동 취소',
   endTurn: '턴 끝내기',
   openRules: '규칙 보기',
-  confirmTitle: '이동력이 남아 있습니다',
-  confirmUse: '카드 쓰기',
-  confirmCancel: '먼저 움직이기',
+  useCard: '사용',
+  cancelCard: '취소',
+  difficultyTitle: '난이도 고르기',
   closeDeck: '닫기',
 };
 
 export const RULES = [
-  `해가 지기 전에 물자 ${SUPPLY_GOAL}개를 모아 맨 오른쪽 위 문에서 탈출하세요. 더 챙기면 등급이 오릅니다.`,
+  `물자 ${SUPPLY_GOAL}개를 모아 맨 오른쪽 위 문에서 탈출하세요. 더 챙기면 등급이 오릅니다.`,
+  `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 밤에는 ${NIGHT_SPAWN_BASE_TURNS}에서 난이도(1~${MAX_DIFFICULTY})를 뺀 턴마다 지도 아무 곳에나 좀비가 나타납니다.`,
+  `카드를 누르면 사용하거나 보관할 수 있습니다. 보관한 카드는 이번 턴에 잠기고 다음 턴 손패에 남습니다. 한 번에 ${KEPT_CARD_LIMIT}장까지 보관합니다.`,
   '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다.',
   `좀비는 ${DETECTION_RANGE}칸 안에 있는 나를 알아채고 쫓아옵니다. 벽 너머도 알아챕니다.`,
   `달리기나 전력질주로 소음을 내면 그 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
@@ -34,11 +40,12 @@ export const RULES = [
   `${BITE_LIMIT}번 물리면 끝납니다. 은신하면 그 턴에는 물리지 않습니다.`,
   '상자가 있는 칸에서 수색하면 물자와 새 카드 중 하나만 가져갑니다.',
   '물자, 부상, 감염은 쓸 수 없는 카드로 덱에 섞여 손패를 막습니다.',
+  '일반좀비는 한 턴에 1칸, 붉은 옷의 질주좀비는 2칸 움직입니다.',
   '점프좀비는 체스의 나이트처럼 벽을 넘어 움직입니다.',
-  `싸이렌 칸을 처음 밟으면 저절로 울립니다. ${SIREN_DURATION}턴 동안 거리에 상관없이 모든 좀비가 그쪽으로 가고, 한 번 더 움직입니다.`,
+  `싸이렌 칸을 처음 밟으면 저절로 울립니다. ${SIREN_DURATION}턴 동안 거리에 상관없이 모든 좀비가 평소 속도로 그쪽으로 갑니다.`,
   `돌은 ${SIGHT_RANGE}칸 안에 있고 벽에 가리지 않은 싸이렌에만 던질 수 있습니다.`,
   '지도는 손가락이나 마우스로 끌어서 둘러볼 수 있습니다.',
-  'PC에서는 방향키로 이동하고, 숫자키로 카드를 쓰고, T로 턴을 끝냅니다.',
+  'PC에서는 방향키로 이동하고, 숫자키로 카드를 고르고, T로 턴을 끝냅니다.',
 ];
 
 export const CARD_TEXTS = {
@@ -76,6 +83,7 @@ export const TILE_TEXTS = {
 
 export const STATUS_TEXTS = {
   turns: '해 질 때까지',
+  nightSpawn: '다음 좀비까지',
   supplies: '모은 물자',
   bites: '물림',
   turnCount: (count) => `${count}턴`,
@@ -93,6 +101,9 @@ export const PROBLEMS = {
 
 /** 게임이 진행되면서 바뀌는 안내 문구다. */
 export const MESSAGES = {
+  cardKept: (cardName) => `${cardName} 카드를 보관했습니다. 다음 턴에 쓸 수 있습니다.`,
+  cardReleased: (cardName) => `${cardName} 카드의 보관을 취소했습니다.`,
+  nightZombie: (zombieName) => `밤이 깊어 어딘가에 ${zombieName}가 나타났습니다.`,
   start: '점선 칸을 눌러 움직이세요. 출구는 지도 맨 오른쪽 위에 있습니다.',
   movesLeft: (count) => `${count}칸 더 움직일 수 있습니다.`,
   noise: `소리가 났다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
@@ -120,7 +131,11 @@ export const DIALOG_TEXTS = {
   confirmMove: (movesLeft, cardName, movesAfter) =>
     `아직 ${movesLeft}칸 움직일 수 있습니다. ${cardName} 카드를 쓰면 ${movesAfter}칸이 됩니다.`,
   lootTitle: '하나만 가져갈 수 있다',
-  lootText: (supplies, turnsLeft) => `물자는 ${supplies}개 모았고 ${turnsLeft}턴 남았습니다.`,
+  lootText: (supplies) => `물자는 ${supplies}개 모았습니다.`,
+  keepCard: (count) => `보관 (${count} / ${KEPT_CARD_LIMIT})`,
+  keptCard: '보관 중, 누르면 취소',
+  difficulty: (level) => `난이도 ${level}`,
+  difficultyText: (turns) => `밤에 ${turns}턴마다 좀비 1마리`,
   deckCount: (cardName, count) => `${cardName} ×${count}`,
   restartNew: '새 지도로 하기',
   restartSame: '같은 지도로 다시 하기',
@@ -131,10 +146,11 @@ export const RESULT_TEXTS = {
     title: '감염되었다',
     text: `${BITE_LIMIT}번 물렸습니다. 좀비를 떼어 낼 돌과 은신을 아껴 보세요.`,
   },
-  dark: { title: '해가 졌다', text: '시간 안에 나가지 못했습니다. 욕심을 줄이고 더 일찍 돌아서 보세요.' },
   escaped: {
     title: (grade) => `탈출 성공: ${grade}`,
-    text: (supplies, turnsLeft) => `물자 ${supplies}개를 들고 ${turnsLeft}턴을 남기고 빠져나왔습니다.`,
+    dayText: (supplies, turnsLeft) => `물자 ${supplies}개를 들고 해 지기 ${turnsLeft}턴 전에 빠져나왔습니다.`,
+    nightText: (supplies, difficulty) =>
+      `물자 ${supplies}개를 들고 난이도 ${difficulty}의 밤을 뚫고 빠져나왔습니다.`,
   },
 };
 

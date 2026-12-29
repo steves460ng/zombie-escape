@@ -7,8 +7,10 @@ export const EXIT_CELL = BOARD_SIZE - 1;
 // 통로를 늘릴수록 막다른 길이 줄어 좀비를 피하기 쉬워진다.
 export const EXTRA_PASSAGE_COUNT = 48;
 
-export const TURN_LIMIT = 18;
+// 해가 지기 전까지의 턴 수다. 해가 진 뒤에도 판은 이어지고 좀비가 늘어난다.
+export const DAYLIGHT_TURNS = 18;
 export const HAND_SIZE = 5;
+export const KEPT_CARD_LIMIT = 2;
 export const FREE_MOVES_PER_TURN = 1;
 export const SUPPLY_GOAL = 7;
 export const LOOT_COUNT = 28;
@@ -17,8 +19,7 @@ export const SIGHT_RANGE = 3;
 export const FLASHLIGHT_STEPS = 6;
 
 export const SIREN_COUNT = 12;
-export const SIREN_DURATION = 2;
-export const SIREN_EXTRA_STEPS = 1;
+export const SIREN_DURATION = 3;
 
 export const BITE_LIMIT = 3;
 export const FIGHT_BITE_CHANCE = 1 / 3;
@@ -33,6 +34,10 @@ export const ZOMBIE_TYPES = {
 };
 export const STARTING_ZOMBIES = { normal: 6, jumper: 2, runner: 2 };
 export const STARTING_ZOMBIE_DISTANCE = 5;
+export const DEFAULT_DIFFICULTY = 1;
+export const MAX_DIFFICULTY = 5;
+// 밤에는 (이 값 - 난이도)턴마다 좀비가 나타난다. 최고 난이도에서 1턴이 되어야 한다.
+export const NIGHT_SPAWN_BASE_TURNS = 6;
 export const REINFORCEMENT_TURNS = [12, 6];
 export const REINFORCEMENT_DISTANCE = { minimum: 4, maximum: 7 };
 
