@@ -1,5 +1,6 @@
 // 역할: 첫날을 시작하기 전에 난이도를 고르는 화면을 보여 준다.
 import { MAX_DIFFICULTY } from '../data/config.js';
+import { fillCrowd } from './crowd.js';
 import { createElement, getElement } from './element.js';
 
 /** 난이도를 고를 때까지 기다린다. 화면은 다음 화면이 덮은 뒤에 부른 쪽에서 닫는다. */
@@ -20,6 +21,7 @@ export function askDifficulty(lastDifficulty) {
 
     getElement('difficulty-choices').replaceChildren(...buttons);
     page.addEventListener('close', reopenPage);
+    fillCrowd();
     page.showModal();
   });
 }

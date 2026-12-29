@@ -26,6 +26,20 @@ export const ZOMBIE_EYES = {
   runner: { x: 0.115, y: -0.305, gap: 0.112 },
 };
 
+/**
+ * 난이도 화면을 채우는 좀비 떼다. 뒷줄부터 적는다.
+ * bottom과 size는 화면 높이에 대한 백분율, count는 휴대폰 폭에 서는 마릿수다.
+ */
+export const CROWD_ROWS = [
+  { bottom: 31, size: 8, brightness: 0.2, count: 12 },
+  { bottom: 23, size: 11, brightness: 0.34, count: 10 },
+  { bottom: 13, size: 14.5, brightness: 0.55, count: 8 },
+  { bottom: 1, size: 19, brightness: 0.85, count: 6 },
+  { bottom: -11, size: 23.5, brightness: 1.05, count: 5 },
+];
+/** 떼에 섞이는 비율이다. 여러 번 적은 종류가 그만큼 자주 나온다. */
+export const CROWD_TYPES = ['normal', 'normal', 'normal', 'runner', 'jumper'];
+
 /** 한 줄 안에서 앞뒤로 겹치는 순서다. 숫자가 클수록 앞에 보인다. */
 export const DEPTHS = { item: 3, zombie: 4, player: 5, wallVertical: 6, wallHorizontal: 9, perRow: 10 };
 
