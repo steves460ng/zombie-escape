@@ -137,6 +137,13 @@ header button {
   background: var(--card-disabled-background);
   cursor: not-allowed;
 }
+.card.kept img {
+  filter: grayscale(1) brightness(0.6);
+}
+.card.kept {
+  outline: 3px dashed var(--kept-edge);
+  outline-offset: -3px;
+}
 .card.selected {
   outline: 4px solid var(--selected-edge);
 }
@@ -250,6 +257,13 @@ dialog p {
   display: block;
   text-align: center;
   font-weight: 700;
+}
+.choices button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#difficulty-choices {
+  margin: 14px 0 8px;
 }
 .choices .primary {
   background: var(--primary-background);

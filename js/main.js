@@ -1,17 +1,17 @@
 // 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
 import { BOARD_SIZE, CARD_TYPES } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
-import { playCard, takeLoot, throwStone } from './rules/cards.js';
+import { keepCard, playCard, releaseCard, takeLoot, throwStone } from './rules/cards.js';
 import { createGame, endTurn, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
-import { openDeck, openMoveConfirm, renderEventDialog } from './view/dialogs.js';
+import { openCardDialog, openDeck, openDifficultyDialog, renderEventDialog } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
 import { buildStage } from './view/stage.js';
 
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
-const SAVE_FORMAT = `maze-${BOARD_SIZE}-detection`;
+const SAVE_FORMAT = `maze-${BOARD_SIZE}-night`;
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
 
@@ -20,9 +20,14 @@ let firstGameText;
 let undoText = null;
 let followedCell = null;
 
-/** 새 지도 또는 저장한 첫 상태로 시작한다. */
-function startGame(savedText = null) {
-  firstGameText = savedText ?? JSON.stringify(createGame());
+/** 고른 난이도로 새 지도를 만들어 시작한다. */
+function startNewGame(difficulty) {
+  startGame(JSON.stringify(createGame(difficulty)));
+}
+
+/** 저장한 첫 상태로 시작한다. */
+function startGame(gameText) {
+  firstGameText = gameText;
   showGame(JSON.parse(firstGameText));
 }
 
@@ -86,20 +91,48 @@ function tryMove(cell) {
   undoText = hasNewInformation ? null : beforeText;
 }
 
-/** 누른 카드를 쓴다. 이동력이 남아 있으면 먼저 묻는다. */
+/** 누른 카드의 사용/보관 창을 연다. */
 function handleCard(handIndex) {
-  const cardId = game.hand[handIndex];
-  const isMoveCard = Boolean(CARD_TYPES[cardId].move);
-
-  if (isMoveCard && game.movePoints > 0) openMoveConfirm(game, handIndex);
-  else usePlayerCard(handIndex);
+  // 던질 싸이렌을 고르는 중에 돌을 다시 누르면 바로 취소한다.
+  if (game.isPickingSiren && game.hand[handIndex] === 'stone') {
+    changeCards(playCard, handIndex);
+    return;
+  }
+  openCardDialog(game, handIndex);
 }
 
-/** 카드를 쓰고 화면을 고친다. */
-function usePlayerCard(handIndex) {
-  playCard(game, handIndex);
+/** 손패에 있고 막힌 카드가 아닌지 알려 준다. */
+function canChooseCard(handIndex) {
+  const cardId = game.hand[handIndex];
+  return Boolean(cardId) && !CARD_TYPES[cardId].isBlocked;
+}
+
+/** 카드 창에서 고른 일을 하고 창을 닫는다. */
+function finishCardDialog(action) {
+  const dialog = getElement('card-dialog');
+  dialog.close();
+  changeCards(action, Number(dialog.dataset.handIndex));
+}
+
+/** 보관한 카드를 손패로 되돌린다. */
+function handleKeptCard(keptIndex) {
+  changeCards(releaseCard, keptIndex);
+}
+
+/** 카드에 관한 규칙을 실행하고 화면을 고친다. */
+function changeCards(action, cardIndex) {
+  action(game, cardIndex);
   undoText = null;
   render();
+}
+
+/** 고른 난이도로 새 판을 시작한다. */
+function handleDifficultyChoice({ target }) {
+  const button = target.closest('[data-difficulty]');
+  if (!button) return;
+
+  getElement('difficulty-dialog').close();
+  startNewGame(Number(button.dataset.difficulty));
 }
 
 /** 턴을 끝내고 화면을 고친다. */
@@ -129,8 +162,12 @@ function handleEventChoice(event) {
   if (!button) return;
 
   const { restart, lootCard } = button.dataset;
-  if (restart) {
-    startGame(restart === 'same' ? firstGameText : null);
+  if (restart === 'same') {
+    startGame(firstGameText);
+    return;
+  }
+  if (restart === 'new') {
+    openDifficultyDialog();
     return;
   }
   takeLoot(game, lootCard);
@@ -150,7 +187,7 @@ function handleKey(event) {
   }
 
   const handIndex = Number(event.key) - 1;
-  if (game.hand[handIndex]) handleCard(handIndex);
+  if (canChooseCard(handIndex)) handleCard(handIndex);
   if (event.code === END_TURN_KEY) handleEndTurn();
 }
 
@@ -160,15 +197,14 @@ function connectButtons() {
     'end-turn': handleEndTurn,
     undo: handleUndo,
     escape: handleEscape,
-    'new-game': () => startGame(),
+    'new-game': openDifficultyDialog,
+    'close-difficulty': () => getElement('difficulty-dialog').close(),
     'open-deck': () => openDeck(game),
     'close-deck': () => getElement('deck-dialog').close(),
-    'confirm-cancel': () => getElement('confirm-dialog').close(),
+    'use-card': () => finishCardDialog(playCard),
+    'keep-card': () => finishCardDialog(keepCard),
+    'cancel-card': () => getElement('card-dialog').close(),
     'find-player': () => scrollToPlayer(game, findScrollBehavior()),
-    'confirm-use': () => {
-      getElement('confirm-dialog').close();
-      usePlayerCard(Number(getElement('confirm-use').dataset.handIndex));
-    },
   };
 
   for (const [id, action] of Object.entries(buttonActions)) {
@@ -186,7 +222,11 @@ function connectBoardAndCards() {
   getElement('hand').addEventListener('click', ({ target }) => {
     const card = target.closest('[data-hand-index]');
     if (card) handleCard(Number(card.dataset.handIndex));
+
+    const keptCard = target.closest('[data-kept-index]');
+    if (keptCard) handleKeptCard(Number(keptCard.dataset.keptIndex));
   });
+  getElement('difficulty-choices').addEventListener('click', handleDifficultyChoice);
   getElement('event-choices').addEventListener('click', handleEventChoice);
 }
 
@@ -202,7 +242,7 @@ function connectPageInputs() {
 /** 저장된 판이 있으면 이어 하고, 없으면 새로 시작한다. */
 function resumeOrStart(savedData) {
   if (savedData?.format !== SAVE_FORMAT) {
-    startGame();
+    startNewGame();
     return;
   }
   firstGameText = savedData.firstGameText;

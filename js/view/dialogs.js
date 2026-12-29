@@ -1,8 +1,8 @@
-// 역할: 수색 보상, 결과, 이동 확인, 내 덱 창을 그린다.
-import { CARD_TYPES, SUPPLY_GOAL } from '../data/config.js';
+// 역할: 수색 보상, 결과, 카드 사용, 난이도, 내 덱 창을 그린다.
+import { CARD_TYPES, MAX_DIFFICULTY, NIGHT_SPAWN_BASE_TURNS, SUPPLY_GOAL } from '../data/config.js';
 import { CARD_IMAGES } from '../data/graphics.js';
 import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TEXTS } from '../data/texts.js';
-import { listAllCards } from '../rules/cards.js';
+import { canKeepCard, findCardProblem, listAllCards } from '../rules/cards.js';
 import { createElement, createImage, fillCard, getElement } from './element.js';
 
 /** 게임 상태에 맞춰 수색 보상 창이나 결과 창을 연다. */
@@ -28,7 +28,7 @@ function fillEventDialog(title, text, buttons) {
 /** 수색 보상 창을 채운다. */
 function fillLootDialog(game) {
   const buttons = ['supply', ...game.lootOffer].map(createLootButton);
-  fillEventDialog(DIALOG_TEXTS.lootTitle, DIALOG_TEXTS.lootText(game.supplies, game.turnsLeft), buttons);
+  fillEventDialog(DIALOG_TEXTS.lootTitle, DIALOG_TEXTS.lootText(game.supplies), buttons);
 }
 
 /** 가져갈 카드 하나를 고르는 버튼을 만든다. */
@@ -61,21 +61,56 @@ function findResultTexts(game) {
 
   const extraSupplies = game.supplies - SUPPLY_GOAL;
   const grade = GRADES[Math.min(extraSupplies, GRADES.length - 1)];
+  const { title, dayText, nightText } = RESULT_TEXTS.escaped;
+  const isNight = game.turnsLeft === 0;
   return {
-    title: RESULT_TEXTS.escaped.title(grade),
-    text: RESULT_TEXTS.escaped.text(game.supplies, game.turnsLeft),
+    title: title(grade),
+    text: isNight ? nightText(game.supplies, game.difficulty) : dayText(game.supplies, game.turnsLeft),
   };
 }
 
-/** 이동력이 남았는데 이동 카드를 쓰려 할 때 한 번 묻는다. */
-export function openMoveConfirm(game, handIndex) {
+/** 누른 카드를 사용할지 보관할지 묻는다. */
+export function openCardDialog(game, handIndex) {
   const cardId = game.hand[handIndex];
-  const movesAfter = game.movePoints + CARD_TYPES[cardId].move;
-  const text = DIALOG_TEXTS.confirmMove(game.movePoints, CARD_TEXTS[cardId].name, movesAfter);
+  const problem = findCardProblem(game, cardId);
+  const useButton = getElement('use-card');
+  const keepButton = getElement('keep-card');
 
-  getElement('confirm-text').textContent = text;
-  getElement('confirm-use').dataset.handIndex = handIndex;
-  getElement('confirm-dialog').showModal();
+  getElement('card-title').textContent = CARD_TEXTS[cardId].name;
+  getElement('card-text').textContent = problem || describeCardUse(game, cardId);
+  useButton.disabled = problem !== '';
+  keepButton.disabled = !canKeepCard(game);
+  keepButton.textContent = DIALOG_TEXTS.keepCard(game.keptCards.length);
+
+  const dialog = getElement('card-dialog');
+  dialog.dataset.handIndex = handIndex;
+  dialog.showModal();
+}
+
+/** 카드를 쓰면 일어나는 일을 설명한다. 이동력이 남았으면 합친 칸 수를 알린다. */
+function describeCardUse(game, cardId) {
+  const { name, text } = CARD_TEXTS[cardId];
+  const { move } = CARD_TYPES[cardId];
+  if (!move || game.movePoints === 0) return text;
+  return DIALOG_TEXTS.confirmMove(game.movePoints, name, game.movePoints + move);
+}
+
+/** 새 판의 난이도를 고르는 창을 연다. */
+export function openDifficultyDialog() {
+  const levels = Array.from({ length: MAX_DIFFICULTY }, (_, index) => index + 1);
+  getElement('difficulty-choices').replaceChildren(...levels.map(createDifficultyButton));
+  getElement('difficulty-dialog').showModal();
+}
+
+/** 난이도 하나를 고르는 버튼을 만든다. */
+function createDifficultyButton(level) {
+  const button = createElement('button', 'plain');
+  button.dataset.difficulty = level;
+  button.append(
+    createElement('b', '', DIALOG_TEXTS.difficulty(level)),
+    createElement('span', '', DIALOG_TEXTS.difficultyText(NIGHT_SPAWN_BASE_TURNS - level)),
+  );
+  return button;
 }
 
 /** 내 덱의 카드를 종류별로 보여 준다. */

@@ -3,6 +3,7 @@ import {
   CARD_TYPES,
   FIGHT_BITE_CHANCE,
   FLASHLIGHT_STEPS,
+  KEPT_CARD_LIMIT,
   REWARD_CARDS,
   REWARD_CHOICE_COUNT,
   SUPPLY_GOAL,
@@ -35,9 +36,9 @@ export function drawCards(game, count) {
   }
 }
 
-/** 세 더미의 카드를 모두 모은다. */
+/** 손패, 보관한 카드, 두 더미의 카드를 모두 모은다. */
 export function listAllCards(game) {
-  return [...game.hand, ...game.drawPile, ...game.discardPile];
+  return [...game.hand, ...game.keptCards, ...game.drawPile, ...game.discardPile];
 }
 
 /** 돌을 던질 수 있는 싸이렌을 찾는다. */
@@ -83,6 +84,33 @@ export function playCard(game, handIndex) {
 
   if (CARD_TYPES[cardId].move) applyMoveCard(game, cardId);
   else CARD_EFFECTS[cardId](game);
+}
+
+/** 카드를 더 보관할 수 있는지 알려 준다. */
+export function canKeepCard(game) {
+  return game.keptCards.length < KEPT_CARD_LIMIT;
+}
+
+/** 손패의 카드를 잠가 다음 턴까지 보관한다. */
+export function keepCard(game, handIndex) {
+  const cardId = game.hand[handIndex];
+  if (!cardId || game.result || game.lootOffer) return;
+  if (CARD_TYPES[cardId].isBlocked || !canKeepCard(game)) return;
+
+  // 던지려던 돌을 보관할 수도 있으므로 싸이렌 고르기를 끝낸다.
+  game.isPickingSiren = false;
+  game.hand.splice(handIndex, 1);
+  game.keptCards.push(cardId);
+  game.message = MESSAGES.cardKept(CARD_TEXTS[cardId].name);
+}
+
+/** 보관한 카드를 손패로 되돌려 이번 턴에 쓸 수 있게 한다. */
+export function releaseCard(game, keptIndex) {
+  const [cardId] = game.keptCards.splice(keptIndex, 1);
+  if (!cardId) return;
+
+  game.hand.push(cardId);
+  game.message = MESSAGES.cardReleased(CARD_TEXTS[cardId].name);
 }
 
 /** 이동력을 더하고, 시끄러운 카드면 소음을 남긴다. */

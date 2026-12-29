@@ -1,11 +1,13 @@
 // 역할: 단순한 자동 플레이로 승률을 재어 난이도를 비교한다. 실행: npm run simulate
-import { CELL_COUNT, EXIT_CELL, SUPPLY_GOAL } from '../js/data/config.js';
+import { CELL_COUNT, EXIT_CELL, MAX_DIFFICULTY, SUPPLY_GOAL } from '../js/data/config.js';
 import { playCard, takeLoot } from '../js/rules/cards.js';
 import { canEscape, canMoveTo, createGame, endTurn, movePlayer } from '../js/rules/game.js';
 import { measureDistances } from '../js/rules/grid.js';
 import { planZombieMoves } from '../js/rules/zombies.js';
 
-const GAME_COUNT = 2000;
+const GAME_COUNT = 1000;
+// 길이 막혀 움직이지 못하는 판이 끝없이 이어지지 않게 한다.
+const TURN_LIMIT_PER_GAME = 100;
 const ACTION_LIMIT_PER_TURN = 40;
 const DEFENSE_CARDS = ['hide', 'fight'];
 const MOVE_CARDS = ['walk', 'run', 'sprint'];
@@ -89,19 +91,26 @@ function playTurn(game) {
   endTurn(game);
 }
 
-/** 여러 판을 돌려 결과를 센다. */
-function simulateGames() {
-  const counts = { escaped: 0, infected: 0, dark: 0 };
+/** 한 판을 끝까지 하고 결과를 돌려준다. */
+function playGame(difficulty) {
+  const game = createGame(difficulty);
+  for (let turn = 0; turn < TURN_LIMIT_PER_GAME && !game.result; turn++) playTurn(game);
+  return game.result ?? 'unfinished';
+}
+
+/** 한 난이도로 여러 판을 돌려 결과를 센다. */
+function simulateGames(difficulty) {
+  const counts = { escaped: 0, infected: 0, unfinished: 0 };
 
   for (let index = 0; index < GAME_COUNT; index++) {
-    const game = createGame();
-    while (!game.result) playTurn(game);
-    counts[game.result]++;
+    counts[playGame(difficulty)]++;
   }
 
   return counts;
 }
 
-const counts = simulateGames();
-const escapePercent = (counts.escaped / GAME_COUNT) * 100;
-console.log(`탈출률 ${escapePercent.toFixed(1)}%`, counts);
+for (let difficulty = 1; difficulty <= MAX_DIFFICULTY; difficulty++) {
+  const counts = simulateGames(difficulty);
+  const escapePercent = (counts.escaped / GAME_COUNT) * 100;
+  console.log(`난이도 ${difficulty}: 탈출률 ${escapePercent.toFixed(1)}%`, counts);
+}

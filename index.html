@@ -67,13 +67,19 @@
       <p id="event-text"></p>
       <div id="event-choices" class="choices"></div>
     </dialog>
-    <dialog id="confirm-dialog">
-      <h2 data-text="confirmTitle"></h2>
-      <p id="confirm-text"></p>
+    <dialog id="card-dialog">
+      <h2 id="card-title"></h2>
+      <p id="card-text"></p>
       <div class="choices">
-        <button id="confirm-use" class="plain primary" data-text="confirmUse"></button>
-        <button id="confirm-cancel" class="plain" data-text="confirmCancel"></button>
+        <button id="use-card" class="plain primary" data-text="useCard"></button>
+        <button id="keep-card" class="plain"></button>
+        <button id="cancel-card" class="plain" data-text="cancelCard"></button>
       </div>
+    </dialog>
+    <dialog id="difficulty-dialog">
+      <h2 data-text="difficultyTitle"></h2>
+      <div id="difficulty-choices" class="choices"></div>
+      <div class="choices"><button id="close-difficulty" class="plain" data-text="closeDeck"></button></div>
     </dialog>
     <dialog id="deck-dialog">
       <h2 data-text="openDeck"></h2>
