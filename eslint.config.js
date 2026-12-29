@@ -1,7 +1,7 @@
 // 역할: 코딩 규약 중 자동으로 검사할 수 있는 항목을 정한다.
 import javascript from '@eslint/js';
 
-const BROWSER_GLOBALS = ['document', 'window', 'matchMedia', 'addEventListener', 'console'];
+const BROWSER_GLOBALS = ['document', 'window', 'matchMedia', 'addEventListener', 'console', 'localStorage'];
 
 export default [
   javascript.configs.recommended,

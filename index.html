@@ -25,6 +25,7 @@
           <nav>
             <button id="open-deck" data-text="openDeck"></button>
             <button id="new-game" data-text="newGame"></button>
+            <button id="open-settings" data-text="openSettings"></button>
           </nav>
         </header>
         <section id="play">
@@ -62,29 +63,26 @@
       </details>
     </main>
 
-    <dialog id="event-dialog">
+    <dialog id="event-dialog" class="compact">
       <h2 id="event-title"></h2>
-      <p id="event-text"></p>
-      <div id="event-choices" class="choices"></div>
+      <div id="event-choices"></div>
     </dialog>
-    <dialog id="card-dialog">
-      <h2 id="card-title"></h2>
-      <p id="card-text"></p>
-      <div class="choices">
-        <button id="use-card" class="plain primary" data-text="useCard"></button>
-        <button id="keep-card" class="plain"></button>
-        <button id="cancel-card" class="plain" data-text="cancelCard"></button>
+    <dialog id="card-dialog" class="compact">
+      <button id="use-card" class="primary" data-text="useCard"></button>
+      <button id="keep-card" data-text="keepCard"></button>
+    </dialog>
+    <dialog id="settings-page">
+      <div class="settings-header">
+        <h2 data-text="openSettings"></h2>
+        <button id="close-settings" data-text="closeDeck"></button>
       </div>
-    </dialog>
-    <dialog id="difficulty-dialog">
-      <h2 data-text="difficultyTitle"></h2>
-      <div id="difficulty-choices" class="choices"></div>
-      <div class="choices"><button id="close-difficulty" class="plain" data-text="closeDeck"></button></div>
+      <h3 id="difficulty-title" data-text="difficultyTitle"></h3>
+      <div id="difficulty-choices" role="group" aria-labelledby="difficulty-title"></div>
     </dialog>
     <dialog id="deck-dialog">
       <h2 data-text="openDeck"></h2>
       <div id="deck-cards"></div>
-      <div class="choices"><button id="close-deck" class="plain primary" data-text="closeDeck"></button></div>
+      <button id="close-deck" class="primary" data-text="closeDeck"></button>
     </dialog>
 
     <script type="module" src="js/main.js"></script>
