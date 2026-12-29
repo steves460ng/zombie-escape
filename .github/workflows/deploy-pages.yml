@@ -1,0 +1,43 @@
+# 역할: main 브랜치가 바뀔 때마다 게임을 GitHub Pages에 올린다.
+name: GitHub Pages 배포
+
+on:
+  push:
+    branches: [main]
+  # 저장소의 Actions 화면에서 직접 다시 배포할 수 있게 한다.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 배포가 겹치면 옛 내용이 나중에 올라갈 수 있어 한 번에 하나씩만 한다.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 코드 받기
+        uses: actions/checkout@v5
+
+      # 그림 원본과 개발 도구는 게임에 필요 없으므로 올리지 않는다.
+      - name: 게임 파일만 모으기
+        run: |
+          mkdir _site
+          cp -r index.html css js img _site/
+
+      - name: 배포할 파일 올리기
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: 배포하기
+        id: deployment
+        uses: actions/deploy-pages@v4
