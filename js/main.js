@@ -4,12 +4,14 @@ import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { keepCard, playCard, releaseCard, takeLoot, throwStone } from './rules/cards.js';
 import { createGame, endTurn, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
+import { loadDifficulty, saveDifficulty } from './settings.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import {
   closeOnOutsideClick,
   openCardDialog,
   openDeck,
-  openDifficultyDialog,
+  openSettings,
+  renderDifficultyChoices,
   renderEventDialog,
 } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
@@ -22,13 +24,14 @@ const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, Ar
 const END_TURN_KEY = 'KeyT';
 
 let game;
+let difficulty = loadDifficulty();
 let firstGameText;
 let undoText = null;
 let followedCell = null;
 
-/** 고른 난이도로 새 지도를 만들어 시작한다. */
-function startNewGame(difficulty) {
-  startGame(JSON.stringify(createGame(difficulty)));
+/** 새 지도를 만들어 시작한다. */
+function startNewGame() {
+  startGame(JSON.stringify(createGame()));
 }
 
 /** 저장한 첫 상태로 시작한다. */
@@ -39,11 +42,17 @@ function startGame(gameText) {
 
 /** 주어진 상태의 판을 처음부터 그린다. */
 function showGame(nextGame) {
-  game = nextGame;
+  loadGameState(nextGame);
   undoText = null;
   followedCell = null;
   buildStage(game);
   render();
+}
+
+/** 저장된 상태를 불러온다. 저장한 뒤 난이도를 바꿨어도 지금 설정을 따르게 한다. */
+function loadGameState(savedGame) {
+  game = savedGame;
+  game.difficulty = difficulty;
 }
 
 /** 화면 전체를 현재 상태로 맞춘다. */
@@ -132,13 +141,16 @@ function changeCards(action, cardIndex) {
   render();
 }
 
-/** 고른 난이도로 새 판을 시작한다. */
+/** 고른 난이도를 저장하고 하던 판에도 바로 적용한다. */
 function handleDifficultyChoice({ target }) {
   const button = target.closest('[data-difficulty]');
   if (!button) return;
 
-  getElement('difficulty-dialog').close();
-  startNewGame(Number(button.dataset.difficulty));
+  difficulty = Number(button.dataset.difficulty);
+  saveDifficulty(difficulty);
+  game.difficulty = difficulty;
+  renderDifficultyChoices(difficulty);
+  render();
 }
 
 /** 턴을 끝내고 화면을 고친다. */
@@ -151,7 +163,7 @@ function handleEndTurn() {
 /** 직전 이동을 되돌린다. */
 function handleUndo() {
   if (undoText === null) return;
-  game = JSON.parse(undoText);
+  loadGameState(JSON.parse(undoText));
   undoText = null;
   render();
 }
@@ -173,7 +185,7 @@ function handleEventChoice(event) {
     return;
   }
   if (restart === 'new') {
-    openDifficultyDialog();
+    startNewGame();
     return;
   }
   takeLoot(game, lootCard);
@@ -203,7 +215,9 @@ function connectButtons() {
     'end-turn': handleEndTurn,
     undo: handleUndo,
     escape: handleEscape,
-    'new-game': openDifficultyDialog,
+    'new-game': startNewGame,
+    'open-settings': () => openSettings(difficulty),
+    'close-settings': () => getElement('settings-page').close(),
     'open-deck': () => openDeck(game),
     'close-deck': () => getElement('deck-dialog').close(),
     'use-card': () => finishCardDialog(playCard),
@@ -237,7 +251,6 @@ function connectBoardAndCards() {
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */
 function connectPageInputs() {
   closeOnOutsideClick(getElement('card-dialog'));
-  closeOnOutsideClick(getElement('difficulty-dialog'));
   // 보상을 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
   getElement('event-dialog').addEventListener('cancel', (event) => event.preventDefault());
   document.addEventListener('keydown', handleKey);

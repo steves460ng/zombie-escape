@@ -1,4 +1,4 @@
-// 역할: 수색 보상, 결과, 카드 사용, 난이도, 내 덱 창을 그린다.
+// 역할: 수색 보상, 결과, 카드 사용, 내 덱 창과 설정 페이지을 그린다.
 import { CARD_TYPES, MAX_DIFFICULTY, SUPPLY_GOAL } from '../data/config.js';
 import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TITLES } from '../data/texts.js';
 import { canKeepCard, findCardProblem, listAllCards } from '../rules/cards.js';
@@ -100,17 +100,24 @@ export function closeOnOutsideClick(dialog) {
   });
 }
 
-/** 새 판의 난이도를 고르는 창을 연다. */
-export function openDifficultyDialog() {
+/** 설정 페이지를 연다. */
+export function openSettings(difficulty) {
+  renderDifficultyChoices(difficulty);
+  getElement('settings-page').showModal();
+}
+
+/** 난이도 버튼을 만들고 지금 난이도를 표시한다. */
+export function renderDifficultyChoices(difficulty) {
   const levels = Array.from({ length: MAX_DIFFICULTY }, (_, index) => index + 1);
-  getElement('difficulty-choices').replaceChildren(...levels.map(createDifficultyButton));
-  getElement('difficulty-dialog').showModal();
+  const buttons = levels.map((level) => createDifficultyButton(level, level === difficulty));
+  getElement('difficulty-choices').replaceChildren(...buttons);
 }
 
 /** 난이도 하나를 고르는 버튼을 만든다. */
-function createDifficultyButton(level) {
-  const button = createElement('button', '', level);
+function createDifficultyButton(level, isSelected) {
+  const button = createElement('button', isSelected ? 'primary' : '', level);
   button.dataset.difficulty = level;
+  button.ariaPressed = isSelected;
   return button;
 }
 

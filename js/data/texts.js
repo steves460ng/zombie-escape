@@ -18,6 +18,7 @@ export const LABELS = {
   title: '좀비 이스케이프',
   openDeck: '내 덱',
   newGame: '새 판',
+  openSettings: '설정',
   findPlayer: '내 위치',
   escape: '출구로 탈출하기',
   undo: '방금 이동 취소',

@@ -222,7 +222,8 @@ dialog h2 {
 dialog p {
   margin: 8px 0 14px;
 }
-#deck-dialog button,
+/* :where는 우선순위를 낮춰 아래의 .primary 색이 이기게 한다. */
+:where(#deck-dialog, #settings-page) button,
 .compact button:not(.card) {
   min-height: 48px;
   padding: 0 12px;
@@ -269,13 +270,35 @@ dialog button:disabled {
 #event-choices .card {
   width: 76px;
 }
+/* 설정은 창이 아니라 화면 전체를 쓰는 페이지로 보여 준다. */
+#settings-page {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border-radius: 0;
+  padding: 16px max(16px, calc(50vw - 240px));
+  background: var(--page-background);
+  color: var(--light-text);
+}
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+#settings-page button:not(.primary) {
+  background: var(--button-background);
+  border-color: var(--button-edge);
+}
+#settings-page h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
 #difficulty-choices {
   display: grid;
-  grid-template-columns: repeat(5, 44px);
-  gap: 6px;
-}
-#difficulty-choices button {
-  padding: 0;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
 }
 @media (min-width: 760px) {
   main {
@@ -306,6 +329,16 @@ dialog button:disabled {
 @media (max-width: 759px) {
   main {
     padding-top: 0;
+  }
+  h1 {
+    font-size: clamp(15px, 5vw, 32px);
+  }
+  header button {
+    padding: 0 10px;
+  }
+  header,
+  nav {
+    gap: 6px;
   }
   #screen {
     display: flex;
