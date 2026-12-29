@@ -46,6 +46,30 @@
   font-weight: 600;
   font-size: 14px;
 }
+#message {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  z-index: 200;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--message-background);
+  border: 1px solid var(--button-edge);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+  opacity: 0;
+  /* 문구에 가린 칸도 누를 수 있게 한다. */
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+#message.shown {
+  opacity: 1;
+}
 #tiles {
   display: grid;
   grid-template-columns: repeat(var(--board-size), 1fr);
@@ -211,4 +235,15 @@
   fill: var(--plan-line);
   stroke: var(--plan-edge);
   stroke-width: 3;
+}
+/* 휴대폰: 지도를 정사각형으로 묶지 않고 남는 높이에 맞춘다. */
+@media (max-width: 759px) {
+  #board-frame {
+    max-width: none;
+    margin: 0;
+  }
+  #board {
+    aspect-ratio: auto;
+    height: 100%;
+  }
 }

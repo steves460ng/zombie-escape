@@ -19,46 +19,47 @@
   </head>
   <body>
     <main>
-      <header>
-        <h1 data-text="title"></h1>
-        <nav>
-          <button id="open-deck" data-text="openDeck"></button>
-          <button id="new-game" data-text="newGame"></button>
-        </nav>
-      </header>
-      <section id="play">
-        <div class="column">
-          <div id="status" aria-live="polite"></div>
-          <div id="board-frame">
-            <div id="board">
-              <div id="world">
-                <div id="field">
-                  <div id="tiles"></div>
-                  <div id="stage" aria-hidden="true"></div>
-                  <div id="alarm" aria-hidden="true" hidden></div>
-                  <div id="light" aria-hidden="true"></div>
-                  <svg id="plans" aria-hidden="true"></svg>
+      <div id="screen">
+        <header>
+          <h1 data-text="title"></h1>
+          <nav>
+            <button id="open-deck" data-text="openDeck"></button>
+            <button id="new-game" data-text="newGame"></button>
+          </nav>
+        </header>
+        <section id="play">
+          <div class="column">
+            <div id="status" aria-live="polite"></div>
+            <div id="board-frame">
+              <div id="board">
+                <div id="world">
+                  <div id="field">
+                    <div id="tiles"></div>
+                    <div id="stage" aria-hidden="true"></div>
+                    <div id="alarm" aria-hidden="true" hidden></div>
+                    <div id="light" aria-hidden="true"></div>
+                    <svg id="plans" aria-hidden="true"></svg>
+                  </div>
                 </div>
               </div>
+              <p id="message" aria-live="polite"></p>
+              <button id="find-player" data-text="findPlayer"></button>
             </div>
-            <button id="find-player" data-text="findPlayer"></button>
           </div>
-          <div id="zombie-guide"></div>
-        </div>
-        <div class="column">
-          <p id="message" aria-live="polite"></p>
-          <div id="hand"></div>
-          <div id="actions">
-            <button id="escape" data-text="escape" hidden></button>
-            <button id="undo" data-text="undo"></button>
-            <button id="end-turn" data-text="endTurn"></button>
+          <div class="column">
+            <div id="hand"></div>
+            <div id="actions">
+              <button id="escape" data-text="escape" hidden></button>
+              <button id="undo" data-text="undo"></button>
+              <button id="end-turn" data-text="endTurn"></button>
+            </div>
           </div>
-          <details>
-            <summary data-text="openRules"></summary>
-            <ul id="rules"></ul>
-          </details>
-        </div>
-      </section>
+        </section>
+      </div>
+      <details>
+        <summary data-text="openRules"></summary>
+        <ul id="rules"></ul>
+      </details>
     </main>
 
     <dialog id="event-dialog">

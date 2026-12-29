@@ -7,7 +7,7 @@ import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js'
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { openDeck, openMoveConfirm, renderEventDialog } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
-import { buildZombieGuide, renderPanel } from './view/panel.js';
+import { renderPanel } from './view/panel.js';
 import { buildStage } from './view/stage.js';
 
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
@@ -210,7 +210,6 @@ function resumeOrStart(savedData) {
 }
 
 fillStaticTexts();
-buildZombieGuide();
 connectButtons();
 connectBoardAndCards();
 connectPageInputs();
