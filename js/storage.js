@@ -8,6 +8,7 @@ import {
   MAX_DIFFICULTY,
 } from './data/config.js';
 import { createStartingDeck, DECK_SIZE, isCarriedCard, isValidDeck, upgradeDeck } from './rules/deck.js';
+import { isBeforeFirstAction } from './rules/game.js';
 
 const DIFFICULTY_KEY = 'zombie-escape-difficulty';
 const DAY_KEY = 'zombie-escape-day';
@@ -82,6 +83,11 @@ export function saveGame(game) {
   writeStorage(GAME_KEY, JSON.stringify(savedGame));
 }
 
+/** 저장한 판을 지운다. */
+export function clearSavedGame() {
+  writeStorage(GAME_KEY, JSON.stringify(null));
+}
+
 /** 하던 판을 불러온다. 없거나 읽을 수 없으면 null이다. */
 export function loadGame() {
   return unpackGame(readSavedData(GAME_KEY));
@@ -96,6 +102,9 @@ export function packGame(game) {
 export function unpackGame(savedData) {
   if (savedData?.format === SMALLER_DECK_FORMAT) {
     const { game } = savedData;
+    // 이 형식은 난이도를 고르기 전의 판도 저장했으므로, 손대지 않은 첫날이면 버리고 다시 묻는다.
+    if (isBeforeFirstAction(game)) return null;
+
     // 맨 아래에 넣어야 다음에 뽑을 카드가 바뀌지 않는다.
     return { ...game, drawPile: [DECK_UPGRADE_CARD, ...game.drawPile] };
   }

@@ -59,7 +59,7 @@ export const DIFFICULTY_ZOMBIES = ['runner', 'jumper', 'normal', 'runner'];
 export const ZOMBIE_GROWTH_DAYS = 3;
 export const ZOMBIE_GROWTH_CHANCE = 1 / 3;
 export const STARTING_ZOMBIE_DISTANCE = 5;
-export const DEFAULT_DIFFICULTY = 1;
+export const DEFAULT_DIFFICULTY = 3;
 export const MAX_DIFFICULTY = 5;
 // 밤에는 (이 값 - 난이도)턴마다 좀비가 나타난다. 최고 난이도에서 1턴이 되어야 한다.
 export const NIGHT_SPAWN_BASE_TURNS = 6;
