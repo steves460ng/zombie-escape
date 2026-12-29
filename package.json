@@ -1,0 +1,16 @@
+{
+  "name": "zombie-escape",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000",
+    "format": "prettier --write .",
+    "lint": "prettier --check . && eslint js tools",
+    "simulate": "node tools/simulate.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "eslint": "^9",
+    "prettier": "^3"
+  }
+}

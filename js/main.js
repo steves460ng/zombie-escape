@@ -1,0 +1,207 @@
+// 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
+import { BOARD_SIZE, CARD_TYPES } from './data/config.js';
+import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
+import { playCard, takeLoot, throwStone } from './rules/cards.js';
+import { createGame, endTurn, movePlayer } from './rules/game.js';
+import { DIRECTIONS, findOffsetCell } from './rules/grid.js';
+import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
+import { openDeck, openMoveConfirm, renderEventDialog } from './view/dialogs.js';
+import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
+import { buildZombieGuide, renderPanel } from './view/panel.js';
+import { buildStage } from './view/stage.js';
+
+// 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
+const SAVE_FORMAT = `maze-${BOARD_SIZE}-detection`;
+// DIRECTIONS의 순서(오른쪽, 아래, 왼쪽, 위)를 가리킨다.
+const DIRECTION_KEYS = { ArrowRight: 0, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 3 };
+const END_TURN_KEY = 'KeyT';
+
+let game;
+let firstGameText;
+let undoText = null;
+let followedCell = null;
+
+/** 새 지도 또는 저장한 첫 상태로 시작한다. */
+function startGame(savedText = null) {
+  firstGameText = savedText ?? JSON.stringify(createGame());
+  showGame(JSON.parse(firstGameText));
+}
+
+/** 주어진 상태의 판을 처음부터 그린다. */
+function showGame(nextGame) {
+  game = nextGame;
+  undoText = null;
+  followedCell = null;
+  buildStage(game);
+  render();
+}
+
+/** 화면 전체를 현재 상태로 맞춘다. */
+function render() {
+  renderBoard(game);
+  renderPanel(game, undoText !== null);
+  renderEventDialog(game);
+  followPlayer();
+}
+
+/** 플레이어가 움직였을 때만 지도를 따라 옮긴다. 둘러보는 중에는 건드리지 않는다. */
+function followPlayer() {
+  if (followedCell === game.playerCell) return;
+  const isFirstView = followedCell === null;
+  scrollToPlayer(game, isFirstView ? 'instant' : findScrollBehavior());
+  followedCell = game.playerCell;
+}
+
+/** 움직임 줄이기 설정에 맞는 스크롤 방식을 고른다. */
+function findScrollBehavior() {
+  return hasReducedMotion() ? 'instant' : 'smooth';
+}
+
+/** 누른 칸에 따라 돌을 던지거나, 좀비를 설명하거나, 움직인다. */
+function handleCell(cell) {
+  const zombie = game.zombies.find((other) => other.cell === cell);
+  if (game.isPickingSiren) {
+    if (throwStone(game, cell)) undoText = null;
+  } else if (zombie) {
+    game.message = MESSAGES.zombieInfo(ZOMBIE_TEXTS[zombie.type]);
+  } else {
+    tryMove(cell);
+  }
+  render();
+}
+
+/** 플레이어를 옮기고, 취소할 수 있는 이동이면 직전 상태를 남긴다. */
+function tryMove(cell) {
+  const beforeText = JSON.stringify(game);
+  const knownCount = game.knownCells.length;
+  const sirenCount = game.triggeredSirens.length;
+
+  if (!movePlayer(game, cell)) {
+    game.message = game.movePoints < 1 ? MESSAGES.noMoves : MESSAGES.unreachable;
+    return;
+  }
+
+  // 새 정보를 얻은 이동까지 취소하면 공짜 정찰이 되므로 막는다.
+  const hasNewInformation = game.knownCells.length > knownCount || game.triggeredSirens.length > sirenCount;
+  undoText = hasNewInformation ? null : beforeText;
+}
+
+/** 누른 카드를 쓴다. 이동력이 남아 있으면 먼저 묻는다. */
+function handleCard(handIndex) {
+  const isMoveCard = Boolean(CARD_TYPES[game.hand[handIndex]].move);
+  if (isMoveCard && game.movePoints > 0) openMoveConfirm(game, handIndex);
+  else usePlayerCard(handIndex);
+}
+
+/** 카드를 쓰고 화면을 고친다. */
+function usePlayerCard(handIndex) {
+  playCard(game, handIndex);
+  undoText = null;
+  render();
+}
+
+/** 턴을 끝내고 화면을 고친다. */
+function handleEndTurn() {
+  endTurn(game);
+  undoText = null;
+  render();
+}
+
+/** 직전 이동을 되돌린다. */
+function handleUndo() {
+  if (undoText === null) return;
+  game = JSON.parse(undoText);
+  undoText = null;
+  render();
+}
+
+/** 출구로 나가 판을 끝낸다. */
+function handleEscape() {
+  game.result = 'escaped';
+  render();
+}
+
+/** 수색 보상이나 다시 하기 버튼을 처리한다. */
+function handleEventChoice(event) {
+  const button = event.target.closest('button');
+  if (!button) return;
+
+  const { restart, lootCard } = button.dataset;
+  if (restart) {
+    startGame(restart === 'same' ? firstGameText : null);
+    return;
+  }
+  takeLoot(game, lootCard);
+  render();
+}
+
+/** PC 단축키를 처리한다. */
+function handleKey(event) {
+  const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+  if (hasModifier || document.querySelector('dialog[open]')) return;
+
+  if (event.code in DIRECTION_KEYS) {
+    event.preventDefault();
+    const nextCell = findOffsetCell(game.playerCell, DIRECTIONS[DIRECTION_KEYS[event.code]]);
+    if (nextCell !== -1) handleCell(nextCell);
+    return;
+  }
+
+  const handIndex = Number(event.key) - 1;
+  if (game.hand[handIndex]) handleCard(handIndex);
+  if (event.code === END_TURN_KEY) handleEndTurn();
+}
+
+/** 버튼, 카드, 칸, 키보드 입력을 연결한다. */
+function connectInputs() {
+  const buttonActions = {
+    'end-turn': handleEndTurn,
+    undo: handleUndo,
+    escape: handleEscape,
+    'new-game': () => startGame(),
+    'open-deck': () => openDeck(game),
+    'close-deck': () => getElement('deck-dialog').close(),
+    'confirm-cancel': () => getElement('confirm-dialog').close(),
+    'find-player': () => scrollToPlayer(game, findScrollBehavior()),
+    'confirm-use': () => {
+      getElement('confirm-dialog').close();
+      usePlayerCard(Number(getElement('confirm-use').dataset.handIndex));
+    },
+  };
+  for (const [id, action] of Object.entries(buttonActions)) getElement(id).addEventListener('click', action);
+
+  getElement('tiles').addEventListener('click', ({ target }) => {
+    const tile = target.closest('[data-cell]');
+    if (tile) handleCell(Number(tile.dataset.cell));
+  });
+  getElement('hand').addEventListener('click', ({ target }) => {
+    const card = target.closest('[data-hand-index]');
+    if (card) handleCard(Number(card.dataset.handIndex));
+  });
+  getElement('event-choices').addEventListener('click', handleEventChoice);
+  // 보상을 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
+  getElement('event-dialog').addEventListener('cancel', (event) => event.preventDefault());
+  document.addEventListener('keydown', handleKey);
+  addEventListener('resize', () => scrollToPlayer(game, 'instant'));
+  enableMouseDrag();
+}
+
+/** 저장된 판이 있으면 이어 하고, 없으면 새로 시작한다. */
+function resumeOrStart(savedData) {
+  if (savedData?.format !== SAVE_FORMAT) {
+    startGame();
+    return;
+  }
+  firstGameText = savedData.firstGameText;
+  showGame(savedData.game);
+}
+
+fillStaticTexts();
+buildZombieGuide();
+connectInputs();
+
+// claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
+const hotReload = window.claude?.hot;
+hotReload?.snapshot?.(() => ({ format: SAVE_FORMAT, game, firstGameText }));
+if (hotReload?.ready) hotReload.ready(resumeOrStart);
+else resumeOrStart(hotReload?.data);

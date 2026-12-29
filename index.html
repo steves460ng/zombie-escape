@@ -1,0 +1,85 @@
+<!doctype html>
+<!-- 역할: 화면의 뼈대만 둔다. 문구는 js/data/texts.js, 그림은 js/data/graphics.js, 색은 css/theme.css에 있다. -->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>좀비 이스케이프</title>
+    <meta
+      name="claude:search"
+      content="좀비를 피해 미로에서 물자를 모아 탈출하는 1인용 덱빌딩 카드 게임 시제품. 카드로 이동, 수색, 은신, 싸움을 하고, 가까이 가거나 소음을 내면 알아채는 세 종류의 좀비를 싸이렌으로 유인한다. 손전등 불빛과 벽돌 벽이 있는 어두운 폐허를 2D 그림으로 보여 주는 턴제 로그라이크 보드게임이다."
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/board.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 data-text="title"></h1>
+        <nav>
+          <button id="open-deck" data-text="openDeck"></button>
+          <button id="new-game" data-text="newGame"></button>
+        </nav>
+      </header>
+      <section id="play">
+        <div class="column">
+          <div id="status" aria-live="polite"></div>
+          <div id="board-frame">
+            <div id="board">
+              <div id="world">
+                <div id="field">
+                  <div id="tiles"></div>
+                  <div id="stage" aria-hidden="true"></div>
+                  <div id="alarm" aria-hidden="true" hidden></div>
+                  <div id="light" aria-hidden="true"></div>
+                  <svg id="plans" aria-hidden="true"></svg>
+                </div>
+              </div>
+            </div>
+            <button id="find-player" data-text="findPlayer"></button>
+          </div>
+          <div id="zombie-guide"></div>
+        </div>
+        <div class="column">
+          <p id="message" aria-live="polite"></p>
+          <div id="hand"></div>
+          <div id="actions">
+            <button id="escape" data-text="escape" hidden></button>
+            <button id="undo" data-text="undo"></button>
+            <button id="end-turn" data-text="endTurn"></button>
+          </div>
+          <details>
+            <summary data-text="openRules"></summary>
+            <ul id="rules"></ul>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="event-dialog">
+      <h2 id="event-title"></h2>
+      <p id="event-text"></p>
+      <div id="event-choices" class="choices"></div>
+    </dialog>
+    <dialog id="confirm-dialog">
+      <h2 data-text="confirmTitle"></h2>
+      <p id="confirm-text"></p>
+      <div class="choices">
+        <button id="confirm-use" class="plain primary" data-text="confirmUse"></button>
+        <button id="confirm-cancel" class="plain" data-text="confirmCancel"></button>
+      </div>
+    </dialog>
+    <dialog id="deck-dialog">
+      <h2 data-text="openDeck"></h2>
+      <div id="deck-cards"></div>
+      <div class="choices"><button id="close-deck" class="plain primary" data-text="closeDeck"></button></div>
+    </dialog>
+
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

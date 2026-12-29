@@ -1,0 +1,166 @@
+// 역할: 바닥 위에 서 있는 벽, 물건, 인물 그림을 그린다.
+import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.js';
+import { DEPTHS, FLOOR, SPRITES, STEP_HEIGHTS, STEP_MILLISECONDS } from '../data/graphics.js';
+import { findOffsetCell, findPosition } from '../rules/grid.js';
+import {
+  createElement,
+  createImage,
+  getElement,
+  hasReducedMotion,
+  placeAtCell,
+  toBoardPercent,
+} from './element.js';
+
+const PLAYER_ELEMENT_ID = 'actor-player';
+// 같은 칸에 겹친 인물을 왼쪽, 가운데, 오른쪽으로 조금씩 벌린다. 단위는 칸이다.
+const OVERLAP_SHIFTS = [-0.36, 0, 0.36];
+
+/** 새 지도의 바닥, 벽, 물건을 놓는다. */
+export function buildStage(game) {
+  getElement('stage').replaceChildren();
+  layFloor();
+  buildOuterWalls();
+  for (let cell = 0; cell < CELL_COUNT; cell++) buildInnerWalls(game, cell);
+  for (const cell of game.sirenCells) buildItem('siren', cell);
+  for (const cell of game.lootCells) buildItem('supply', cell);
+  buildItem('exit', EXIT_CELL);
+}
+
+/** 바닥 그림을 칸 크기에 맞춰 깐다. */
+function layFloor() {
+  // CSS의 칸 크기 계산이 설정 파일의 지도 크기를 따르게 한다.
+  document.documentElement.style.setProperty('--board-size', BOARD_SIZE);
+  const field = getElement('field');
+  const imagePercent = (FLOOR.cellsPerImage / BOARD_SIZE) * 100;
+  field.style.backgroundImage = `url(${FLOOR.source})`;
+  field.style.backgroundSize = `${imagePercent}% ${imagePercent}%`;
+}
+
+/** 그림 하나를 줄과 열에 세운다. */
+function addSprite(spriteName, row, column, depth) {
+  const { source, width, left, top } = SPRITES[spriteName];
+  const image = createImage(source);
+  image.style.width = toBoardPercent(width);
+  image.style.left = toBoardPercent(column + left);
+  image.style.top = toBoardPercent(row + top);
+  image.style.zIndex = depth;
+  getElement('stage').append(image);
+  return image;
+}
+
+/** 지도 테두리에 벽을 세운다. */
+function buildOuterWalls() {
+  for (let index = 0; index < BOARD_SIZE; index++) {
+    const depth = index * DEPTHS.perRow + DEPTHS.wallVertical;
+    addSprite('wallHorizontal', 0, index, 0);
+    addSprite('wallVertical', index, 0, depth);
+    addSprite('wallVertical', index, BOARD_SIZE, depth);
+  }
+}
+
+/** 한 칸의 오른쪽과 아래쪽에 막힌 벽을 세운다. */
+function buildInnerWalls(game, cell) {
+  const { row, column } = findPosition(cell);
+  const rowDepth = row * DEPTHS.perRow;
+  const rightCell = findOffsetCell(cell, [0, 1]);
+  const bottomCell = findOffsetCell(cell, [1, 0]);
+  const hasRightWall = rightCell !== -1 && !game.passages[cell].includes(rightCell);
+  const hasBottomWall = bottomCell !== -1 && !game.passages[cell].includes(bottomCell);
+
+  if (hasRightWall) addSprite('wallVertical', row, column + 1, rowDepth + DEPTHS.wallVertical);
+  if (hasBottomWall) addSprite('wallHorizontal', row + 1, column, rowDepth + DEPTHS.wallHorizontal);
+}
+
+/** 상자, 싸이렌, 출구를 칸에 놓는다. */
+function buildItem(spriteName, cell) {
+  const { row, column } = findPosition(cell);
+  const image = addSprite(spriteName, row, column, row * DEPTHS.perRow + DEPTHS.item);
+  image.dataset.itemCell = cell;
+  image.dataset.itemName = spriteName;
+}
+
+/** 아직 못 본 물건과 이미 가져간 상자를 숨긴다. */
+export function renderItems(game) {
+  for (const image of getElement('stage').querySelectorAll('[data-item-cell]')) {
+    const cell = Number(image.dataset.itemCell);
+    const isTaken = image.dataset.itemName === 'supply' && !game.lootCells.includes(cell);
+    image.hidden = isTaken || !game.knownCells.includes(cell);
+  }
+}
+
+/** 플레이어와 좀비를 그린다. */
+export function renderActors(game) {
+  removeMissingZombies(game);
+  game.zombies.forEach((zombie, index) => renderZombie(game, zombie, index));
+
+  const player = findOrCreateActor(PLAYER_ELEMENT_ID, 'player', game.playerCell);
+  player.classList.toggle('hidden', game.isHidden);
+  moveActor(player, game.playerCell, STEP_HEIGHTS.walk);
+  player.style.zIndex = findPosition(game.playerCell).row * DEPTHS.perRow + DEPTHS.player;
+}
+
+/** 처치된 좀비의 그림을 치운다. */
+function removeMissingZombies(game) {
+  const activeIds = new Set([PLAYER_ELEMENT_ID, ...game.zombies.map(findZombieElementId)]);
+  for (const actor of getElement('stage').querySelectorAll('.actor')) {
+    if (!activeIds.has(actor.id)) actor.remove();
+  }
+}
+
+/** 좀비마다 겹치지 않는 요소 id를 정한다. */
+function findZombieElementId(zombie) {
+  return `zombie-${zombie.id}`;
+}
+
+/** 좀비 하나를 그린다. */
+function renderZombie(game, zombie, index) {
+  const isSharingCell =
+    zombie.cell === game.playerCell ||
+    game.zombies.some((other) => other !== zombie && other.cell === zombie.cell);
+  const shift = isSharingCell ? OVERLAP_SHIFTS[index % OVERLAP_SHIFTS.length] : 0;
+  const stepHeight = ZOMBIE_TYPES[zombie.type].canJump ? STEP_HEIGHTS.jump : STEP_HEIGHTS.walk;
+
+  const actor = findOrCreateActor(findZombieElementId(zombie), zombie.type, zombie.cell);
+  actor.classList.toggle('stunned', zombie.isStunned);
+  moveActor(actor, zombie.cell, stepHeight);
+  actor.style.marginLeft = toBoardPercent(shift);
+  actor.style.zIndex = findPosition(zombie.cell).row * DEPTHS.perRow + DEPTHS.zombie;
+}
+
+/** 이미 있는 인물은 다시 써서 움직임이 부드럽게 이어지게 한다. */
+function findOrCreateActor(elementId, spriteName, cell) {
+  const existingActor = getElement(elementId);
+  if (existingActor) return existingActor;
+
+  const { source, width, left, top, swaySeconds } = SPRITES[spriteName];
+  const image = createImage(source);
+  image.style.width = `${width * 100}%`;
+  image.style.left = `${left * 100}%`;
+  image.style.top = `${top * 100}%`;
+  if (swaySeconds) image.style.animationDuration = `${swaySeconds}s`;
+
+  const actor = createElement('div', swaySeconds ? 'actor swaying' : 'actor');
+  actor.id = elementId;
+  actor.dataset.cell = cell;
+  actor.append(image);
+  getElement('stage').append(actor);
+  return actor;
+}
+
+/** 인물을 새 칸으로 옮기고 가는 방향을 보게 한다. */
+function moveActor(actor, cell, stepHeight) {
+  const previousCell = Number(actor.dataset.cell);
+  const columnChange = findPosition(cell).column - findPosition(previousCell).column;
+  if (columnChange !== 0) actor.classList.toggle('flipped', columnChange < 0);
+  if (previousCell !== cell) animateStep(actor, stepHeight);
+
+  actor.dataset.cell = cell;
+  placeAtCell(actor, cell);
+}
+
+/** 걸을 때는 살짝, 점프할 때는 높이 뜨게 한다. */
+function animateStep(actor, stepHeight) {
+  if (hasReducedMotion()) return;
+  const keyframes = [{ translate: '0 0' }, { translate: `0 ${-stepHeight * 100}%` }, { translate: '0 0' }];
+  actor.animate(keyframes, { duration: STEP_MILLISECONDS, easing: 'ease-out' });
+}

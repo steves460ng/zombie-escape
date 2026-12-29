@@ -1,0 +1,55 @@
+// 역할: 게임 규칙에 쓰는 숫자와 구성표를 모아 둔다. 난이도는 여기서 조정한다.
+
+export const BOARD_SIZE = 12;
+export const CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
+export const START_CELL = CELL_COUNT - BOARD_SIZE;
+export const EXIT_CELL = BOARD_SIZE - 1;
+// 통로를 늘릴수록 막다른 길이 줄어 좀비를 피하기 쉬워진다.
+export const EXTRA_PASSAGE_COUNT = 48;
+
+export const TURN_LIMIT = 18;
+export const HAND_SIZE = 5;
+export const FREE_MOVES_PER_TURN = 1;
+export const SUPPLY_GOAL = 7;
+export const LOOT_COUNT = 28;
+export const REWARD_CHOICE_COUNT = 2;
+export const SIGHT_RANGE = 3;
+export const FLASHLIGHT_STEPS = 6;
+
+export const SIREN_COUNT = 12;
+export const SIREN_DURATION = 2;
+export const SIREN_EXTRA_STEPS = 1;
+
+export const BITE_LIMIT = 3;
+export const FIGHT_BITE_CHANCE = 1 / 3;
+export const DETECTION_RANGE = 3;
+export const NOISY_DETECTION_RANGE = 5;
+
+// steps는 한 턴에 움직이는 횟수다. 점프좀비의 1회는 나이트 이동 한 번이다.
+export const ZOMBIE_TYPES = {
+  normal: { steps: 1 },
+  jumper: { steps: 1, canJump: true },
+  runner: { steps: 2 },
+};
+export const STARTING_ZOMBIES = { normal: 6, jumper: 2, runner: 2 };
+export const STARTING_ZOMBIE_DISTANCE = 5;
+export const REINFORCEMENT_TURNS = [12, 6];
+export const REINFORCEMENT_DISTANCE = { minimum: 4, maximum: 7 };
+
+export const CARD_TYPES = {
+  walk: { move: 1 },
+  run: { move: 2, isNoisy: true },
+  sprint: { move: 3, isNoisy: true },
+  search: {},
+  hide: {},
+  fight: { needsZombie: true },
+  stone: {},
+  crowbar: { needsZombie: true, isSingleUse: true },
+  bandage: { isSingleUse: true },
+  flashlight: {},
+  supply: { isBlocked: true },
+  injury: { isBlocked: true },
+  infection: { isBlocked: true },
+};
+export const STARTING_DECK = { walk: 4, run: 1, search: 3, hide: 1, fight: 1, stone: 1 };
+export const REWARD_CARDS = ['sprint', 'crowbar', 'bandage', 'flashlight', 'stone', 'hide'];

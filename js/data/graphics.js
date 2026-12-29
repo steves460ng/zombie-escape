@@ -1,0 +1,43 @@
+// 역할: 그림 파일의 경로, 크기, 위치를 모아 둔다. 그림 교체는 이 파일에서만 한다.
+// 색과 버튼 배경은 css/theme.css에 있다.
+
+const IMAGE_FOLDER = 'img';
+
+/** 바닥 그림 한 장이 몇 칸을 덮는지 적는다. 지도가 더 크면 반복해서 깐다. */
+export const FLOOR = { source: `${IMAGE_FOLDER}/floor.webp`, cellsPerImage: 7 };
+
+// width, left, top의 단위는 칸이다. 1이면 칸 하나와 같은 길이다.
+export const SPRITES = {
+  wallHorizontal: { source: `${IMAGE_FOLDER}/wall-h.webp`, width: 1.2, left: -0.1, top: -0.294 },
+  wallVertical: { source: `${IMAGE_FOLDER}/wall-v.webp`, width: 0.333, left: -0.1, top: -0.28 },
+  supply: { source: `${IMAGE_FOLDER}/supply.webp`, width: 0.672, left: 0.165, top: 0.112 },
+  siren: { source: `${IMAGE_FOLDER}/siren.webp`, width: 0.84, left: 0.08, top: -0.042 },
+  exit: { source: `${IMAGE_FOLDER}/exit.webp`, width: 0.994, left: 0, top: -0.266 },
+  player: { source: `${IMAGE_FOLDER}/player.webp`, width: 1.16, left: -0.08, top: -0.24 },
+  normal: { source: `${IMAGE_FOLDER}/normal.webp`, width: 1.16, left: -0.08, top: -0.24, swaySeconds: 3.4 },
+  jumper: { source: `${IMAGE_FOLDER}/jumper.webp`, width: 1.16, left: -0.08, top: -0.24, swaySeconds: 2.1 },
+  runner: { source: `${IMAGE_FOLDER}/runner.webp`, width: 1.16, left: -0.08, top: -0.24, swaySeconds: 1.2 },
+};
+
+/** 한 줄 안에서 앞뒤로 겹치는 순서다. 숫자가 클수록 앞에 보인다. */
+export const DEPTHS = { item: 3, zombie: 4, player: 5, wallVertical: 6, wallHorizontal: 9, perRow: 10 };
+
+/** 한 칸 움직일 때 떠오르는 높이다. 단위는 칸이다. */
+export const STEP_HEIGHTS = { walk: 0.07, jump: 0.75 };
+export const STEP_MILLISECONDS = 380;
+
+export const CARD_IMAGES = {
+  walk: `${IMAGE_FOLDER}/card-walk.webp`,
+  run: `${IMAGE_FOLDER}/card-run.webp`,
+  sprint: `${IMAGE_FOLDER}/card-sprint.webp`,
+  search: `${IMAGE_FOLDER}/card-search.webp`,
+  hide: `${IMAGE_FOLDER}/card-hide.webp`,
+  fight: `${IMAGE_FOLDER}/card-fight.webp`,
+  stone: `${IMAGE_FOLDER}/card-stone.webp`,
+  crowbar: `${IMAGE_FOLDER}/card-crowbar.webp`,
+  bandage: `${IMAGE_FOLDER}/card-bandage.webp`,
+  flashlight: `${IMAGE_FOLDER}/card-flashlight.webp`,
+  supply: `${IMAGE_FOLDER}/card-supply.webp`,
+  injury: `${IMAGE_FOLDER}/card-injury.webp`,
+  infection: `${IMAGE_FOLDER}/card-infection.webp`,
+};

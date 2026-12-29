@@ -1,0 +1,102 @@
+// 역할: 단순한 자동 플레이로 승률을 재어 난이도를 비교한다. 실행: npm run simulate
+import { CELL_COUNT, EXIT_CELL, SUPPLY_GOAL } from '../js/data/config.js';
+import { playCard, takeLoot } from '../js/rules/cards.js';
+import { canEscape, canMoveTo, createGame, endTurn, movePlayer } from '../js/rules/game.js';
+import { measureDistances } from '../js/rules/grid.js';
+import { planZombieMoves } from '../js/rules/zombies.js';
+
+const GAME_COUNT = 2000;
+const ACTION_LIMIT_PER_TURN = 40;
+const DEFENSE_CARDS = ['hide', 'fight'];
+const MOVE_CARDS = ['walk', 'run', 'sprint'];
+
+/** 좀비가 서 있는 칸을 피해 갈 수 있는 길만 남긴다. */
+function findSafePassages(game) {
+  const zombieCells = new Set(game.zombies.map((zombie) => zombie.cell));
+  return game.passages.map((links) => links.filter((cell) => !zombieCells.has(cell)));
+}
+
+/** 출구, 상자, 모르는 칸 순서로 다음 목적지를 정한다. */
+function chooseDestination(game, passages) {
+  const distances = measureDistances(passages, game.playerCell);
+  const findNearest = (cells) =>
+    cells
+      .filter((cell) => distances[cell] < Infinity)
+      .sort((first, second) => distances[first] - distances[second])[0];
+
+  if (game.supplies >= SUPPLY_GOAL) return findNearest([EXIT_CELL]);
+  const knownLootCells = game.lootCells.filter((cell) => game.knownCells.includes(cell));
+  const unknownCells = [...Array(CELL_COUNT).keys()].filter((cell) => !game.knownCells.includes(cell));
+  return findNearest(knownLootCells) ?? findNearest(unknownCells);
+}
+
+/** 목적지 쪽으로 한 칸 움직인다. */
+function stepTowardDestination(game) {
+  const passages = findSafePassages(game);
+  const destination = chooseDestination(game, passages);
+  if (destination === undefined) return false;
+
+  const distances = measureDistances(passages, destination);
+  const nextCells = passages[game.playerCell].filter((cell) => canMoveTo(game, cell));
+  const [nextCell] = nextCells.sort((first, second) => distances[first] - distances[second]);
+  return nextCell !== undefined && movePlayer(game, nextCell);
+}
+
+/** 할 수 있는 행동 하나를 한다. 할 일이 없으면 false를 돌려준다. */
+function takeAction(game) {
+  if (game.lootOffer) {
+    takeLoot(game, 'supply');
+    return true;
+  }
+
+  const needsLoot = game.lootCells.includes(game.playerCell) && game.supplies < SUPPLY_GOAL;
+  if (needsLoot) return playFirstCard(game, ['search']);
+  if (game.movePoints === 0 && !playFirstCard(game, MOVE_CARDS)) return false;
+  return stepTowardDestination(game);
+}
+
+/** 목록에 있는 카드 중 손에 든 첫 장을 쓴다. */
+function playFirstCard(game, cardIds) {
+  const handIndex = game.hand.findIndex((cardId) => cardIds.includes(cardId));
+  if (handIndex === -1) return false;
+  playCard(game, handIndex);
+  return true;
+}
+
+/** 턴이 끝날 때 물릴 자리인지 확인한다. */
+function isInDanger(game) {
+  const plans = planZombieMoves(game).filter((plan) => !plan.zombie.isStunned);
+  return !game.isHidden && plans.some((plan) => plan.path.includes(game.playerCell));
+}
+
+/** 한 턴을 진행한다. */
+function playTurn(game) {
+  for (let action = 0; action < ACTION_LIMIT_PER_TURN; action++) {
+    if (canEscape(game)) {
+      game.result = 'escaped';
+      return;
+    }
+    if (!takeAction(game)) break;
+  }
+
+  for (const cardId of DEFENSE_CARDS) {
+    if (isInDanger(game)) playFirstCard(game, [cardId]);
+  }
+  endTurn(game);
+}
+
+/** 여러 판을 돌려 결과를 센다. */
+function simulateGames() {
+  const counts = { escaped: 0, infected: 0, dark: 0 };
+
+  for (let index = 0; index < GAME_COUNT; index++) {
+    const game = createGame();
+    while (!game.result) playTurn(game);
+    counts[game.result]++;
+  }
+
+  return counts;
+}
+
+const counts = simulateGames();
+console.log(`탈출률 ${((counts.escaped / GAME_COUNT) * 100).toFixed(1)}%`, counts);

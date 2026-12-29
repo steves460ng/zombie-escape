@@ -1,0 +1,214 @@
+/* 역할: 스크롤되는 게임판, 칸 표시, 인물 움직임, 불빛을 정한다. */
+#board-frame {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: min(660px, max(330px, 62vh));
+  margin: auto;
+}
+#board {
+  aspect-ratio: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--board-background);
+  border-radius: 6px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#board::-webkit-scrollbar {
+  display: none;
+}
+#world {
+  width: calc(100% / 7.3 * var(--board-size) * 1.07);
+  padding: 9% 3.5% 6%;
+  overflow: hidden;
+}
+#field {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  box-shadow:
+    0 0 0 3px var(--soft-shadow),
+    0 6px 0 var(--field-edge);
+}
+#find-player {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 200;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--floating-button);
+  border: 1px solid var(--button-edge);
+  font-weight: 600;
+  font-size: 14px;
+}
+#tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--board-size), 1fr);
+  grid-template-rows: repeat(var(--board-size), 1fr);
+  height: 100%;
+}
+.tile {
+  position: relative;
+  padding: 0;
+  background: none;
+}
+.tile.fogged {
+  background: var(--fog-overlay);
+}
+.tile.danger {
+  background: var(--danger-overlay);
+}
+.tile.danger.fogged {
+  background: var(--danger-fog-overlay);
+}
+.tile.target::after {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border: 2px dashed var(--target-line);
+  border-radius: 5px;
+  box-shadow:
+    0 0 9px var(--target-glow),
+    inset 0 0 12px var(--target-inner-glow);
+}
+.tile.pick {
+  box-shadow:
+    inset 0 0 0 4px var(--pick-line),
+    0 0 14px var(--pick-glow);
+}
+.tile:focus-visible {
+  outline-offset: -4px;
+}
+#stage,
+#plans {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#stage > img {
+  position: absolute;
+}
+.actor {
+  position: absolute;
+  width: calc(100% / var(--board-size));
+  height: calc(100% / var(--board-size));
+  transition:
+    left 0.38s,
+    top 0.38s;
+}
+.actor img {
+  position: absolute;
+  max-width: none;
+  transform-origin: 50% 92%;
+}
+.actor.swaying img {
+  animation: sway 3s ease-in-out infinite alternate;
+}
+.actor.flipped img {
+  scale: -1 1;
+}
+.actor.hidden img {
+  filter: brightness(0.4);
+}
+.actor.stunned img {
+  animation: none;
+  transform: rotate(16deg);
+  filter: brightness(0.7);
+}
+@keyframes sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+#light {
+  position: absolute;
+  width: calc(100% / var(--board-size));
+  height: calc(100% / var(--board-size));
+  pointer-events: none;
+  transition:
+    left 0.38s,
+    top 0.38s;
+}
+#light::before,
+#light::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+#light::before {
+  width: 1000%;
+  height: 1000%;
+  background: var(--darkness-gradient);
+  box-shadow: 0 0 0 1200px var(--darkness);
+}
+#light::after {
+  width: 470%;
+  height: 470%;
+  background: var(--torch-glow);
+  transition: opacity 0.3s;
+}
+#light.off::after {
+  opacity: 0;
+}
+#alarm {
+  position: absolute;
+  width: calc(100% / var(--board-size));
+  height: calc(100% / var(--board-size));
+  pointer-events: none;
+}
+#alarm[hidden] {
+  display: none;
+}
+#alarm::before {
+  content: '';
+  position: absolute;
+  inset: -190%;
+  border-radius: 50%;
+  background: var(--alarm-beam);
+  -webkit-mask: radial-gradient(#000, #0000 68%);
+  mask: radial-gradient(#000, #0000 68%);
+  animation: beam 1.5s linear infinite;
+}
+#alarm::after {
+  content: '';
+  position: absolute;
+  inset: -90%;
+  border-radius: 50%;
+  background: var(--alarm-glow);
+  animation: pulse 0.75s ease-in-out infinite alternate;
+}
+@keyframes beam {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pulse {
+  from {
+    opacity: 0.4;
+  }
+}
+#plans .plan {
+  fill: none;
+  stroke: var(--plan-line);
+  stroke-width: 5;
+  stroke-dasharray: 2 12;
+  stroke-linecap: round;
+}
+#plans .plan-end {
+  fill: var(--plan-line);
+  stroke: var(--plan-edge);
+  stroke-width: 3;
+}
