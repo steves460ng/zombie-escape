@@ -8,8 +8,8 @@ const BROWSER_GLOBALS = [
   'addEventListener',
   'console',
   'setTimeout',
-
   'localStorage',
+  'Image',
 ];
 
 export default [

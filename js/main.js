@@ -1,4 +1,5 @@
 // 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
+import { closeIntro, playIntro } from '../intro/intro.js';
 import { BOARD_SIZE } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
@@ -233,12 +234,22 @@ function connectPageInputs() {
   enableMouseDrag();
 }
 
+/** 새 판을 준비해 두고 인트로를 보여 준다. */
+async function startWithIntro() {
+  startNewGame();
+  await playIntro();
+  // 인트로에 가려진 사이 첫 턴의 말풍선이 사라졌으므로 다시 띄운다.
+  playZombieSounds(game);
+}
+
 /** 저장된 판이 있으면 이어 하고, 없으면 새로 시작한다. */
 function resumeOrStart(savedData) {
   if (savedData?.format !== SAVE_FORMAT) {
-    startNewGame();
+    startWithIntro();
     return;
   }
+
+  closeIntro();
   firstGameText = savedData.firstGameText;
   showGame(savedData.game);
 }

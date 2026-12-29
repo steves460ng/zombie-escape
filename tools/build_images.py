@@ -4,12 +4,16 @@ import io
 from pathlib import Path
 
 from PIL import Image
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import Browser, Page, sync_playwright
 
 PROJECT_FOLDER = Path(__file__).resolve().parent.parent
 ART_FOLDER = PROJECT_FOLDER / "art"
 IMAGE_FOLDER = PROJECT_FOLDER / "img"
 WEBP_QUALITY = 86
+# 인트로는 그림을 화면 가득 보여 주므로 흐려지지 않게 따로 크게 뽑는다.
+INTRO_FOLDER = PROJECT_FOLDER / "intro" / "images"
+INTRO_IMAGE_NAMES = ["player", "normal", "jumper", "runner", "siren", "exit"]
+INTRO_IMAGE_SCALE = 3
 # 가장 큰 SVG도 잘리지 않고 한 화면에 들어가는 크기다.
 PAGE_SIZE = {"width": 1100, "height": 1100}
 PAGE_STYLE = "<style>body { margin: 0 } svg { display: block }</style>"
@@ -23,19 +27,29 @@ def render_svg(page: Page, svg_path: Path) -> Image.Image:
     return Image.open(io.BytesIO(screenshot))
 
 
+def save_images(
+    browser: Browser, svg_paths: list[Path], folder: Path, scale: int
+) -> None:
+    """SVG 여러 개를 정한 배율의 WebP로 폴더에 저장한다."""
+    folder.mkdir(exist_ok=True)
+    page = browser.new_page(viewport=PAGE_SIZE, device_scale_factor=scale)
+
+    for svg_path in svg_paths:
+        image_path = folder / f"{svg_path.stem}.webp"
+        render_svg(page, svg_path).save(image_path, quality=WEBP_QUALITY)
+        print(f"{svg_path.name} -> {image_path.relative_to(PROJECT_FOLDER)}")
+
+    page.close()
+
+
 def build_images() -> None:
-    """모든 SVG 원본을 WebP로 저장한다."""
-    IMAGE_FOLDER.mkdir(exist_ok=True)
+    """게임용 그림과 인트로용 큰 그림을 모두 저장한다."""
+    intro_paths = [ART_FOLDER / f"{name}.svg" for name in INTRO_IMAGE_NAMES]
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        page = browser.new_page(viewport=PAGE_SIZE)
-
-        for svg_path in sorted(ART_FOLDER.glob("*.svg")):
-            image_path = IMAGE_FOLDER / f"{svg_path.stem}.webp"
-            render_svg(page, svg_path).save(image_path, quality=WEBP_QUALITY)
-            print(f"{svg_path.name} -> {image_path.name}")
-
+        save_images(browser, sorted(ART_FOLDER.glob("*.svg")), IMAGE_FOLDER, scale=1)
+        save_images(browser, intro_paths, INTRO_FOLDER, INTRO_IMAGE_SCALE)
         browser.close()
 
 

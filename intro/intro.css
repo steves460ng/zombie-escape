@@ -1,0 +1,418 @@
+/* 역할: 인트로의 색, 모양, 움직임을 정한다. 장면 구성은 scenes.js에 있다. */
+#intro {
+  --intro-black: #050404;
+  --intro-text: #f3e9d4;
+  --intro-text-shadow: #000c;
+  --intro-accent: #ffcf4d;
+  --intro-bubble: #efe6d2;
+  --intro-bubble-text: #1a1814;
+  --intro-card-edge: #cdbf9f;
+  --night-sky: linear-gradient(#0d0b14, #3b1418 58%, #8a2a1a);
+  --blood-sky: radial-gradient(circle at 50% 60%, #a32215, #3a0a08 45%, #0a0404 80%);
+  --moon: radial-gradient(circle at 40% 38%, #ffe9c4, #e8b98a 55%, #c98a5f);
+  --moon-glow: #ffb07a66;
+  --torch-glow-color: radial-gradient(#ffd48a59, #ffbb5e1f 45%, #0000 68%);
+  --torch-beam-color: linear-gradient(90deg, #fff0bccc, #ffe09a33 60%, #0000);
+  --table-light: radial-gradient(#5a4a2f, #1c1710 45%, #0000 68%);
+  --siren-light: conic-gradient(#ff2a12c0, #0000 16% 50%, #ff2a12c0 50%, #0000 66%);
+  --exit-glow: radial-gradient(#4dffb866, #1d8a5f33 40%, #0000 66%);
+
+  /* 좁은 쪽에 맞춰 줄여, 세로 화면과 가로 화면 모두에서 구도가 잘리지 않게 한다. */
+  --unit: min(1vw, 0.55dvh);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--intro-black);
+}
+#intro-stage,
+.intro-scene,
+.is-full,
+.is-full > * {
+  position: absolute;
+  inset: 0;
+}
+#intro-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#intro-skip {
+  position: absolute;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--intro-text);
+  border-radius: 8px;
+  background: var(--intro-black);
+  color: var(--intro-text);
+}
+
+/* 층의 위치 */
+.intro-scene {
+  animation: intro-scene var(--scene-length) linear both;
+}
+.intro-layer {
+  position: absolute;
+  animation: var(--length) ease-out var(--start) both;
+}
+.is-placed {
+  left: calc(50% + var(--x) * var(--unit));
+  top: calc(50% + var(--y) * var(--unit));
+  width: calc(var(--width) * var(--unit));
+  translate: -50% -50%;
+  rotate: var(--turn);
+}
+.is-placed > img {
+  display: block;
+  width: 100%;
+}
+/* 넓은 화면에서도 끊기지 않게 양옆으로 넉넉히 늘려 반복한다. */
+.is-backdrop {
+  left: -10%;
+  right: -10%;
+  top: calc(50% + (var(--y) - var(--height) / 2) * var(--unit));
+  bottom: 0;
+}
+.is-backdrop > * {
+  height: 100%;
+  background: bottom left / auto calc(var(--height) * var(--unit)) repeat-x;
+}
+
+/* 글자 */
+.intro-text {
+  width: max-content;
+  font: 400 calc(var(--size) * var(--unit)) / 1.2 var(--title-font);
+  color: var(--intro-text);
+  text-shadow: 0 calc(0.6 * var(--unit)) calc(2.4 * var(--unit)) var(--intro-text-shadow);
+}
+.is-placed:has(> .intro-text) {
+  width: max-content;
+}
+.style-subtitle {
+  color: var(--intro-accent);
+  letter-spacing: 0.3em;
+  /* 마지막 글자 뒤에도 자간이 붙어 왼쪽으로 치우치므로 그만큼 민다. */
+  margin-right: -0.3em;
+}
+.style-bubble {
+  padding: 0.25em 0.6em;
+  border-radius: 1em;
+  background: var(--intro-bubble);
+  color: var(--intro-bubble-text);
+  text-shadow: none;
+}
+.style-card {
+  border: calc(0.8 * var(--unit)) solid var(--intro-card-edge);
+  border-radius: calc(2.4 * var(--unit));
+  box-shadow: 0 calc(1 * var(--unit)) calc(4 * var(--unit)) var(--intro-text-shadow);
+  aspect-ratio: 5 / 7;
+  object-fit: cover;
+}
+
+/* 도형 */
+.is-placed > [class*='shape-'] {
+  aspect-ratio: 1;
+}
+.shape-night-sky {
+  background: var(--night-sky);
+}
+.shape-blood-sky {
+  background: var(--blood-sky);
+}
+.shape-moon {
+  border-radius: 50%;
+  background: var(--moon);
+  box-shadow: 0 0 calc(16 * var(--unit)) var(--moon-glow);
+}
+.shape-torch-glow {
+  background: var(--torch-glow-color);
+}
+.shape-torch-beam {
+  background: var(--torch-beam-color);
+  clip-path: polygon(0 47%, 100% 8%, 100% 92%, 0 53%);
+}
+.shape-table-light {
+  background: var(--table-light);
+}
+.shape-siren-light {
+  border-radius: 50%;
+  background: var(--siren-light);
+}
+.shape-exit-glow {
+  background: var(--exit-glow);
+}
+
+/* 나타나는 움직임. scenes.js의 motion이 이 이름을 쓴다. */
+.motion-fade-in {
+  animation-name: intro-fade-in;
+}
+.motion-slam {
+  animation-name: intro-slam;
+}
+.motion-pop {
+  animation-name: intro-pop;
+}
+.motion-rise {
+  animation-name: intro-rise;
+}
+.motion-drift-up {
+  animation-name: intro-drift-up;
+}
+.motion-drift-left {
+  animation-name: intro-drift-left;
+}
+.motion-zoom-in {
+  animation-name: intro-zoom-in;
+}
+.motion-blackout {
+  animation-name: intro-blackout;
+}
+.motion-switch-on {
+  animation-name: intro-switch-on;
+}
+.motion-light-up {
+  animation-name: intro-light-up;
+}
+.motion-open-circle {
+  animation-name: intro-open-circle;
+}
+.motion-run-maze {
+  animation-name: intro-run-maze;
+  animation-timing-function: linear;
+}
+.motion-deal {
+  animation-name: intro-deal;
+}
+.motion-come-left {
+  animation-name: intro-come-left;
+}
+.motion-come-right {
+  animation-name: intro-come-right;
+}
+
+/* 계속 반복하는 움직임. scenes.js의 idle이 이 이름을 쓴다. */
+.idle-sway {
+  transform-origin: bottom;
+  animation: intro-sway 1.6s ease-in-out infinite alternate;
+}
+.idle-shake {
+  animation: intro-shake 0.16s linear infinite;
+}
+.idle-spin {
+  animation: intro-spin 1.6s linear infinite;
+}
+.idle-pulse {
+  animation: intro-pulse 1s ease-in-out infinite alternate;
+}
+.idle-flicker {
+  animation: intro-flicker 2.4s linear infinite;
+}
+
+@keyframes intro-scene {
+  from,
+  to {
+    opacity: 0;
+  }
+  6%,
+  92% {
+    opacity: 1;
+  }
+}
+@keyframes intro-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes intro-slam {
+  from {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  75% {
+    transform: scale(1.03);
+  }
+}
+/* 말풍선은 떴다가 스스로 사라진다. */
+@keyframes intro-pop {
+  from,
+  to {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  40%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    filter: brightness(0);
+    transform: translateY(45%);
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(0);
+  }
+}
+@keyframes intro-drift-up {
+  from {
+    transform: translateY(20%);
+  }
+}
+@keyframes intro-drift-left {
+  to {
+    transform: translateX(-4%);
+  }
+}
+@keyframes intro-zoom-in {
+  from {
+    transform: scale(0.86);
+  }
+}
+/* 구역마다 한꺼번에 정전되는 느낌을 내려고 뚝뚝 끊어 가린다. */
+@keyframes intro-blackout {
+  from {
+    clip-path: inset(0);
+    animation-timing-function: steps(5);
+  }
+  to {
+    clip-path: inset(0 0 0 100%);
+  }
+}
+@keyframes intro-switch-on {
+  from,
+  30%,
+  55% {
+    opacity: 0;
+  }
+  20%,
+  45%,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes intro-light-up {
+  from,
+  30%,
+  55% {
+    filter: brightness(0.08);
+  }
+  20%,
+  45%,
+  to {
+    filter: none;
+  }
+}
+@keyframes intro-open-circle {
+  from {
+    clip-path: circle(0% at 8% 92%);
+  }
+  to {
+    clip-path: circle(140% at 8% 92%);
+  }
+}
+/* images/maze.svg의 통로를 따라간다. 미로 그림을 바꾸면 이 길도 바꾼다. */
+@keyframes intro-run-maze {
+  from {
+    transform: translate(calc(-39.2 * var(--unit)), calc(39.2 * var(--unit)));
+  }
+  10% {
+    transform: translate(calc(-39.2 * var(--unit)), calc(16.8 * var(--unit)));
+  }
+  20% {
+    transform: translate(calc(-16.8 * var(--unit)), calc(16.8 * var(--unit)));
+  }
+  35% {
+    transform: translate(calc(-16.8 * var(--unit)), calc(-16.8 * var(--unit)));
+  }
+  50% {
+    transform: translate(calc(16.8 * var(--unit)), calc(-16.8 * var(--unit)));
+  }
+  60% {
+    transform: translate(calc(16.8 * var(--unit)), calc(5.6 * var(--unit)));
+  }
+  70% {
+    transform: translate(calc(39.2 * var(--unit)), calc(5.6 * var(--unit)));
+  }
+  to {
+    transform: translate(calc(39.2 * var(--unit)), calc(-39.2 * var(--unit)));
+  }
+}
+@keyframes intro-deal {
+  from {
+    opacity: 0;
+    transform: translateY(calc(70 * var(--unit))) rotate(40deg);
+  }
+}
+@keyframes intro-come-left {
+  from {
+    transform: translateX(calc(-70 * var(--unit)));
+  }
+}
+@keyframes intro-come-right {
+  from {
+    transform: translateX(calc(70 * var(--unit)));
+  }
+}
+@keyframes intro-sway {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes intro-shake {
+  25% {
+    transform: translate(1%, -1%);
+  }
+  75% {
+    transform: translate(-1%, 1%);
+  }
+}
+@keyframes intro-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes intro-pulse {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes intro-flicker {
+  62%,
+  68% {
+    opacity: 1;
+  }
+  65% {
+    opacity: 0.4;
+  }
+}
+/* 움직임 줄이기를 켠 기기에서는 움직임이 멈추므로, 떴다 사라질 말풍선이 남지 않게 숨긴다. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-pop,
+  .motion-blackout {
+    display: none;
+  }
+}

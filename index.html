@@ -16,8 +16,15 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/board.css" />
+    <link rel="stylesheet" href="intro/intro.css" />
   </head>
   <body>
+    <!-- 게임 화면이 잠깐 비쳤다가 인트로가 덮는 일이 없도록 처음부터 열어 둔다. -->
+    <dialog id="intro" open>
+      <div id="intro-stage" aria-hidden="true"></div>
+      <button id="intro-skip"></button>
+    </dialog>
+
     <main>
       <div id="screen">
         <header>
