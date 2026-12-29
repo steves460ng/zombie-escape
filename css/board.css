@@ -109,8 +109,8 @@
   width: calc(100% / var(--board-size));
   height: calc(100% / var(--board-size));
   transition:
-    left 0.38s,
-    top 0.38s;
+    left var(--step-duration),
+    top var(--step-duration);
 }
 .actor img {
   position: absolute;
@@ -152,7 +152,7 @@
   place-items: center;
   width: calc(100% / var(--board-size));
   height: calc(100% / var(--board-size));
-  animation: sound 2.5s ease-out both;
+  animation: sound var(--sound-duration) ease-out both;
 }
 @keyframes sound {
   from,
@@ -217,8 +217,8 @@
   height: calc(100% / var(--board-size));
   pointer-events: none;
   transition:
-    left 0.38s,
-    top 0.38s;
+    left var(--step-duration),
+    top var(--step-duration);
 }
 #light::before,
 #light::after {

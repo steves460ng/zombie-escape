@@ -92,14 +92,14 @@ function tryMove(cell) {
   const knownCount = game.knownCells.length;
   const sirenCount = game.triggeredSirens.length;
   const seenZombies = findVisibleZombies(game);
-  const wasQuiet = !game.hasMadeNoise;
+  const isQuietBefore = !game.hasMadeNoise;
 
   if (!movePlayer(game, cell)) {
     game.message = game.movePoints < 1 ? MESSAGES.noMoves : MESSAGES.unreachable;
     return;
   }
 
-  const hasFootstep = wasQuiet && game.hasMadeNoise;
+  const hasFootstep = isQuietBefore && game.hasMadeNoise;
   if (hasFootstep) playFootstep(game);
 
   // 새 정보를 얻은 이동까지 취소하면 공짜 정찰이 되므로 막는다.

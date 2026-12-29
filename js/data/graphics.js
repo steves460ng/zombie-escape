@@ -25,7 +25,7 @@ export const DEPTHS = { item: 3, zombie: 4, player: 5, wallVertical: 6, wallHori
 /** 한 칸 움직일 때 떠오르는 높이다. 단위는 칸이다. */
 export const STEP_HEIGHTS = { walk: 0.07, jump: 0.75 };
 export const STEP_MILLISECONDS = 380;
-/** 소리 말풍선이 떠 있는 시간이다. 바꾸면 css/board.css의 sound 애니메이션 시간도 맞춘다. */
+/** 소리 말풍선이 떠 있는 시간이다. */
 export const SOUND_MILLISECONDS = 2500;
 
 /** 결과 창에 넣는 그림이다. 그림이 없는 결과는 제목만 보여 준다. */
