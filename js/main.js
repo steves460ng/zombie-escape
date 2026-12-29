@@ -10,7 +10,7 @@ import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { openDeck, openSettings, renderDifficultyChoices, renderEventDialog } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
-import { playZombieSounds } from './view/sounds.js';
+import { playFootstep, playZombieSounds } from './view/sounds.js';
 import { buildStage } from './view/stage.js';
 
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
@@ -92,18 +92,23 @@ function tryMove(cell) {
   const knownCount = game.knownCells.length;
   const sirenCount = game.triggeredSirens.length;
   const seenZombies = findVisibleZombies(game);
+  const wasQuiet = !game.hasMadeNoise;
 
   if (!movePlayer(game, cell)) {
     game.message = game.movePoints < 1 ? MESSAGES.noMoves : MESSAGES.unreachable;
     return;
   }
 
+  const hasFootstep = wasQuiet && game.hasMadeNoise;
+  if (hasFootstep) playFootstep(game);
+
   // 새 정보를 얻은 이동까지 취소하면 공짜 정찰이 되므로 막는다.
   const hasNewCell = game.knownCells.length > knownCount;
   const hasNewSiren = game.triggeredSirens.length > sirenCount;
   const hasNewZombie = findVisibleZombies(game).some((zombie) => !seenZombies.includes(zombie));
   const hasNewInformation = hasNewCell || hasNewSiren || hasNewZombie;
-  undoText = hasNewInformation ? null : beforeText;
+  // 발소리가 난 이동을 취소하면 소음을 없던 일로 할 수 있으므로 함께 막는다.
+  undoText = hasNewInformation || hasFootstep ? null : beforeText;
 }
 
 /** 카드에 관한 규칙을 실행하고 화면을 고친다. */

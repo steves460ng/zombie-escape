@@ -3,6 +3,7 @@ import {
   BITE_LIMIT,
   DAYLIGHT_TURNS,
   FLASHLIGHT_STEPS,
+  FOOTSTEP_CHANCE,
   KEPT_CARD_LIMIT,
   MAX_DIFFICULTY,
   NIGHT_SPAWN_BASE_TURNS,
@@ -34,6 +35,7 @@ export const RULES = [
   '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다.',
   `좀비는 ${SIGHT_RANGE}칸 안에서 벽에 가리지 않은 나를 보면 쫓아옵니다. 벽 너머에서는 눈치채지 못합니다.`,
   `달리기나 전력질주로 소음을 내면 그 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 벽 너머에서도 알아챕니다.`,
+  `그냥 걸어도 한 칸마다 ${FOOTSTEP_CHANCE * 100}% 확률로 발소리가 나고, 달리기와 똑같이 들립니다.`,
   `좀비는 ${SIGHT_RANGE}칸 안에 있고 벽에 가리지 않아야 보입니다. 안 보이는 좀비는 가끔 소리를 내고, 그 근처에 말풍선이 잠깐 뜹니다.`,
   '붉은 선은 나를 알아챈 좀비 중 보이는 좀비가 갈 길입니다. 붉은 칸에서 턴을 끝내면 물립니다.',
   `${BITE_LIMIT}번 물리면 끝납니다. 은신하면 그 턴에는 물리지 않습니다.`,
@@ -77,6 +79,9 @@ export const ZOMBIE_SOUNDS = {
   runner: '타다닥!',
 };
 
+/** 플레이어가 발소리를 냈을 때 나오는 말풍선이다. */
+export const FOOTSTEP_SOUND = '저벅!';
+
 /** 화면 낭독기가 읽는 칸 설명이다. */
 export const TILE_TEXTS = {
   unknown: '모르는 칸',
@@ -114,6 +119,7 @@ export const MESSAGES = {
   start: '점선 칸을 눌러 움직이세요. 출구는 지도 맨 오른쪽 위에 있습니다.',
   movesLeft: (count) => `${count}칸 더 움직일 수 있습니다.`,
   noise: `소리가 났다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
+  footstep: `발소리가 났다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
   noMoves: '이동력이 없습니다. 이동 카드를 쓰거나 턴을 끝내세요.',
   unreachable: '점선이 있는 옆 칸으로만 움직일 수 있습니다.',
   sirenTrap: '싸이렌이 울렸다! 좀비가 몰려오기 전에 이 칸을 벗어나세요.',

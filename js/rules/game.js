@@ -4,6 +4,7 @@ import {
   DAYLIGHT_TURNS,
   DEFAULT_DIFFICULTY,
   EXIT_CELL,
+  FOOTSTEP_CHANCE,
   FREE_MOVES_PER_TURN,
   HAND_SIZE,
   LOOT_COUNT,
@@ -105,6 +106,7 @@ export function movePlayer(game, cell) {
   game.movePoints--;
   game.message = '';
   revealCells(game, findVisibleCells(game.passages, cell));
+  makeFootstep(game);
 
   const isNewSiren = game.sirenCells.includes(cell) && !game.triggeredSirens.includes(cell);
   if (isNewSiren) {
@@ -112,6 +114,15 @@ export function movePlayer(game, cell) {
     game.message = MESSAGES.sirenTrap;
   }
   return true;
+}
+
+/** 걸을 때 가끔 발소리를 내어 달리기와 같은 소음을 남긴다. */
+function makeFootstep(game) {
+  // 이미 시끄러운 턴에는 발소리가 더 나도 달라지는 것이 없다.
+  if (game.hasMadeNoise || Math.random() >= FOOTSTEP_CHANCE) return;
+
+  game.hasMadeNoise = true;
+  game.message = MESSAGES.footstep;
 }
 
 /** 턴을 끝내고 다음 턴을 준비한다. */

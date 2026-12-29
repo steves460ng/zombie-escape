@@ -8,7 +8,7 @@ const BROWSER_GLOBALS = [
   'addEventListener',
   'console',
   'setTimeout',
-  'clearTimeout',
+
   'localStorage',
 ];
 

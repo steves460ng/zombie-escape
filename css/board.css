@@ -183,6 +183,16 @@
   border-bottom: 0;
   transform: translateX(-50%);
 }
+/* 플레이어를 가리지 않게 머리 위로 올리고, 위험을 알리는 색을 쓴다. */
+.sound.footstep {
+  translate: 0 -78%;
+}
+.sound.footstep span {
+  background: var(--lock-color);
+}
+.sound.footstep span::after {
+  border-top-color: var(--lock-color);
+}
 #light {
   position: absolute;
   width: calc(100% / var(--board-size));
