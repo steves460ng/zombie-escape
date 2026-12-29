@@ -112,13 +112,18 @@ export function addNearbyZombie(game) {
 
 /** 지도 아무 곳에나 좀비를 추가한다. */
 export function addRandomZombie(game) {
-  // 출구에 나타나면 가만히 서서 탈출을 막을 수 있으므로 뺀다.
-  const blockedCells = new Set([EXIT_CELL, game.playerCell, ...game.zombies.map((zombie) => zombie.cell)]);
-  const freeCells = [...Array(CELL_COUNT).keys()].filter((cell) => !blockedCells.has(cell));
+  const freeCells = findFreeCells(game);
   if (freeCells.length === 0) return;
 
   const type = addZombie(game, shuffleItems(freeCells)[0]);
   game.message += ` ${MESSAGES.nightZombie(ZOMBIE_TEXTS[type].name)}`;
+}
+
+/** 좀비가 새로 나타날 수 있는 칸을 찾는다. */
+function findFreeCells(game) {
+  // 출구에 나타나면 가만히 서서 탈출을 막을 수 있으므로 뺀다.
+  const blockedCells = new Set([EXIT_CELL, game.playerCell, ...game.zombies.map((zombie) => zombie.cell)]);
+  return [...Array(CELL_COUNT).keys()].filter((cell) => !blockedCells.has(cell));
 }
 
 /** 무작위 종류의 좀비를 칸에 놓고 그 종류를 돌려준다. */
@@ -129,19 +134,18 @@ function addZombie(game, cell) {
   return type;
 }
 
-/** 플레이어 근처에서 좀비가 나타날 칸을 고른다. 알맞은 칸이 없으면 가장 먼 칸이다. */
+/** 플레이어 근처에서 좀비가 나타날 칸을 고른다. 알맞은 칸이 없으면 빈 칸 중 가장 먼 칸이다. */
 function chooseNearbyCell(game) {
   const distances = measureDistances(game.passages, game.playerCell);
   const { minimum, maximum } = REINFORCEMENT_DISTANCE;
+  const freeCells = findFreeCells(game);
 
   // 넓은 지도 끝에 나타나면 영향이 없으므로 조금 떨어진 곳을 고른다.
-  const candidateCells = [...distances.keys()].filter(
-    (cell) => distances[cell] >= minimum && distances[cell] <= maximum,
-  );
+  const candidateCells = freeCells.filter((cell) => distances[cell] >= minimum && distances[cell] <= maximum);
   if (candidateCells.length > 0) return shuffleItems(candidateCells)[0];
 
-  const farthestDistance = Math.max(...distances);
-  return distances.indexOf(farthestDistance);
+  const farthestDistance = Math.max(...freeCells.map((cell) => distances[cell]));
+  return freeCells.find((cell) => distances[cell] === farthestDistance);
 }
 
 /** 남아 있는 좀비와 겹치지 않는 번호를 정한다. */

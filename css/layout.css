@@ -447,3 +447,69 @@ nav {
   max-height: 56vh;
   overflow: auto;
 }
+/* 접은 폴더블처럼 아주 좁으면 제목이 버튼에 가려지므로 버튼만 남긴다. */
+@media (max-width: 319px) {
+  header {
+    justify-content: flex-end;
+  }
+  h1 {
+    display: none;
+  }
+}
+/* 가로로 돌린 휴대폰: 왼쪽에 현황과 지도, 오른쪽에 카드와 버튼을 한 화면에 놓는다. */
+@media (max-height: 500px) and (orientation: landscape) {
+  main {
+    display: block;
+    max-width: none;
+    padding: 0 12px 12px;
+  }
+  #screen {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px 12px;
+    height: 100svh;
+    min-height: 0;
+    padding: 8px 0;
+  }
+  #play {
+    display: contents;
+  }
+  header {
+    grid-area: 1 / 2;
+  }
+  h1 {
+    font-size: clamp(12px, 2.3vw, 18px);
+  }
+  .column:first-child {
+    grid-area: 1 / 1 / span 2;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: stretch;
+    gap: 8px;
+  }
+  .column:last-child {
+    grid-area: 2 / 2;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-content: stretch;
+    gap: 8px;
+  }
+  #status {
+    padding: 3px 4px;
+  }
+  #hand {
+    grid-template-columns: repeat(5, 1fr);
+    min-height: 0;
+  }
+  .hand-slot {
+    grid-template-rows: minmax(0, 1fr) 40px;
+  }
+  #hand .card {
+    min-height: 0;
+  }
+  #hand .card img {
+    max-height: 64px;
+  }
+  #actions button {
+    min-height: 44px;
+  }
+}

@@ -1,12 +1,20 @@
 // 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
 import { closeIntro, playIntro } from '../intro/intro.js';
-import { BOARD_SIZE } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
 import { createGame, endTurn, findNextDay, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { findVisibleZombies } from './rules/zombies.js';
-import { loadDay, loadDifficulty, saveDay, saveDifficulty } from './settings.js';
+import {
+  loadDay,
+  loadDifficulty,
+  loadGame,
+  packGame,
+  saveDay,
+  saveDifficulty,
+  saveGame,
+  unpackGame,
+} from './storage.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { coverWithDay, liftDarkness } from './view/day.js';
 import { openDeck, openSettings, renderDifficultyChoices, renderEventDialog } from './view/dialogs.js';
@@ -15,8 +23,6 @@ import { renderPanel } from './view/panel.js';
 import { playFootstep, playZombieSounds } from './view/sounds.js';
 import { buildStage } from './view/stage.js';
 
-// 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
-const SAVE_FORMAT = `maze-${BOARD_SIZE}-day`;
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
 
@@ -25,17 +31,18 @@ let difficulty = loadDifficulty();
 let day = loadDay();
 let undoText = null;
 let followedCell = null;
+let boardWidth = 0;
 
 /** 오늘의 새 지도를 어둠 속에 준비한 뒤 어둠을 걷고 시작한다. */
 async function startNewGame() {
-  prepareNewGame();
+  prepareGame(createGame(difficulty, day));
   await beginDay();
 }
 
-/** 오늘의 새 지도를 만들고 어둠으로 덮어 둔다. */
-function prepareNewGame() {
-  showGame(createGame(difficulty, day));
-  coverWithDay(day);
+/** 판을 그리고 어둠으로 덮어 둔다. */
+function prepareGame(nextGame) {
+  showGame(nextGame);
+  coverWithDay(game.day);
 }
 
 /** 어둠을 걷는다. 첫 턴의 소리는 화면이 다 보인 뒤에 들려준다. */
@@ -49,6 +56,7 @@ function showGame(nextGame) {
   loadGameState(nextGame);
   undoText = null;
   followedCell = null;
+  boardWidth = getElement('board').clientWidth;
   buildStage(game);
   render();
 }
@@ -62,6 +70,7 @@ function loadGameState(savedGame) {
 /** 화면 전체를 현재 상태로 맞춘다. */
 function render() {
   if (game.result) recordDay();
+  saveGame(game);
   renderBoard(game);
   renderPanel(game, undoText !== null);
   renderEventDialog(game);
@@ -180,6 +189,14 @@ function handleEventChoice(event) {
   render();
 }
 
+/** 화면 폭이 바뀌면 지도를 내 위치에 다시 맞춘다. */
+function handleResize() {
+  // 휴대폰 주소창이 움직이면 높이만 바뀐다. 그때마다 옮기면 지도를 둘러볼 수 없다.
+  const isSameWidth = getElement('board').clientWidth === boardWidth;
+  boardWidth = getElement('board').clientWidth;
+  if (!isSameWidth) scrollToPlayer(game, 'instant');
+}
+
 /** PC 단축키를 처리한다. */
 function handleKey(event) {
   const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
@@ -191,6 +208,9 @@ function handleKey(event) {
     if (nextCell !== NO_CELL) handleCell(nextCell);
     return;
   }
+
+  // 길게 누른 키가 여러 턴을 넘기거나 카드를 연달아 쓰지 않게 한다.
+  if (event.repeat) return;
 
   const handIndex = Number(event.key) - 1;
   if (game.hand[handIndex]) changeCards(playCard, handIndex);
@@ -238,28 +258,31 @@ function connectBoardAndCards() {
 function connectPageInputs() {
   // 보상을 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
   getElement('event-dialog').addEventListener('cancel', (event) => event.preventDefault());
+  // 연달아 누르면 브라우저가 막아도 닫으므로, 고를 것이 남아 있으면 다시 연다.
+  getElement('event-dialog').addEventListener('close', () => renderEventDialog(game));
   document.addEventListener('keydown', handleKey);
-  addEventListener('resize', () => scrollToPlayer(game, 'instant'));
+  addEventListener('resize', handleResize);
   enableMouseDrag();
 }
 
-/** 새 판을 준비해 두고 인트로를 보여 준다. */
+/** 하던 판이나 새 판을 준비해 두고 인트로를 보여 준다. */
 async function startWithIntro() {
   // 인트로가 끝나는 순간 게임 화면이 비치지 않게 어둠을 먼저 깔아 둔다.
-  prepareNewGame();
+  prepareGame(loadGame() ?? createGame(difficulty, day));
   await playIntro();
   await beginDay();
 }
 
-/** 저장된 판이 있으면 이어 하고, 없으면 새로 시작한다. */
+/** 페이지가 새 버전으로 바뀐 것이면 하던 판을 바로 잇고, 아니면 인트로부터 시작한다. */
 function resumeOrStart(savedData) {
-  if (savedData?.format !== SAVE_FORMAT) {
+  const handedGame = unpackGame(savedData);
+  if (!handedGame) {
     startWithIntro();
     return;
   }
 
   closeIntro();
-  showGame(savedData.game);
+  showGame(handedGame);
 }
 
 fillStaticTexts();
@@ -269,6 +292,6 @@ connectPageInputs();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
 const hotReload = window.claude?.hot;
-hotReload?.snapshot?.(() => ({ format: SAVE_FORMAT, game }));
+hotReload?.snapshot?.(() => packGame(game));
 if (hotReload?.ready) hotReload.ready(resumeOrStart);
 else resumeOrStart(hotReload?.data);
