@@ -2,7 +2,6 @@
 import {
   BITE_LIMIT,
   CELL_COUNT,
-  DETECTION_RANGE,
   EXIT_CELL,
   NOISY_DETECTION_RANGE,
   REINFORCEMENT_DISTANCE,
@@ -41,12 +40,13 @@ export function planZombieMoves(game) {
   });
 }
 
-/** 좀비가 플레이어를 알아챘는지 판단한다. 소음이 나면 더 멀리서도 알아챈다. */
+/** 좀비가 플레이어를 알아챘는지 판단한다. 벽 너머에서는 소음이 났을 때만 알아챈다. */
 export function hasNoticedPlayer(game, zombie) {
   if (game.isHidden) return false;
+  if (canSee(game.passages, game.playerCell, zombie.cell)) return true;
 
-  const range = game.hasMadeNoise ? NOISY_DETECTION_RANGE : DETECTION_RANGE;
-  return countCellsBetween(zombie.cell, game.playerCell) <= range;
+  const distance = countCellsBetween(zombie.cell, game.playerCell);
+  return game.hasMadeNoise && distance <= NOISY_DETECTION_RANGE;
 }
 
 /** 좀비가 이번 턴에 몇 번 움직이는지 센다. */

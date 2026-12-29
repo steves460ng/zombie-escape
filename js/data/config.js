@@ -15,6 +15,7 @@ export const FREE_MOVES_PER_TURN = 1;
 export const SUPPLY_GOAL = 7;
 export const LOOT_COUNT = 28;
 export const REWARD_CHOICE_COUNT = 2;
+// 플레이어와 좀비가 서로를 볼 수 있는 거리다. 벽에 가리면 이 거리 안이어도 못 본다.
 export const SIGHT_RANGE = 3;
 export const FLASHLIGHT_STEPS = 6;
 
@@ -25,7 +26,7 @@ export const BITE_LIMIT = 3;
 // 안 보이는 좀비가 턴마다 소리를 낼 확률이다.
 export const SOUND_CHANCE = 0.3;
 export const FIGHT_BITE_CHANCE = 1 / 3;
-export const DETECTION_RANGE = 3;
+// 소음은 벽 너머까지 들린다.
 export const NOISY_DETECTION_RANGE = 5;
 
 // steps는 한 턴에 움직이는 횟수다. 점프좀비의 1회는 나이트 이동 한 번이다.
