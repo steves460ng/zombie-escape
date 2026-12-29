@@ -69,7 +69,7 @@ function createPlayerState() {
     supplies: 0,
     drawPile: shuffleItems(expandCounts(STARTING_DECK)),
     hand: [],
-    keptCards: [],
+    lockedIndexes: [],
     discardPile: [],
     lootOffer: null,
     result: null,
@@ -114,15 +114,24 @@ export function endTurn(game) {
 
   const hasBitten = moveZombies(game);
   game.message = hasBitten ? MESSAGES.bitten : MESSAGES.newTurn;
-  game.discardPile.push(...game.hand);
-  game.hand = game.keptCards;
-  game.keptCards = [];
+  discardUnlockedCards(game);
   if (game.result) return;
 
   countDownSiren(game);
   passTime(game);
   Object.assign(game, createTurnState());
   drawCards(game, HAND_SIZE - game.hand.length);
+}
+
+/** 잠근 카드만 손에 남기고 나머지는 버린다. */
+function discardUnlockedCards(game) {
+  const isLocked = (_, index) => game.lockedIndexes.includes(index);
+  const lockedCards = game.hand.filter(isLocked);
+  const unlockedCards = game.hand.filter((cardId, index) => !isLocked(cardId, index));
+
+  game.discardPile.push(...unlockedCards);
+  game.hand = lockedCards;
+  game.lockedIndexes = [];
 }
 
 /** 낮에는 해 질 때까지의 턴을 줄이고, 밤에는 지난 턴을 세며 때맞춰 좀비를 부른다. */

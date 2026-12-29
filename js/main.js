@@ -1,25 +1,18 @@
 // 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
-import { BOARD_SIZE, CARD_TYPES } from './data/config.js';
+import { BOARD_SIZE } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
-import { keepCard, playCard, releaseCard, takeLoot, throwStone } from './rules/cards.js';
+import { playCard, takeLoot, throwStone, toggleCardLock } from './rules/cards.js';
 import { createGame, endTurn, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { loadDifficulty, saveDifficulty } from './settings.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
-import {
-  closeOnOutsideClick,
-  openCardDialog,
-  openDeck,
-  openSettings,
-  renderDifficultyChoices,
-  renderEventDialog,
-} from './view/dialogs.js';
+import { openDeck, openSettings, renderDifficultyChoices, renderEventDialog } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
 import { buildStage } from './view/stage.js';
 
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
-const SAVE_FORMAT = `maze-${BOARD_SIZE}-night`;
+const SAVE_FORMAT = `maze-${BOARD_SIZE}-lock`;
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
 
@@ -106,34 +99,6 @@ function tryMove(cell) {
   undoText = hasNewInformation ? null : beforeText;
 }
 
-/** 누른 카드의 사용/보관 창을 연다. */
-function handleCard(handIndex) {
-  // 던질 싸이렌을 고르는 중에 돌을 다시 누르면 바로 취소한다.
-  if (game.isPickingSiren && game.hand[handIndex] === 'stone') {
-    changeCards(playCard, handIndex);
-    return;
-  }
-  openCardDialog(game, handIndex);
-}
-
-/** 손패에 있고 막힌 카드가 아닌지 알려 준다. */
-function canChooseCard(handIndex) {
-  const cardId = game.hand[handIndex];
-  return Boolean(cardId) && !CARD_TYPES[cardId].isBlocked;
-}
-
-/** 카드 창에서 고른 일을 하고 창을 닫는다. */
-function finishCardDialog(action) {
-  const dialog = getElement('card-dialog');
-  dialog.close();
-  changeCards(action, Number(dialog.dataset.handIndex));
-}
-
-/** 보관한 카드를 손패로 되돌린다. */
-function handleKeptCard(keptIndex) {
-  changeCards(releaseCard, keptIndex);
-}
-
 /** 카드에 관한 규칙을 실행하고 화면을 고친다. */
 function changeCards(action, cardIndex) {
   action(game, cardIndex);
@@ -205,7 +170,7 @@ function handleKey(event) {
   }
 
   const handIndex = Number(event.key) - 1;
-  if (canChooseCard(handIndex)) handleCard(handIndex);
+  if (game.hand[handIndex]) changeCards(playCard, handIndex);
   if (event.code === END_TURN_KEY) handleEndTurn();
 }
 
@@ -220,8 +185,6 @@ function connectButtons() {
     'close-settings': () => getElement('settings-page').close(),
     'open-deck': () => openDeck(game),
     'close-deck': () => getElement('deck-dialog').close(),
-    'use-card': () => finishCardDialog(playCard),
-    'keep-card': () => finishCardDialog(keepCard),
     'find-player': () => scrollToPlayer(game, findScrollBehavior()),
   };
 
@@ -239,10 +202,10 @@ function connectBoardAndCards() {
   });
   getElement('hand').addEventListener('click', ({ target }) => {
     const card = target.closest('[data-hand-index]');
-    if (card) handleCard(Number(card.dataset.handIndex));
+    if (card) changeCards(playCard, Number(card.dataset.handIndex));
 
-    const keptCard = target.closest('[data-kept-index]');
-    if (keptCard) handleKeptCard(Number(keptCard.dataset.keptIndex));
+    const lock = target.closest('[data-lock-index]');
+    if (lock) changeCards(toggleCardLock, Number(lock.dataset.lockIndex));
   });
   getElement('difficulty-choices').addEventListener('click', handleDifficultyChoice);
   getElement('event-choices').addEventListener('click', handleEventChoice);
@@ -250,7 +213,6 @@ function connectBoardAndCards() {
 
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */
 function connectPageInputs() {
-  closeOnOutsideClick(getElement('card-dialog'));
   // 보상을 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
   getElement('event-dialog').addEventListener('cancel', (event) => event.preventDefault());
   document.addEventListener('keydown', handleKey);

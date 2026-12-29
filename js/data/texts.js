@@ -24,8 +24,6 @@ export const LABELS = {
   undo: '방금 이동 취소',
   endTurn: '턴 끝내기',
   openRules: '규칙 보기',
-  useCard: '사용',
-  keepCard: '보관',
   difficultyTitle: '난이도',
   closeDeck: '닫기',
 };
@@ -33,7 +31,7 @@ export const LABELS = {
 export const RULES = [
   `물자 ${SUPPLY_GOAL}개를 모아 맨 오른쪽 위 문에서 탈출하세요. 더 챙기면 등급이 오릅니다.`,
   `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 밤에는 ${NIGHT_SPAWN_BASE_TURNS}에서 난이도(1~${MAX_DIFFICULTY})를 뺀 턴마다 지도 아무 곳에나 좀비가 나타납니다.`,
-  `카드를 누르면 사용하거나 보관할 수 있습니다. 보관한 카드는 이번 턴에 잠기고 다음 턴 손패에 남습니다. 다시 누르면 보관을 취소합니다. 한 번에 ${KEPT_CARD_LIMIT}장까지 보관합니다.`,
+  `카드를 누르면 바로 사용합니다. 카드 아래 열쇠를 누르면 잠겨서 이번 턴에는 쓸 수 없고 다음 턴 손패에 남습니다. ${KEPT_CARD_LIMIT}장까지 잠글 수 있고, 다시 누르면 풀립니다.`,
   '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다.',
   `좀비는 ${DETECTION_RANGE}칸 안에 있는 나를 알아채고 쫓아옵니다. 벽 너머도 알아챕니다.`,
   `달리기나 전력질주로 소음을 내면 그 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
@@ -46,7 +44,7 @@ export const RULES = [
   `싸이렌 칸을 처음 밟으면 저절로 울립니다. ${SIREN_DURATION}턴 동안 거리에 상관없이 모든 좀비가 평소 속도로 그쪽으로 갑니다.`,
   `돌은 ${SIGHT_RANGE}칸 안에 있고 벽에 가리지 않은 싸이렌에만 던질 수 있습니다.`,
   '지도는 손가락이나 마우스로 끌어서 둘러볼 수 있습니다.',
-  'PC에서는 방향키로 이동하고, 숫자키로 카드를 고르고, T로 턴을 끝냅니다.',
+  'PC에서는 방향키로 이동하고, 숫자키로 카드를 쓰고, T로 턴을 끝냅니다.',
 ];
 
 export const CARD_TEXTS = {
@@ -130,7 +128,7 @@ export const MESSAGES = {
 
 export const DIALOG_TEXTS = {
   lootTitle: '하나만 선택',
-  keptCard: '보관 중',
+  lockCard: (cardName) => `${cardName} 보관`,
   deckCount: (cardName, count) => `${cardName} ×${count}`,
   restartNew: '새 지도',
   restartSame: '같은 지도',

@@ -36,9 +36,9 @@ export function drawCards(game, count) {
   }
 }
 
-/** 손패, 보관한 카드, 두 더미의 카드를 모두 모은다. */
+/** 손패와 두 더미의 카드를 모두 모은다. */
 export function listAllCards(game) {
-  return [...game.hand, ...game.keptCards, ...game.drawPile, ...game.discardPile];
+  return [...game.hand, ...game.drawPile, ...game.discardPile];
 }
 
 /** 돌을 던질 수 있는 싸이렌을 찾는다. */
@@ -65,6 +65,7 @@ export function findCardProblem(game, cardId) {
 export function playCard(game, handIndex) {
   const cardId = game.hand[handIndex];
   if (!cardId || game.result || game.lootOffer) return;
+  if (game.lockedIndexes.includes(handIndex)) return;
 
   const problem = findCardProblem(game, cardId);
   if (problem) {
@@ -79,38 +80,43 @@ export function playCard(game, handIndex) {
   }
 
   game.isPickingSiren = false;
-  game.hand.splice(handIndex, 1);
+  removeHandCard(game, handIndex);
   if (!CARD_TYPES[cardId].isSingleUse) game.discardPile.push(cardId);
 
   if (CARD_TYPES[cardId].move) applyMoveCard(game, cardId);
   else CARD_EFFECTS[cardId](game);
 }
 
-/** 카드를 더 보관할 수 있는지 알려 준다. */
-export function canKeepCard(game) {
-  return game.keptCards.length < KEPT_CARD_LIMIT;
-}
-
-/** 손패의 카드를 잠가 다음 턴까지 보관한다. */
-export function keepCard(game, handIndex) {
-  const cardId = game.hand[handIndex];
-  if (!cardId || game.result || game.lootOffer) return;
-  if (CARD_TYPES[cardId].isBlocked || !canKeepCard(game)) return;
-
-  // 던지려던 돌을 보관할 수도 있으므로 싸이렌 고르기를 끝낸다.
-  game.isPickingSiren = false;
+/** 손패에서 카드 한 장을 뺀다. */
+function removeHandCard(game, handIndex) {
   game.hand.splice(handIndex, 1);
-  game.keptCards.push(cardId);
-  game.message = MESSAGES.cardKept(CARD_TEXTS[cardId].name);
+  // 뒤에 있던 카드가 한 자리씩 당겨지므로 잠근 자리도 함께 당긴다.
+  game.lockedIndexes = game.lockedIndexes.map((index) => (index > handIndex ? index - 1 : index));
 }
 
-/** 보관한 카드를 손패로 되돌려 이번 턴에 쓸 수 있게 한다. */
-export function releaseCard(game, keptIndex) {
-  const [cardId] = game.keptCards.splice(keptIndex, 1);
-  if (!cardId) return;
+/** 이 카드의 잠금을 지금 바꿀 수 있는지 알려 준다. */
+export function canToggleLock(game, handIndex) {
+  const cardId = game.hand[handIndex];
+  if (!cardId || game.result || game.lootOffer) return false;
+  if (CARD_TYPES[cardId].isBlocked) return false;
+  return game.lockedIndexes.includes(handIndex) || game.lockedIndexes.length < KEPT_CARD_LIMIT;
+}
 
-  game.hand.push(cardId);
-  game.message = MESSAGES.cardReleased(CARD_TEXTS[cardId].name);
+/** 카드를 잠가 다음 턴까지 보관하거나, 잠근 카드를 푼다. */
+export function toggleCardLock(game, handIndex) {
+  if (!canToggleLock(game, handIndex)) return;
+
+  const { name } = CARD_TEXTS[game.hand[handIndex]];
+  // 던지려던 돌을 잠글 수도 있으므로 싸이렌 고르기를 끝낸다.
+  game.isPickingSiren = false;
+
+  if (game.lockedIndexes.includes(handIndex)) {
+    game.lockedIndexes = game.lockedIndexes.filter((index) => index !== handIndex);
+    game.message = MESSAGES.cardReleased(name);
+    return;
+  }
+  game.lockedIndexes.push(handIndex);
+  game.message = MESSAGES.cardKept(name);
 }
 
 /** 이동력을 더하고, 시끄러운 카드면 소음을 남긴다. */
@@ -165,9 +171,15 @@ function fightWithBat(game) {
 
 /** 어느 더미에 있든 부상 한 장을 없앤다. */
 function removeInjury(game) {
-  const pile = [game.hand, game.discardPile, game.drawPile].find((cards) => cards.includes('injury'));
-  pile.splice(pile.indexOf('injury'), 1);
   game.message = MESSAGES.healed;
+  const handIndex = game.hand.indexOf('injury');
+  if (handIndex !== -1) {
+    removeHandCard(game, handIndex);
+    return;
+  }
+
+  const pile = [game.discardPile, game.drawPile].find((cards) => cards.includes('injury'));
+  pile.splice(pile.indexOf('injury'), 1);
 }
 
 /** 돌을 던질 싸이렌 고르기를 시작하거나 취소한다. */
@@ -181,7 +193,11 @@ export function throwStone(game, cell) {
   const canRing = game.isPickingSiren && findThrowTargets(game).includes(cell);
   if (!canRing) return false;
 
-  game.hand.splice(game.hand.indexOf('stone'), 1);
+  // 잠근 돌은 다음 턴에 써야 하므로 잠기지 않은 돌을 던진다.
+  const stoneIndex = game.hand.findIndex(
+    (cardId, index) => cardId === 'stone' && !game.lockedIndexes.includes(index),
+  );
+  removeHandCard(game, stoneIndex);
   game.discardPile.push('stone');
   ringSiren(game, cell);
   game.message = MESSAGES.sirenThrown;
