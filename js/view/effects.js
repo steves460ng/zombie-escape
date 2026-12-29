@@ -1,7 +1,8 @@
 // 역할: 몽둥이나 쇠지렛대를 휘둘러 좀비를 쓰러뜨리는 모습을 보여 준다.
 import { ATTACK_MILLISECONDS, WEAPON_IMAGES } from '../data/graphics.js';
 import { findPosition } from '../rules/grid.js';
-import { createElement, createImage, getElement, hasReducedMotion, placeAtCell } from './element.js';
+import { createElement, getElement, hasReducedMotion, placeAtCell } from './element.js';
+import { createImage } from './images.js';
 import { createSpriteImage } from './stage.js';
 
 const RIGHT_ANGLE = 90;
