@@ -51,7 +51,7 @@ import {
   playDodge,
   playFootstep,
   playZombieSounds,
-  showAlerts,
+  showAppearances,
   showAttackResult,
   showGainedItem,
   showShortage,
@@ -273,7 +273,7 @@ function handleEndTurn() {
   render();
 
   playZombieSounds(game);
-  showAlerts(findVisibleZombies(game).filter((zombie) => !seenZombies.includes(zombie)));
+  showAppearances(findVisibleZombies(game).filter((zombie) => !seenZombies.includes(zombie)));
   if (hasDodged) playDodge(game);
 }
 

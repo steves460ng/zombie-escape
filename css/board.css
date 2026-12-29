@@ -186,19 +186,48 @@
   border-bottom: 0;
   transform: translateX(-50%);
 }
-/* 좀비 머리 바로 위에 크게 띄워 갑자기 나타난 것을 알린다. */
-.sound.alert {
-  translate: 0 -78%;
+/* 갑자기 나타난 좀비의 발밑에서 원이 퍼져 눈길을 끈다. */
+.sound.appeared span {
+  width: 130%;
+  height: 65%;
+  margin-top: 45%;
+  padding: 0;
+  border: 3px solid var(--appeared-ring);
+  border-radius: 50%;
+  background: none;
+  animation: spread 0.8s ease-out 3 both;
 }
-.sound.alert span {
-  padding: 1px 10px;
-  background: var(--alert-background);
-  color: var(--bright-text);
-  font-size: 20px;
-  line-height: 1.2;
+.sound.appeared span::after {
+  content: none;
 }
-.sound.alert span::after {
-  border-top-color: var(--alert-background);
+@keyframes spread {
+  from {
+    opacity: 1;
+    scale: 0.2;
+  }
+  to {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+/* 나를 쫓는 동안 좀비 머리 위에 계속 떠 있다. */
+.chase-mark {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50% 0;
+  color: var(--chase-mark);
+  font: 900 24px/1 var(--title-font);
+  text-shadow: var(--chase-mark-edge);
+  animation: pop 0.3s ease-out;
+}
+@keyframes pop {
+  from {
+    scale: 0.2;
+  }
+  60% {
+    scale: 1.5;
+  }
 }
 /* 플레이어를 가리지 않게 오른쪽 위에 두고, 위험을 알리는 색을 쓴다. */
 .sound.from-player {

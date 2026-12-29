@@ -11,8 +11,9 @@ import {
   STEP_HEIGHTS,
   STEP_MILLISECONDS,
 } from '../data/graphics.js';
+import { CHASE_MARK } from '../data/texts.js';
 import { DOWN, findOffsetCell, findPosition, NO_CELL, RIGHT } from '../rules/grid.js';
-import { findVisibleZombies } from '../rules/zombies.js';
+import { findVisibleZombies, isChasingPlayer } from '../rules/zombies.js';
 import { createElement, getElement, hasReducedMotion, placeAtCell, toBoardPercent } from './element.js';
 import { createImage } from './images.js';
 
@@ -138,9 +139,21 @@ function renderZombie(game, zombie, index) {
 
   const actor = findOrCreateActor(findZombieElementId(zombie), zombie.type, zombie.cell);
   actor.classList.toggle('stunned', zombie.isStunned);
+  renderChaseMark(actor, isChasingPlayer(game, zombie));
   moveActor(actor, zombie.cell, stepHeight);
   actor.style.marginLeft = toBoardPercent(shift);
   actor.style.zIndex = findPosition(zombie.cell).row * DEPTHS.perRow + DEPTHS.zombie;
+}
+
+/** 쫓아오는 좀비의 머리 위에만 느낌표를 둔다. */
+function renderChaseMark(actor, isChasing) {
+  const mark = actor.querySelector('.chase-mark');
+  if (!isChasing) {
+    mark?.remove();
+    return;
+  }
+  // 이미 있으면 그대로 두어야 다시 그릴 때마다 튀어나오지 않는다.
+  if (!mark) actor.append(createElement('b', 'chase-mark', CHASE_MARK));
 }
 
 /** 칸 안에서의 크기와 위치를 맞춘 그림을 만든다. */
