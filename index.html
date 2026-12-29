@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="css/board.css" />
     <link rel="stylesheet" href="css/effects.css" />
     <link rel="stylesheet" href="css/day.css" />
+    <link rel="stylesheet" href="css/pack.css" />
     <link rel="stylesheet" href="intro/intro.css" />
   </head>
   <body>
@@ -104,6 +105,19 @@
       <h3 id="difficulty-title" data-text="difficultyTitle"></h3>
       <div id="difficulty-choices" role="group" aria-labelledby="difficulty-title"></div>
       <button id="restart-game"></button>
+    </dialog>
+    <dialog id="pack-page" aria-labelledby="pack-title">
+      <div id="pack-layout">
+        <h2 id="pack-title" data-text="packTitle"></h2>
+        <div id="pack-deck"></div>
+        <div>
+          <h3 data-text="packSpares"></h3>
+          <div id="pack-spares"></div>
+        </div>
+        <div id="pack-footer">
+          <button id="start-next-day" class="primary" data-text="startNextDay"></button>
+        </div>
+      </div>
     </dialog>
     <dialog id="deck-dialog">
       <h2 data-text="openDeck"></h2>

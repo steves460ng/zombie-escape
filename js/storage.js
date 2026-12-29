@@ -1,8 +1,11 @@
-// 역할: 난이도, 버틴 날짜, 하던 판을 브라우저에 저장하고 불러온다.
+// 역할: 난이도, 버틴 날짜, 덱, 하던 판을 브라우저에 저장하고 불러온다.
 import { BOARD_SIZE, DEFAULT_DIFFICULTY, FIRST_DAY, LAST_DAY, MAX_DIFFICULTY } from './data/config.js';
+import { createStartingDeck, DECK_SIZE, isCarriedCard, isValidDeck } from './rules/deck.js';
 
 const DIFFICULTY_KEY = 'zombie-escape-difficulty';
 const DAY_KEY = 'zombie-escape-day';
+const DECK_KEY = 'zombie-escape-deck';
+const PACK_KEY = 'zombie-escape-pack';
 const GAME_KEY = 'zombie-escape-game';
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
 const GAME_FORMAT = `maze-${BOARD_SIZE}-day`;
@@ -27,6 +30,32 @@ export function saveDay(day) {
   writeStorage(DAY_KEY, day);
 }
 
+/** 오늘 시작할 때 쓴 덱을 불러온다. 없거나 잘못된 값이면 첫날의 덱이다. */
+export function loadDeck() {
+  const deck = readSavedData(DECK_KEY);
+  return isValidDeck(deck) ? deck : createStartingDeck();
+}
+
+/** 오늘 시작할 때 쓴 덱을 저장한다. */
+export function saveDeck(deck) {
+  writeStorage(DECK_KEY, JSON.stringify(deck));
+}
+
+/** 정리하던 덱을 불러온다. 정리하는 중이 아니었거나 잘못된 값이면 null이다. */
+export function loadPack() {
+  const pack = readSavedData(PACK_KEY);
+  if (!Array.isArray(pack?.deck) || !Array.isArray(pack.spares)) return null;
+
+  const allCards = [...pack.deck, ...pack.spares];
+  const isUsable = allCards.length >= DECK_SIZE && pack.deck.length <= DECK_SIZE;
+  return isUsable && allCards.every((card) => isCarriedCard(card?.cardId)) ? pack : null;
+}
+
+/** 정리하던 덱을 저장한다. 정리가 끝났으면 null을 넣는다. */
+export function savePack(pack) {
+  writeStorage(PACK_KEY, JSON.stringify(pack));
+}
+
 /** 하던 판을 저장한다. 끝난 판은 이어 할 것이 없으므로 지운다. */
 export function saveGame(game) {
   const savedGame = game.result ? null : packGame(game);
@@ -35,11 +64,7 @@ export function saveGame(game) {
 
 /** 하던 판을 불러온다. 없거나 읽을 수 없으면 null이다. */
 export function loadGame() {
-  try {
-    return unpackGame(JSON.parse(localStorage.getItem(GAME_KEY)));
-  } catch {
-    return null;
-  }
+  return unpackGame(readSavedData(GAME_KEY));
 }
 
 /** 나중에 형식을 확인할 수 있게 표시를 붙인다. */
@@ -50,6 +75,15 @@ export function packGame(game) {
 /** 지금 형식으로 저장된 판만 꺼낸다. 아니면 null이다. */
 export function unpackGame(savedData) {
   return savedData?.format === GAME_FORMAT ? savedData.game : null;
+}
+
+/** 저장된 자료를 읽는다. 없거나 읽을 수 없으면 null이다. */
+function readSavedData(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key));
+  } catch {
+    return null;
+  }
 }
 
 /** 저장된 정수를 읽는다. 범위를 벗어났거나 저장이 막혔으면 null이다. */

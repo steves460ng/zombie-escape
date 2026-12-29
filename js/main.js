@@ -3,17 +3,22 @@ import { closeIntro, playIntro } from '../intro/intro.js';
 import { FIRST_DAY, SUPPLY_GOAL } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { isMoveCardEarly, pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
+import { addToDeck, createPack, createStartingDeck, isPackFull, removeFromDeck } from './rules/deck.js';
 import { canMoveTo, createGame, endTurn, findNextDay, isShortAtExit, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { findVisibleZombies } from './rules/zombies.js';
 import {
   loadDay,
+  loadDeck,
   loadDifficulty,
   loadGame,
+  loadPack,
   packGame,
   saveDay,
+  saveDeck,
   saveDifficulty,
   saveGame,
+  savePack,
   unpackGame,
 } from './storage.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
@@ -29,6 +34,7 @@ import {
 } from './view/dialogs.js';
 import { playAttack } from './view/effects.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
+import { openPackPage, renderPackPage, shakePackCount } from './view/pack.js';
 import { renderPanel } from './view/panel.js';
 import {
   playDodge,
@@ -46,13 +52,16 @@ const END_TURN_KEY = 'KeyT';
 let game;
 let difficulty = loadDifficulty();
 let day = loadDay();
+let deck = loadDeck();
+// 탈출한 뒤 다음 날로 가기 전까지만 있다.
+let pack = loadPack();
 let undoText = null;
 let followedCell = null;
 let boardWidth = 0;
 
 /** 오늘의 새 지도를 어둠 속에 준비한 뒤 어둠을 걷고 시작한다. */
 async function startNewGame() {
-  prepareGame(createGame(difficulty, day));
+  prepareGame(createGame(difficulty, day, deck));
   await beginDay();
 }
 
@@ -94,10 +103,26 @@ function render() {
   followPlayer();
 }
 
-/** 다음 판이 며칠째인지 저장한다. 결과 창에서 앱을 껐다 켜도 결과를 되돌릴 수 없게 바로 한다. */
+/** 다음 판의 날짜와 덱을 저장한다. 결과 창에서 앱을 껐다 켜도 결과를 되돌릴 수 없게 바로 한다. */
 function recordDay() {
   day = findNextDay(game);
   saveDay(day);
+
+  if (day === FIRST_DAY) resetDeck();
+  else changePack(createPack(game, deck));
+}
+
+/** 첫날의 덱으로 되돌린다. */
+function resetDeck() {
+  deck = createStartingDeck();
+  saveDeck(deck);
+  changePack(null);
+}
+
+/** 정리하던 덱을 바꾸고, 앱을 껐다 켜도 이어 하도록 저장한다. */
+function changePack(nextPack) {
+  pack = nextPack;
+  savePack(pack);
 }
 
 /** 플레이어가 움직였을 때만 지도를 따라 옮긴다. 둘러보는 중에는 건드리지 않는다. */
@@ -204,6 +229,7 @@ function handleRestart({ currentTarget }) {
 
   day = FIRST_DAY;
   saveDay(day);
+  resetDeck();
   getElement('settings-page').close();
   startNewGame();
 }
@@ -240,13 +266,44 @@ function handleEventChoice(event) {
   if (!button) return;
 
   if (button.dataset.action === 'start') {
-    startNewGame();
+    if (pack) openPackPage(pack);
+    else startNewGame();
     return;
   }
+
   const chosenCardId = button.dataset.lootCard;
   const gainedCardId = takeLoot(game, chosenCardId);
   render();
   if (gainedCardId !== chosenCardId) showGainedItem(game, gainedCardId);
+}
+
+/** 덱 정리 페이지에서 누른 카드를 반대쪽으로 옮긴다. */
+function handlePackCard({ target }) {
+  const card = target.closest('.card');
+  if (!card) return;
+
+  const { deckIndex, spareIndex } = card.dataset;
+  const isInDeck = deckIndex !== undefined;
+  const hasMoved = isInDeck ? removeFromDeck(pack, Number(deckIndex)) : addToDeck(pack, Number(spareIndex));
+  if (!hasMoved) {
+    if (!isInDeck) shakePackCount();
+    return;
+  }
+
+  savePack(pack);
+  renderPackPage(pack);
+}
+
+/** 정리한 덱으로 다음 날을 시작한다. */
+function handleNextDay() {
+  if (!pack || !isPackFull(pack)) return;
+
+  deck = pack.deck.map((card) => card.cardId);
+  saveDeck(deck);
+  changePack(null);
+  // 지난 판이 비치지 않게 다음 날의 어둠을 먼저 깔고 닫는다.
+  startNewGame();
+  getElement('pack-page').close();
 }
 
 /** 화면 폭이 바뀌면 지도를 내 위치에 다시 맞춘다. */
@@ -286,6 +343,7 @@ function connectButtons() {
     'confirm-move': handleMoveConfirm,
     'cancel-move': () => getElement('move-dialog').close(),
     'restart-game': handleRestart,
+    'start-next-day': handleNextDay,
     'open-settings': () => openSettings(difficulty),
     'close-settings': () => getElement('settings-page').close(),
     'open-deck': () => openDeck(game),
@@ -314,14 +372,20 @@ function connectBoardAndCards() {
   });
   getElement('difficulty-choices').addEventListener('click', handleDifficultyChoice);
   getElement('event-choices').addEventListener('click', handleEventChoice);
+  getElement('pack-page').addEventListener('click', handlePackCard);
 }
 
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */
 function connectPageInputs() {
-  // 보상을 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
-  getElement('event-dialog').addEventListener('cancel', (event) => event.preventDefault());
+  // 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
+  for (const id of ['event-dialog', 'pack-page']) {
+    getElement(id).addEventListener('cancel', (event) => event.preventDefault());
+  }
   // 연달아 누르면 브라우저가 막아도 닫으므로, 고를 것이 남아 있으면 다시 연다.
   getElement('event-dialog').addEventListener('close', () => renderEventDialog(game));
+  getElement('pack-page').addEventListener('close', () => {
+    if (pack) openPackPage(pack);
+  });
   document.addEventListener('keydown', handleKey);
   addEventListener('resize', handleResize);
   enableMouseDrag();
@@ -329,8 +393,15 @@ function connectPageInputs() {
 
 /** 하던 판이나 새 판을 준비해 두고 인트로를 보여 준다. */
 async function startWithIntro() {
+  if (pack) {
+    showGame(createGame(difficulty, day, deck));
+    openPackPage(pack);
+    await playIntro();
+    return;
+  }
+
   // 인트로가 끝나는 순간 게임 화면이 비치지 않게 어둠을 먼저 깔아 둔다.
-  prepareGame(loadGame() ?? createGame(difficulty, day));
+  prepareGame(loadGame() ?? createGame(difficulty, day, deck));
   await playIntro();
   await beginDay();
 }
@@ -338,7 +409,7 @@ async function startWithIntro() {
 /** 페이지가 새 버전으로 바뀐 것이면 하던 판을 바로 잇고, 아니면 인트로부터 시작한다. */
 function resumeOrStart(savedData) {
   const handedGame = unpackGame(savedData);
-  if (!handedGame) {
+  if (!handedGame || pack) {
     startWithIntro();
     return;
   }
