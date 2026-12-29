@@ -3,6 +3,8 @@ import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.
 import {
   DEPTHS,
   FLOOR,
+  DAWN_MILLISECONDS,
+  DAY_HOLD_MILLISECONDS,
   SOUND_MILLISECONDS,
   SPRITES,
   STEP_HEIGHTS,
@@ -41,6 +43,8 @@ function shareSettingsWithStyles() {
   pageStyle.setProperty('--board-size', BOARD_SIZE);
   pageStyle.setProperty('--step-duration', `${STEP_MILLISECONDS}ms`);
   pageStyle.setProperty('--sound-duration', `${SOUND_MILLISECONDS}ms`);
+  pageStyle.setProperty('--day-hold', `${DAY_HOLD_MILLISECONDS}ms`);
+  pageStyle.setProperty('--dawn-duration', `${DAWN_MILLISECONDS}ms`);
 }
 
 /** 바닥 그림을 칸 크기에 맞춰 깐다. */

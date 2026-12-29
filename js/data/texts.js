@@ -5,6 +5,7 @@ import {
   FLASHLIGHT_STEPS,
   FOOTSTEP_CHANCE,
   KEPT_CARD_LIMIT,
+  LAST_DAY,
   MAX_DIFFICULTY,
   NIGHT_SPAWN_BASE_TURNS,
   NOISY_DETECTION_RANGE,
@@ -30,6 +31,7 @@ export const LABELS = {
 
 export const RULES = [
   `물자 ${SUPPLY_GOAL}개를 모아 맨 오른쪽 위 문에서 탈출하세요. 더 챙기면 등급이 오릅니다.`,
+  `탈출하면 하루를 버티고 다음 날로 넘어갑니다. 감염되면 첫날로 돌아갑니다. 마지막은 ${LAST_DAY}일째입니다.`,
   `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 밤에는 ${NIGHT_SPAWN_BASE_TURNS}에서 난이도(1~${MAX_DIFFICULTY})를 뺀 턴마다 지도 아무 곳에나 좀비가 나타납니다.`,
   `카드를 누르면 바로 사용합니다. 카드 아래 열쇠를 누르면 잠겨서 이번 턴에는 쓸 수 없고 다음 턴 손패에 남습니다. ${KEPT_CARD_LIMIT}장까지 잠글 수 있고, 다시 누르면 풀립니다.`,
   '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다.',
@@ -145,9 +147,12 @@ export const DIALOG_TEXTS = {
   lootTitle: '하나만 선택',
   lockCard: (cardName) => `${cardName} 보관`,
   deckCount: (cardName, count) => `${cardName} ×${count}`,
-  restartNew: '새 지도',
-  restartSame: '같은 지도',
+  nextDay: '오늘도 생존',
+  restart: '게임 다시 하기',
 };
+
+/** 판을 시작할 때 어둠 속에 보이는 날짜다. */
+export const DAY_TITLE = (day) => `DAY ${day}`;
 
 export const RESULT_TITLES = {
   infected: '감염되었다',

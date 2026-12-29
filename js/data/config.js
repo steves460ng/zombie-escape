@@ -7,6 +7,10 @@ export const EXIT_CELL = BOARD_SIZE - 1;
 // 통로를 늘릴수록 막다른 길이 줄어 좀비를 피하기 쉬워진다.
 export const EXTRA_PASSAGE_COUNT = 48;
 
+// 탈출할 때마다 하루를 버틴다. 마지막 날에 탈출하면 엔딩이다.
+export const FIRST_DAY = 1;
+export const LAST_DAY = 30;
+
 // 해가 지기 전까지의 턴 수다. 해가 진 뒤에도 판은 이어지고 좀비가 늘어난다.
 export const DAYLIGHT_TURNS = 18;
 export const HAND_SIZE = 5;

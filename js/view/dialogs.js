@@ -1,8 +1,9 @@
-// 역할: 수색 보상, 결과, 내 덱 창과 설정 페이지을 그린다.
-import { CARD_TYPES, MAX_DIFFICULTY, SUPPLY_GOAL } from '../data/config.js';
+// 역할: 수색 보상, 결과, 내 덱 창과 설정 페이지를 그린다.
+import { CARD_TYPES, FIRST_DAY, MAX_DIFFICULTY, SUPPLY_GOAL } from '../data/config.js';
 import { RESULT_IMAGES } from '../data/graphics.js';
 import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TITLES } from '../data/texts.js';
 import { listAllCards } from '../rules/cards.js';
+import { findNextDay } from '../rules/game.js';
 import { createElement, fillCard, getElement } from './element.js';
 
 /** 게임 상태에 맞춰 수색 보상 창이나 결과 창을 연다. */
@@ -44,12 +45,11 @@ function createLootButton(cardId) {
 
 /** 결과 창을 채운다. */
 function fillResultDialog(game) {
-  const newButton = createElement('button', 'primary', DIALOG_TEXTS.restartNew);
-  const sameButton = createElement('button', '', DIALOG_TEXTS.restartSame);
-
-  newButton.dataset.restart = 'new';
-  sameButton.dataset.restart = 'same';
-  fillEventDialog(findResultTitle(game), [newButton, sameButton], RESULT_IMAGES[game.result]);
+  const isFirstDayNext = findNextDay(game) === FIRST_DAY;
+  const buttonText = isFirstDayNext ? DIALOG_TEXTS.restart : DIALOG_TEXTS.nextDay;
+  const button = createElement('button', 'primary', buttonText);
+  button.dataset.action = 'start';
+  fillEventDialog(findResultTitle(game), [button], RESULT_IMAGES[game.result]);
 }
 
 /** 결과에 맞는 제목을 고른다. */

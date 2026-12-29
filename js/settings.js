@@ -1,29 +1,45 @@
-// 역할: 플레이어가 고른 설정을 브라우저에 저장하고 불러온다.
-import { DEFAULT_DIFFICULTY, MAX_DIFFICULTY } from './data/config.js';
+// 역할: 난이도와 버틴 날짜를 브라우저에 저장하고 불러온다.
+import { DEFAULT_DIFFICULTY, FIRST_DAY, LAST_DAY, MAX_DIFFICULTY } from './data/config.js';
 
 const DIFFICULTY_KEY = 'zombie-escape-difficulty';
+const DAY_KEY = 'zombie-escape-day';
 
 /** 저장한 난이도를 불러온다. 없거나 잘못된 값이면 기본 난이도다. */
 export function loadDifficulty() {
-  const difficulty = Number(readStorage(DIFFICULTY_KEY));
-  const isValid = Number.isInteger(difficulty) && difficulty >= 1 && difficulty <= MAX_DIFFICULTY;
-  return isValid ? difficulty : DEFAULT_DIFFICULTY;
+  return readWholeNumber(DIFFICULTY_KEY, 1, MAX_DIFFICULTY) ?? DEFAULT_DIFFICULTY;
 }
 
 /** 난이도를 저장한다. */
 export function saveDifficulty(difficulty) {
+  writeStorage(DIFFICULTY_KEY, difficulty);
+}
+
+/** 오늘이 며칠째인지 불러온다. 없거나 잘못된 값이면 첫날이다. */
+export function loadDay() {
+  return readWholeNumber(DAY_KEY, FIRST_DAY, LAST_DAY) ?? FIRST_DAY;
+}
+
+/** 며칠째인지 저장한다. */
+export function saveDay(day) {
+  writeStorage(DAY_KEY, day);
+}
+
+/** 저장된 정수를 읽는다. 범위를 벗어났거나 저장이 막혔으면 null이다. */
+function readWholeNumber(key, minimum, maximum) {
   try {
-    localStorage.setItem(DIFFICULTY_KEY, difficulty);
+    const value = Number(localStorage.getItem(key));
+    const isValid = Number.isInteger(value) && value >= minimum && value <= maximum;
+    return isValid ? value : null;
   } catch {
-    // 저장이 막힌 브라우저에서도 이번 접속 동안은 고른 난이도로 할 수 있으므로 넘어간다.
+    return null;
   }
 }
 
-/** 저장된 값을 읽는다. 저장이 막힌 브라우저에서는 null이다. */
-function readStorage(key) {
+/** 값을 저장한다. */
+function writeStorage(key, value) {
   try {
-    return localStorage.getItem(key);
+    localStorage.setItem(key, value);
   } catch {
-    return null;
+    // 저장이 막힌 브라우저에서도 이번 접속 동안은 할 수 있으므로 넘어간다.
   }
 }

@@ -1,0 +1,108 @@
+/* 역할: 판을 시작할 때 나오는 날짜 화면과 어둠이 걷히는 모습을 정한다. */
+/* 등록해 두어야 브라우저가 구멍의 크기를 부드럽게 늘릴 수 있다. */
+@property --dawn-size {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: -22%;
+}
+#day-screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  color: var(--light-text);
+}
+/* 글자는 어둠과 따로 사라지므로 어둠을 별도의 층으로 둔다. */
+#day-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--day-darkness);
+  mask: radial-gradient(
+    circle at var(--dawn-x, 50%) var(--dawn-y, 50%),
+    #0000 var(--dawn-size),
+    #000 calc(var(--dawn-size) + 22%)
+  );
+}
+#day-screen::backdrop {
+  background: none;
+}
+#day-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 28px;
+}
+#day-title {
+  font-size: min(84px, 20vw);
+  line-height: 1;
+}
+#day-marks {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 22px 26px;
+}
+/* 묶음이 셋보다 적을 때도 가운데에 오게 한다. */
+#day-marks:not(:has(:nth-child(3))) {
+  display: flex;
+}
+
+.mark-group {
+  position: relative;
+  display: flex;
+  gap: 9px;
+}
+.mark-group i {
+  width: 5px;
+  height: 48px;
+  border-radius: 3px;
+  background: var(--day-mark);
+  rotate: 3deg;
+}
+/* 손으로 새긴 것처럼 기울기와 높이를 조금씩 다르게 한다. */
+.mark-group i:nth-child(2) {
+  rotate: -3deg;
+  translate: 0 3px;
+}
+.mark-group i:nth-child(3) {
+  rotate: 2deg;
+  translate: 0 -2px;
+}
+.mark-group i:nth-child(4) {
+  rotate: -2deg;
+  translate: 0 2px;
+}
+.mark-group i:nth-child(5) {
+  position: absolute;
+  left: calc(50% - 2.5px);
+  top: -8px;
+  height: 64px;
+  rotate: 62deg;
+}
+
+.is-dawning::before {
+  animation: dawn var(--dawn-duration) ease-in-out var(--day-hold) both;
+}
+.is-dawning #day-label {
+  animation: day-label calc(var(--dawn-duration) / 2) ease-out var(--day-hold) both;
+}
+@keyframes dawn {
+  to {
+    --dawn-size: 110%;
+  }
+}
+@keyframes day-label {
+  to {
+    opacity: 0;
+  }
+}

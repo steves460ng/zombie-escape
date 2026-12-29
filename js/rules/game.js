@@ -4,9 +4,11 @@ import {
   DAYLIGHT_TURNS,
   DEFAULT_DIFFICULTY,
   EXIT_CELL,
+  FIRST_DAY,
   FOOTSTEP_CHANCE,
   FREE_MOVES_PER_TURN,
   HAND_SIZE,
+  LAST_DAY,
   LOOT_COUNT,
   NIGHT_SPAWN_BASE_TURNS,
   REINFORCEMENT_TURNS,
@@ -26,11 +28,18 @@ import { expandCounts, shuffleItems } from './random.js';
 import { addNearbyZombie, addRandomZombie, moveZombies } from './zombies.js';
 
 /** 새 게임의 전체 상태를 만든다. */
-export function createGame(difficulty = DEFAULT_DIFFICULTY) {
-  const game = { difficulty, ...createMapState(), ...createPlayerState(), ...createTurnState() };
+export function createGame(difficulty = DEFAULT_DIFFICULTY, day = FIRST_DAY) {
+  const game = { difficulty, day, ...createMapState(), ...createPlayerState(), ...createTurnState() };
   revealCells(game, findVisibleCells(game.passages, game.playerCell));
   drawCards(game, HAND_SIZE);
   return game;
+}
+
+/** 끝난 판의 결과에 따라 다음 판이 며칠째인지 정한다. */
+export function findNextDay({ result, day }) {
+  // 엔딩이 생기기 전까지는 마지막 날에 탈출해도 첫날부터 다시 시작한다.
+  const hasNextDay = result === 'escaped' && day < LAST_DAY;
+  return hasNextDay ? day + 1 : FIRST_DAY;
 }
 
 /** 미로와 그 안에 놓인 것을 정한다. */

@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="css/theme.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/board.css" />
+    <link rel="stylesheet" href="css/day.css" />
     <link rel="stylesheet" href="intro/intro.css" />
   </head>
   <body>
@@ -71,6 +72,12 @@
       </details>
     </main>
 
+    <dialog id="day-screen">
+      <div id="day-label">
+        <h2 id="day-title"></h2>
+        <div id="day-marks" aria-hidden="true"></div>
+      </div>
+    </dialog>
     <dialog id="event-dialog" class="compact">
       <h2 id="event-title"></h2>
       <img id="event-image" alt="" hidden />
