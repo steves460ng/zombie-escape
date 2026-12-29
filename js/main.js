@@ -29,7 +29,14 @@ import {
 import { playAttack } from './view/effects.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
-import { playDodge, playFootstep, playZombieSounds, showAlerts, showShortage } from './view/sounds.js';
+import {
+  playDodge,
+  playFootstep,
+  playZombieSounds,
+  showAlerts,
+  showGainedItem,
+  showShortage,
+} from './view/sounds.js';
 import { buildStage } from './view/stage.js';
 
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
@@ -222,8 +229,10 @@ function handleEventChoice(event) {
     startNewGame();
     return;
   }
-  takeLoot(game, button.dataset.lootCard);
+  const chosenCardId = button.dataset.lootCard;
+  const gainedCardId = takeLoot(game, chosenCardId);
   render();
+  if (gainedCardId !== chosenCardId) showGainedItem(game, gainedCardId);
 }
 
 /** 화면 폭이 바뀌면 지도를 내 위치에 다시 맞춘다. */

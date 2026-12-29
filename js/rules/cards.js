@@ -231,13 +231,32 @@ function throwStone(game, targetCell) {
   game.message = MESSAGES.sirenThrown;
 }
 
-/** 수색 보상 하나를 덱에 넣는다. */
-export function takeLoot(game, cardId) {
-  if (cardId === 'supply') game.supplies++;
-  game.discardPile.push(cardId);
+/** 물자를 이미 다 모아서, 더 고르면 무작위 아이템으로 바뀌는지 알려 준다. */
+export function hasEnoughSupplies(game) {
+  return game.supplies >= SUPPLY_GOAL;
+}
+
+/** 수색 보상 하나를 덱에 넣고, 실제로 들어간 카드를 돌려준다. */
+export function takeLoot(game, chosenCardId) {
+  const isSurplus = chosenCardId === 'supply' && hasEnoughSupplies(game);
+  const gainedCardId = isSurplus ? drawSurplusItem(game) : chosenCardId;
+
+  // 등급은 더 챙긴 물자 수로 정하므로 아이템으로 바뀌어도 센다.
+  if (chosenCardId === 'supply') game.supplies++;
+  game.discardPile.push(gainedCardId);
   game.lootCells = game.lootCells.filter((cell) => cell !== game.playerCell);
   game.lootOffer = null;
 
-  const hasReachedGoal = game.supplies >= SUPPLY_GOAL;
-  game.message = hasReachedGoal ? MESSAGES.goalReached : MESSAGES.cardGained(CARD_TEXTS[cardId].name);
+  const hasJustReachedGoal = gainedCardId === 'supply' && hasEnoughSupplies(game);
+  game.message = hasJustReachedGoal
+    ? MESSAGES.goalReached
+    : MESSAGES.cardGained(CARD_TEXTS[gainedCardId].name);
+  return gainedCardId;
+}
+
+/** 넘치는 물자 대신 받을 아이템을 뽑는다. */
+function drawSurplusItem(game) {
+  // 옆에 보이는 카드가 나오면 무작위로 고른 뜻이 없으므로 뺀다.
+  const hiddenItems = REWARD_CARDS.filter((cardId) => !game.lootOffer.includes(cardId));
+  return shuffleItems(hiddenItems)[0];
 }

@@ -2,7 +2,7 @@
 import { CARD_TYPES, FIRST_DAY, MAX_DIFFICULTY, SUPPLY_GOAL } from '../data/config.js';
 import { RESULT_IMAGES } from '../data/graphics.js';
 import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TITLES } from '../data/texts.js';
-import { listAllCards } from '../rules/cards.js';
+import { hasEnoughSupplies, listAllCards } from '../rules/cards.js';
 import { findNextDay } from '../rules/game.js';
 import { createElement, createImage, fillCard, getElement } from './element.js';
 
@@ -45,15 +45,19 @@ export function preloadResultImages() {
 
 /** 수색 보상 창을 채운다. */
 function fillLootDialog(game) {
-  const buttons = ['supply', ...game.lootOffer].map(createLootButton);
+  const supplyText = hasEnoughSupplies(game) ? DIALOG_TEXTS.randomItem : CARD_TEXTS.supply.text;
+  const buttons = [
+    createLootButton('supply', supplyText),
+    ...game.lootOffer.map((cardId) => createLootButton(cardId, CARD_TEXTS[cardId].text)),
+  ];
   fillEventDialog(DIALOG_TEXTS.lootTitle, buttons);
 }
 
 /** 가져갈 카드 하나를 고르는 버튼을 만든다. */
-function createLootButton(cardId) {
+function createLootButton(cardId, text) {
   const button = createElement('button', 'card');
   button.dataset.lootCard = cardId;
-  fillCard(button, cardId);
+  fillCard(button, cardId, { text });
   return button;
 }
 
@@ -118,6 +122,6 @@ export function openDeck(game) {
 function createDeckCard(cardId, allCards) {
   const count = allCards.filter((otherId) => otherId === cardId).length;
   const card = createElement('div', 'card');
-  fillCard(card, cardId, DIALOG_TEXTS.deckCount(CARD_TEXTS[cardId].name, count));
+  fillCard(card, cardId, { name: DIALOG_TEXTS.deckCount(CARD_TEXTS[cardId].name, count) });
   return card;
 }

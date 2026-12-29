@@ -41,7 +41,7 @@ export const RULES = [
   `좀비는 ${SIGHT_RANGE}칸 안에 있고 벽에 가리지 않아야 보입니다. 안 보이는 좀비는 가끔 소리를 내고, 그 근처에 말풍선이 잠깐 뜹니다.`,
   `붉은 선은 나를 알아챈 좀비 중 보이는 좀비가 갈 길입니다. 붉은 칸에서 턴을 끝내면 물립니다. ${DODGE_CHANCE * 100}% 확률로 뿌리칩니다.`,
   `${BITE_LIMIT}번 물리면 끝납니다. 은신하면 그 턴에는 물리지 않습니다.`,
-  '상자가 있는 칸에서 수색하면 물자와 새 카드 중 하나만 가져갑니다.',
+  `상자가 있는 칸에서 수색하면 물자와 새 카드 중 하나만 가져갑니다. 물자 ${SUPPLY_GOAL}개를 채운 뒤에 물자를 고르면 짐 대신 무작위 아이템을 얻습니다.`,
   '몽둥이나 쇠지렛대를 쓸 때 옆에 좀비가 여러 칸 있으면 노란 칸 중 하나를 눌러 공격합니다. 카드를 다시 누르면 취소합니다.',
   '물자, 부상, 감염은 쓸 수 없는 카드로 덱에 섞여 손패를 막습니다.',
   '일반좀비는 한 턴에 1칸, 붉은 옷의 질주좀비는 2칸 움직입니다.',
@@ -89,6 +89,9 @@ export const DODGE_SOUND = '휙!';
 
 /** 시야 밖에서 갑자기 나타난 좀비 위에 뜨는 표시다. */
 export const ALERT_MARK = '!';
+
+/** 무작위로 얻은 아이템을 알려 주는 말풍선이다. */
+export const GAINED_ITEM = (cardName) => `${cardName} 획득!`;
 
 /** 물자가 모자란 채 출구에 섰을 때 나오는 말풍선이다. */
 export const SHORTAGE_SPEECH = '물자가 부족하다!';
@@ -156,6 +159,7 @@ export const MESSAGES = {
 
 export const DIALOG_TEXTS = {
   lootTitle: '하나만 선택',
+  randomItem: '무작위 아이템',
   lockCard: (cardName) => `${cardName} 보관`,
   deckCount: (cardName, count) => `${cardName} ×${count}`,
   nextDay: '오늘도 생존',
