@@ -11,7 +11,11 @@
   --chase-mark-edge: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff, 0 2px 4px #000;
   --alert-text: #ff9a8d;
   --day-darkness: #050404;
-  --crowd-glow: radial-gradient(ellipse at 50% 100%, #7a2413aa, #3a120a66 30%, #0000 55%);
+  --dusk-sky: linear-gradient(#0c0916, #2b1528 26%, #6e2a26 44%, #c9542a 58%, #f39a45 66%);
+  --dusk-sun: radial-gradient(circle, #ffe2a0 0 18%, #ffb35488 24%, #ff8a3a44 45%, #0000 70%);
+  --dusk-ground: linear-gradient(#1a0c0c, #050404 60%);
+  --fire-glow: radial-gradient(circle, #ff8a2a88, #ff5a1a33 45%, #0000 70%);
+  --smoke-puff: radial-gradient(circle, #171015d0, #17101580 45%, #0000 70%);
   --loading-track: #2c2a26;
   --loading-fill: #c4281a;
   --day-mark: #cfc4ab;
