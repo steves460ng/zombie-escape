@@ -36,6 +36,10 @@ export const SOUND_CHANCE = 0.3;
 // 처치한 좀비가 아이템을 남길 확률이다.
 export const ITEM_DROP_CHANCE = 1 / 8;
 export const FIGHT_BITE_CHANCE = 1 / 3;
+// 한번 쫓기 시작한 좀비는 이 거리 안에 있으면 벽에 가려도 나를 놓치지 않는다.
+export const CHASE_RANGE = 5;
+// 나를 쫓지 않는 좀비가 한 턴에 무작위로 떠돌 확률이다.
+export const WANDER_CHANCE = 1 / 3;
 // 소음은 벽 너머까지 들린다.
 export const NOISY_DETECTION_RANGE = 5;
 
@@ -46,6 +50,9 @@ export const ZOMBIE_TYPES = {
   runner: { steps: 2 },
 };
 export const STARTING_ZOMBIES = { normal: 6, jumper: 2, runner: 2 };
+// 이 날수를 버틸 때마다 다음 날부터 좀비가 한 마리 늘어날 수 있다. 감염되면 처음 수로 돌아간다.
+export const ZOMBIE_GROWTH_DAYS = 3;
+export const ZOMBIE_GROWTH_CHANCE = 1 / 3;
 export const STARTING_ZOMBIE_DISTANCE = 5;
 export const DEFAULT_DIFFICULTY = 1;
 export const MAX_DIFFICULTY = 5;

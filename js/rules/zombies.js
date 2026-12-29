@@ -2,10 +2,12 @@
 import {
   BITE_LIMIT,
   CELL_COUNT,
+  CHASE_RANGE,
   DODGE_CHANCE,
   EXIT_CELL,
   NOISY_DETECTION_RANGE,
   REINFORCEMENT_DISTANCE,
+  WANDER_CHANCE,
   ZOMBIE_TYPES,
 } from '../data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from '../data/texts.js';
@@ -41,13 +43,32 @@ export function planZombieMoves(game) {
   });
 }
 
-/** 좀비가 플레이어를 알아챘는지 판단한다. 벽 너머에서는 소음이 났을 때만 알아챈다. */
+/** 좀비가 플레이어를 알아챘는지 판단한다. 벽 너머에서는 이미 쫓던 중이거나 소음이 났을 때만 알아챈다. */
 export function hasNoticedPlayer(game, zombie) {
   if (game.isHidden) return false;
   if (canSee(game.passages, game.playerCell, zombie.cell)) return true;
 
   const distance = countCellsBetween(zombie.cell, game.playerCell);
+  if (zombie.isAlerted && distance <= CHASE_RANGE) return true;
   return game.hasMadeNoise && distance <= NOISY_DETECTION_RANGE;
+}
+
+/** 좀비가 지금 플레이어를 쫓는 중인지 확인한다. 싸이렌이 울리면 싸이렌 쪽에 정신이 팔린다. */
+export function isChasingPlayer(game, zombie) {
+  return !zombie.isStunned && !game.ringing && hasNoticedPlayer(game, zombie);
+}
+
+/** 쫓기 시작한 좀비를 기억하고, 놓쳤으면 잊는다. 누가 움직이거나 카드를 쓸 때마다 부른다. */
+export function updateChases(game) {
+  for (const zombie of game.zombies) {
+    zombie.isAlerted = !game.ringing && hasNoticedPlayer(game, zombie);
+  }
+}
+
+/** 플레이어가 위치를 아는 좀비를 찾는다. 쫓아오는 좀비는 벽에 가려도 느낌표로 알 수 있다. */
+export function findKnownZombies(game) {
+  const visibleZombies = findVisibleZombies(game);
+  return game.zombies.filter((zombie) => visibleZombies.includes(zombie) || isChasingPlayer(game, zombie));
 }
 
 /** 좀비가 이번 턴에 몇 번 움직이는지 센다. */
@@ -55,7 +76,7 @@ export function countZombieSteps(game, zombie) {
   if (zombie.isStunned) return 0;
 
   const { steps } = ZOMBIE_TYPES[zombie.type];
-  const isMoving = game.ringing || hasNoticedPlayer(game, zombie);
+  const isMoving = game.ringing || isChasingPlayer(game, zombie);
   return isMoving ? steps : 0;
 }
 
@@ -76,6 +97,17 @@ export function findZombiePath(links, targetDistances, startCell, steps) {
   return path;
 }
 
+/** 할 일이 없는 좀비가 가끔 갈 옆 칸을 고른다. 떠돌지 않으면 지금 칸을 돌려준다. */
+function chooseWanderCell(game, zombie) {
+  const isBusy = zombie.isStunned || game.ringing || isChasingPlayer(game, zombie);
+  if (isBusy || Math.random() >= WANDER_CHANCE) return zombie.cell;
+
+  const links = ZOMBIE_TYPES[zombie.type].canJump ? JUMP_LINKS : game.passages;
+  // 못 알아챈 좀비가 우연히 덮치면 피할 방법이 없으므로 플레이어의 칸은 뺀다.
+  const cells = links[zombie.cell].filter((cell) => cell !== game.playerCell);
+  return shuffleItems(cells)[0] ?? zombie.cell;
+}
+
 /** 좀비를 움직이고, 물렸는지와 뿌리쳤는지를 돌려준다. */
 export function moveZombies(game) {
   let hasBitten = false;
@@ -84,9 +116,11 @@ export function moveZombies(game) {
   for (const { zombie, path } of planZombieMoves(game)) {
     const canAttack = !zombie.isStunned && !game.isHidden && !hasBitten;
     const canBite = canAttack && path.includes(game.playerCell);
+    const isStaying = path.length === 1;
 
+    // 떠도는 것은 무작위라 이동 예고에는 넣지 않고, 실제로 움직일 때 정한다.
+    zombie.cell = isStaying ? chooseWanderCell(game, zombie) : path[path.length - 1];
     zombie.isStunned = false;
-    zombie.cell = path[path.length - 1];
     if (!canBite) continue;
 
     zombie.cell = game.playerCell;
@@ -117,6 +151,11 @@ export function addNearbyZombie(game) {
   game.message += ` ${MESSAGES.reinforcement(ZOMBIE_TEXTS[type].name)}`;
 }
 
+/** 좀비의 종류를 무작위로 고른다. */
+export function chooseZombieType() {
+  return shuffleItems(Object.keys(ZOMBIE_TYPES))[0];
+}
+
 /** 지도 아무 곳에나 좀비를 추가한다. */
 export function addRandomZombie(game) {
   const freeCells = findFreeCells(game);
@@ -135,7 +174,7 @@ function findFreeCells(game) {
 
 /** 무작위 종류의 좀비를 칸에 놓고 그 종류를 돌려준다. */
 function addZombie(game, cell) {
-  const type = shuffleItems(Object.keys(ZOMBIE_TYPES))[0];
+  const type = chooseZombieType();
 
   game.zombies.push({ id: findNextZombieId(game), type, cell, isStunned: false });
   return type;

@@ -4,7 +4,7 @@ import { TILE_TEXTS, ZOMBIE_TEXTS } from '../data/texts.js';
 import { findPickTargets } from '../rules/cards.js';
 import { canMoveTo } from '../rules/game.js';
 import { CELL_CENTER, findPosition } from '../rules/grid.js';
-import { findVisibleZombies, planZombieMoves } from '../rules/zombies.js';
+import { findKnownZombies, findVisibleZombies, planZombieMoves } from '../rules/zombies.js';
 import { createElement, getElement, placeAtCell } from './element.js';
 import { renderActors, renderItems } from './stage.js';
 
@@ -25,13 +25,13 @@ export function renderBoard(game) {
   renderLights(game);
 }
 
-/** 화면에 보여 줄 예상 경로를 고른다. 위협이 안 되거나 안 보이는 좀비는 뺀다. */
+/** 화면에 보여 줄 예상 경로를 고른다. 위협이 안 되거나 위치를 모르는 좀비는 뺀다. */
 function findShownPlans(game) {
   if (game.isHidden || game.result) return [];
 
-  const visibleZombies = findVisibleZombies(game);
+  const knownZombies = findKnownZombies(game);
   return planZombieMoves(game).filter(
-    (plan) => visibleZombies.includes(plan.zombie) && isThreatening(game, plan),
+    (plan) => knownZombies.includes(plan.zombie) && isThreatening(game, plan),
   );
 }
 

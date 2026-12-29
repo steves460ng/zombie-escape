@@ -19,6 +19,13 @@ export const SPRITES = {
   runner: { source: `${IMAGE_FOLDER}/runner.webp`, width: 1.16, left: -0.08, top: -0.24, swaySeconds: 1.2 },
 };
 
+/** 좀비 그림에서 두 눈의 한가운데 위치와 눈 사이 거리다. 단위는 그림 폭이고, 그림 한가운데에서 잰다. */
+export const ZOMBIE_EYES = {
+  normal: { x: 0.015, y: -0.304, gap: 0.115 },
+  jumper: { x: 0, y: -0.206, gap: 0.122 },
+  runner: { x: 0.115, y: -0.305, gap: 0.112 },
+};
+
 /** 한 줄 안에서 앞뒤로 겹치는 순서다. 숫자가 클수록 앞에 보인다. */
 export const DEPTHS = { item: 3, zombie: 4, player: 5, wallVertical: 6, wallHorizontal: 9, perRow: 10 };
 
@@ -27,6 +34,8 @@ export const STEP_HEIGHTS = { walk: 0.07, jump: 0.75 };
 export const STEP_MILLISECONDS = 380;
 /** 무기를 휘둘러 좀비가 날아갈 때까지의 시간이다. 맞는 순간은 45% 지점이다. */
 export const ATTACK_MILLISECONDS = 600;
+/** 갑자기 나타난 좀비가 눈만 빛나다가 모습을 드러낼 때까지의 시간이다. */
+export const APPEAR_MILLISECONDS = 1200;
 /** 소리 말풍선이 떠 있는 시간이다. */
 export const SOUND_MILLISECONDS = 2500;
 /** 날짜를 보여 주는 시간과, 그 뒤 어둠이 걷히는 데 걸리는 시간이다. */
@@ -60,3 +69,42 @@ export const CARD_IMAGES = {
   injury: `${IMAGE_FOLDER}/card-injury.webp`,
   infection: `${IMAGE_FOLDER}/card-infection.webp`,
 };
+
+const STATUS_FOLDER = `${IMAGE_FOLDER}/status`;
+
+/** 하늘과 현황에 쓰는 그림이다. */
+export const STATUS_IMAGES = {
+  sunPath: `${STATUS_FOLDER}/sun-path.svg`,
+  stars: `${STATUS_FOLDER}/stars.svg`,
+  skyline: `${STATUS_FOLDER}/skyline.svg`,
+  heart: `${STATUS_FOLDER}/heart.svg`,
+  bittenHeart: `${STATUS_FOLDER}/heart-bitten.svg`,
+};
+
+/** 하늘이 다음 턴의 모습으로 바뀌는 데 걸리는 시간이다. */
+export const SKY_MILLISECONDS = 900;
+/** 하늘을 눌렀을 때 남은 턴을 보여 주는 시간이다. */
+export const SKY_NOTE_MILLISECONDS = 2500;
+
+/**
+ * 낮이 얼마나 지났는지(0은 아침, 1은 해가 진 때)에 따른 하늘, 해, 지도의 빛깔이다.
+ * 사이의 시간은 앞뒤 빛깔을 섞어 만든다. 지도의 빛깔이 흰색이면 원래 색 그대로다.
+ */
+export const DAYTIME_COLORS = [
+  { progress: 0, top: '#6d8aa0', bottom: '#e8b98a', sun: '#ffe08a', map: '#ffffff' },
+  { progress: 0.25, top: '#4f8fb8', bottom: '#a9cfd6', sun: '#ffe08a', map: '#ffffff' },
+  { progress: 0.6, top: '#5a86a6', bottom: '#d9c48e', sun: '#ffdc80', map: '#ffffff' },
+  { progress: 0.85, top: '#6a3f5c', bottom: '#f07a35', sun: '#ff9a3c', map: '#ffc9a6' },
+  { progress: 1, top: '#2a2038', bottom: '#a83a22', sun: '#ff6a2a', map: '#f0a58c' },
+];
+export const NIGHT_COLORS = { top: '#070a18', bottom: '#23263f', sun: '#ff6a2a', map: '#b4bff0' };
+
+/** 해가 지나가는 길이다. sun-path.svg의 점선과 맞춘 값이고, 단위는 하늘의 폭과 높이에 대한 %다. */
+export const SUN_PATH = { left: 12, right: 88, bottom: 72, height: 44 };
+
+/** 밤에 다가오는 좀비 그림자의 종류와 자리다. 자리는 하늘의 폭에 대한 %다. */
+export const NIGHT_SHADOWS = [
+  { spriteName: 'normal', left: 27 },
+  { spriteName: 'jumper', left: 52 },
+  { spriteName: 'runner', left: 77 },
+];

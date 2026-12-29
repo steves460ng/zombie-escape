@@ -1,0 +1,194 @@
+/* 역할: 시간을 보여 주는 하늘, 모은 물자, 남은 하트를 꾸민다. */
+/* 색을 등록해 두어야 턴이 바뀔 때 하늘빛이 부드럽게 변한다. */
+@property --sky-top {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #6d8aa0;
+}
+@property --sky-bottom {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e8b98a;
+}
+#status {
+  --sky-height: 46px;
+  display: grid;
+  grid-template-columns: 45% minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr;
+  gap: 2px 10px;
+  align-items: center;
+  padding: 6px;
+  background: var(--status-background);
+  border: 1px solid var(--status-edge);
+  border-radius: 10px;
+}
+#status-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#sky {
+  position: relative;
+  grid-row: 1 / 3;
+  height: var(--sky-height);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(var(--sky-top), var(--sky-bottom));
+  transition:
+    --sky-top var(--sky-duration),
+    --sky-bottom var(--sky-duration);
+}
+#sky > * {
+  position: absolute;
+  pointer-events: none;
+}
+#sky .sun-path,
+#sky .stars {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity var(--sky-duration);
+}
+#sky .stars {
+  opacity: 0;
+}
+#sky .sun,
+#sky .moon {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  transition:
+    left var(--sky-duration),
+    top var(--sky-duration),
+    background var(--sky-duration),
+    box-shadow var(--sky-duration);
+}
+#sky .sun {
+  left: var(--sun-left);
+  top: var(--sun-top);
+  background: var(--sun-color);
+  box-shadow:
+    0 0 8px 3px color-mix(in srgb, var(--sun-color) 60%, transparent),
+    0 0 18px 8px color-mix(in srgb, var(--sun-color) 30%, transparent);
+}
+#sky .moon {
+  left: 50%;
+  top: 130%;
+  width: 22px;
+  height: 22px;
+  background:
+    radial-gradient(circle at 34% 40%, #0002 11%, #0000 13%),
+    radial-gradient(circle at 66% 68%, #0002 15%, #0000 17%),
+    color-mix(in srgb, var(--blood-moon) calc(var(--threat) * 100%), var(--moon));
+  box-shadow: 0 0 10px 4px color-mix(in srgb, var(--blood-moon) calc(var(--threat) * 60% + 10%), #0000);
+}
+#sky .skyline {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 36%;
+}
+/* 좀비 그림을 검은 그림자로 만들고, 어둠에 묻히지 않게 붉은 테두리를 두른다. */
+#sky .shadow {
+  bottom: -4%;
+  width: calc(var(--sky-height) * (0.36 + var(--threat) * 0.48));
+  translate: -50% 110%;
+  filter: brightness(0) drop-shadow(0 0 1px var(--shadow-edge));
+  transition:
+    width var(--sky-duration),
+    translate var(--sky-duration);
+}
+#sky.night .sun {
+  top: 130%;
+}
+#sky.night .sun-path {
+  opacity: 0;
+}
+#sky.night .stars {
+  opacity: 1;
+}
+#sky.night .moon {
+  top: 36%;
+}
+#sky.night .shadow {
+  translate: -50% 0;
+}
+/* 정확한 턴 수는 하늘을 눌렀을 때만 잠깐 보여 준다. */
+#sky .note {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--sky-note-background);
+  color: var(--bright-text);
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+#sky.showing-note .note {
+  opacity: 1;
+}
+#supplies,
+#hearts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+}
+#supplies img {
+  width: calc((100% - 18px) / 7);
+  max-width: 22px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transition:
+    filter 0.3s,
+    scale 0.3s;
+}
+#supplies .missing {
+  filter: brightness(0) opacity(0.5) drop-shadow(0 0 1px var(--missing-edge));
+  scale: 0.85;
+}
+#hearts img {
+  width: 20px;
+  height: 20px;
+}
+/* 한 번만 더 물리면 끝나는 것을 뛰는 하트로 알린다. */
+#hearts .last {
+  animation: heartbeat 0.9s ease-in-out infinite;
+}
+@keyframes heartbeat {
+  15% {
+    scale: 1.3;
+  }
+  30% {
+    scale: 1;
+  }
+}
+/* 시간에 따라 지도에 노을빛과 달빛을 입힌다. */
+#daylight {
+  position: absolute;
+  inset: -12%;
+  z-index: 145;
+  background: var(--map-tint);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transition: background var(--sky-duration);
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #status {
+    --sky-height: 38px;
+    padding: 4px;
+  }
+  #hearts img {
+    width: 17px;
+    height: 17px;
+  }
+  #supplies img {
+    max-width: 18px;
+  }
+}

@@ -2,7 +2,6 @@
 import { BOARD_SIZE, SOUND_CHANCE } from '../data/config.js';
 import { SOUND_MILLISECONDS } from '../data/graphics.js';
 import {
-  ALERT_MARK,
   BROKEN_WEAPON,
   CARD_TEXTS,
   DODGE_SOUND,
@@ -10,6 +9,7 @@ import {
   GAINED_ITEM,
   SHORTAGE_SPEECH,
   ZOMBIE_SOUNDS,
+  STARTLED_SOUND,
 } from '../data/texts.js';
 import { findGridNeighbors, findPosition } from '../rules/grid.js';
 import { shuffleItems } from '../rules/random.js';
@@ -66,10 +66,9 @@ function showPlayerBubble(game, sound) {
   showSoundBubble(game.playerCell, sound, isNearRightEdge ? 'from-player flipped' : 'from-player');
 }
 
-/** 시야 밖에서 갑자기 나타난 좀비의 머리 위에 느낌표를 띄운다. */
-export function showAlerts(zombies) {
-  const cells = new Set(zombies.map((zombie) => zombie.cell));
-  for (const cell of cells) showSoundBubble(cell, ALERT_MARK, 'alert');
+/** 갑자기 나타난 좀비를 보고 놀란 것을 말풍선으로 보여 준다. */
+export function showStartled(game) {
+  showPlayerBubble(game, STARTLED_SOUND);
 }
 
 /** 안 보이는 좀비 중 이번 턴에 소리를 낼 좀비를 고른다. */

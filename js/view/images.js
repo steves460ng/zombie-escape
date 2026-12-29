@@ -1,5 +1,12 @@
 // 역할: 게임에 쓰는 그림을 미리 받아 두고, 필요한 순간에 바로 보이게 한다.
-import { CARD_IMAGES, FLOOR, RESULT_IMAGES, SPRITES, WEAPON_IMAGES } from '../data/graphics.js';
+import {
+  CARD_IMAGES,
+  FLOOR,
+  RESULT_IMAGES,
+  SPRITES,
+  STATUS_IMAGES,
+  WEAPON_IMAGES,
+} from '../data/graphics.js';
 
 // 통신이 아주 느려도 게임을 시작할 수 있게 그림을 기다리는 시간을 제한한다.
 const LONGEST_WAIT_MILLISECONDS = 15000;
@@ -25,7 +32,7 @@ export async function loadImages(reportProgress) {
 /** 게임에 쓰는 그림의 경로를 겹치지 않게 모은다. */
 function listImageSources() {
   const sprites = Object.values(SPRITES).map((sprite) => sprite.source);
-  const others = [CARD_IMAGES, WEAPON_IMAGES, RESULT_IMAGES].flatMap(Object.values);
+  const others = [CARD_IMAGES, WEAPON_IMAGES, RESULT_IMAGES, STATUS_IMAGES].flatMap(Object.values);
   return [...new Set([FLOOR.source, ...sprites, ...others])];
 }
 

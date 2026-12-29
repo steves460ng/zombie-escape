@@ -79,24 +79,6 @@ header button {
   border: 1px solid var(--button-edge);
   box-shadow: 0 3px 0 var(--button-shadow);
 }
-#status {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  background: var(--status-background);
-  border-radius: 10px;
-  padding: 7px 4px;
-  text-align: center;
-  font-size: 14px;
-  border: 1px solid var(--status-edge);
-}
-#status b {
-  display: block;
-  font-size: 20px;
-  line-height: 1.2;
-}
-#status .alert {
-  color: var(--alert-text);
-}
 #play {
   display: grid;
   gap: 10px;
@@ -519,9 +501,6 @@ nav {
     grid-template-rows: minmax(0, 1fr) auto;
     align-content: stretch;
     gap: 8px;
-  }
-  #status {
-    padding: 3px 4px;
   }
   #hand {
     grid-template-columns: repeat(5, 1fr);

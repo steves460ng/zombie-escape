@@ -8,6 +8,8 @@ const CARD_ORDER = Object.keys(CARD_TYPES);
 const FILLER_CARD = 'walk';
 // 이 카드가 하나도 없으면 물자를 모을 수 없어 탈출할 수 없다.
 const REQUIRED_CARD = 'search';
+// 상자에서 나오지 않는 무기라, 한 번 두고 가면 다시 얻을 길이 없으므로 없을 때마다 다시 준다.
+const RECOVERED_WEAPON = 'fight';
 
 /** 첫날의 덱을 만든다. */
 export function createStartingDeck() {
@@ -49,7 +51,11 @@ export function createPack(game, startingDeck) {
 
 /** 얻지 않아도 넣을 수 있는 기본 카드를 두고 갈 카드에 더한다. */
 function addReserveCards(pack) {
-  const reserveCards = expandCounts(RESERVE_CARDS).map((cardId) => ({ cardId, isNew: false }));
+  const cardIds = expandCounts(RESERVE_CARDS);
+  const hasWeapon = [...pack.deck, ...pack.spares].some((card) => card.cardId === RECOVERED_WEAPON);
+  if (!hasWeapon) cardIds.push(RECOVERED_WEAPON);
+
+  const reserveCards = cardIds.map((cardId) => ({ cardId, isNew: false }));
   pack.spares.push(...reserveCards);
   sortCards(pack.spares);
 }

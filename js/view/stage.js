@@ -1,6 +1,7 @@
 // 역할: 바닥 위에 서 있는 벽, 물건, 인물 그림을 그린다.
 import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.js';
 import {
+  APPEAR_MILLISECONDS,
   ATTACK_MILLISECONDS,
   DEPTHS,
   FLOOR,
@@ -10,9 +11,11 @@ import {
   SPRITES,
   STEP_HEIGHTS,
   STEP_MILLISECONDS,
+  ZOMBIE_EYES,
 } from '../data/graphics.js';
+import { CHASE_MARK } from '../data/texts.js';
 import { DOWN, findOffsetCell, findPosition, NO_CELL, RIGHT } from '../rules/grid.js';
-import { findVisibleZombies } from '../rules/zombies.js';
+import { findKnownZombies, findVisibleZombies, isChasingPlayer } from '../rules/zombies.js';
 import { createElement, getElement, hasReducedMotion, placeAtCell, toBoardPercent } from './element.js';
 import { createImage } from './images.js';
 
@@ -38,6 +41,7 @@ function shareSettingsWithStyles() {
   pageStyle.setProperty('--board-size', BOARD_SIZE);
   pageStyle.setProperty('--step-duration', `${STEP_MILLISECONDS}ms`);
   pageStyle.setProperty('--attack-duration', `${ATTACK_MILLISECONDS}ms`);
+  pageStyle.setProperty('--appear-duration', `${APPEAR_MILLISECONDS}ms`);
   pageStyle.setProperty('--sound-duration', `${SOUND_MILLISECONDS}ms`);
   pageStyle.setProperty('--day-hold', `${DAY_HOLD_MILLISECONDS}ms`);
   pageStyle.setProperty('--dawn-duration', `${DAWN_MILLISECONDS}ms`);
@@ -103,11 +107,16 @@ export function renderItems(game) {
   }
 }
 
-/** 플레이어와 눈에 보이는 좀비를 그린다. */
+/** 플레이어와 눈에 보이는 좀비를 그리고, 벽 너머에서 쫓아오는 좀비는 느낌표만 띄운다. */
 export function renderActors(game) {
   const visibleZombies = findVisibleZombies(game);
-  removeMissingZombies(visibleZombies);
+  const lurkingZombies = findKnownZombies(game).filter((zombie) => !visibleZombies.includes(zombie));
+  removeMissingActors([
+    ...visibleZombies.map(findZombieElementId),
+    ...lurkingZombies.map(findLurkingElementId),
+  ]);
   visibleZombies.forEach((zombie, index) => renderZombie(game, zombie, index));
+  lurkingZombies.forEach(renderLurkingZombie);
 
   const player = findOrCreateActor(PLAYER_ELEMENT_ID, 'player', game.playerCell);
   player.classList.toggle('hidden', game.isHidden);
@@ -115,9 +124,9 @@ export function renderActors(game) {
   player.style.zIndex = findPosition(game.playerCell).row * DEPTHS.perRow + DEPTHS.player;
 }
 
-/** 처치됐거나 시야에서 벗어난 좀비의 그림을 치운다. */
-function removeMissingZombies(visibleZombies) {
-  const activeIds = new Set([PLAYER_ELEMENT_ID, ...visibleZombies.map(findZombieElementId)]);
+/** 처치됐거나 시야에서 벗어난 좀비의 그림과 느낌표를 치운다. */
+function removeMissingActors(shownIds) {
+  const activeIds = new Set([PLAYER_ELEMENT_ID, ...shownIds]);
   for (const actor of getElement('stage').querySelectorAll('.actor')) {
     if (!activeIds.has(actor.id)) actor.remove();
   }
@@ -126,6 +135,23 @@ function removeMissingZombies(visibleZombies) {
 /** 좀비마다 겹치지 않는 요소 id를 정한다. */
 function findZombieElementId(zombie) {
   return `zombie-${zombie.id}`;
+}
+
+/** 벽 너머에서 쫓아오는 좀비의 요소 id를 정한다. 모습이 보일 때와 다른 요소를 쓴다. */
+function findLurkingElementId(zombie) {
+  return `lurking-${zombie.id}`;
+}
+
+/** 벽 너머에서 쫓아오는 좀비가 있는 칸에 느낌표만 띄운다. */
+function renderLurkingZombie(zombie) {
+  const elementId = findLurkingElementId(zombie);
+  const mark = getElement(elementId) ?? createElement('div', 'actor lurking');
+  if (!mark.isConnected) {
+    mark.id = elementId;
+    renderChaseMark(mark, true);
+    getElement('stage').append(mark);
+  }
+  placeAtCell(mark, zombie.cell);
 }
 
 /** 좀비 하나를 그린다. */
@@ -138,9 +164,52 @@ function renderZombie(game, zombie, index) {
 
   const actor = findOrCreateActor(findZombieElementId(zombie), zombie.type, zombie.cell);
   actor.classList.toggle('stunned', zombie.isStunned);
+  renderChaseMark(actor, isChasingPlayer(game, zombie));
   moveActor(actor, zombie.cell, stepHeight);
   actor.style.marginLeft = toBoardPercent(shift);
   actor.style.zIndex = findPosition(zombie.cell).row * DEPTHS.perRow + DEPTHS.zombie;
+}
+
+/** 좀비가 어둠 속에서 눈부터 빛나며 나타나게 한다. */
+export function playAppearance(zombie) {
+  const actor = getElement(findZombieElementId(zombie));
+  const eyes = createGlowingEyes(zombie.type);
+  actor.append(eyes);
+  actor.classList.add('appearing');
+
+  setTimeout(() => {
+    eyes.remove();
+    actor.classList.remove('appearing');
+  }, APPEAR_MILLISECONDS);
+}
+
+/** 좀비 그림의 눈 위치에 맞춰 빛나는 두 눈을 만든다. */
+function createGlowingEyes(zombieType) {
+  const { width, left, top } = SPRITES[zombieType];
+  const { x, y, gap } = ZOMBIE_EYES[zombieType];
+  // 좀비 그림은 가로와 세로가 같아 폭만으로 한가운데를 구할 수 있다.
+  const middleX = left + width * (0.5 + x);
+  const middleY = top + width * (0.5 + y);
+
+  const eyes = createElement('div', 'glowing-eyes');
+  for (const side of [-0.5, 0.5]) {
+    const eye = createElement('i');
+    eye.style.left = `${(middleX + width * gap * side) * 100}%`;
+    eye.style.top = `${middleY * 100}%`;
+    eyes.append(eye);
+  }
+  return eyes;
+}
+
+/** 쫓아오는 좀비의 머리 위에만 느낌표를 둔다. */
+function renderChaseMark(actor, isChasing) {
+  const mark = actor.querySelector('.chase-mark');
+  if (!isChasing) {
+    mark?.remove();
+    return;
+  }
+  // 이미 있으면 그대로 두어야 다시 그릴 때마다 튀어나오지 않는다.
+  if (!mark) actor.append(createElement('b', 'chase-mark', CHASE_MARK));
 }
 
 /** 칸 안에서의 크기와 위치를 맞춘 그림을 만든다. */
