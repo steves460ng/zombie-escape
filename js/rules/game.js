@@ -81,7 +81,13 @@ function createPlayerState() {
 
 /** 턴마다 처음으로 돌아가는 값을 만든다. */
 function createTurnState() {
-  return { movePoints: FREE_MOVES_PER_TURN, hasMadeNoise: false, isHidden: false, pickingIndex: null };
+  return {
+    movePoints: FREE_MOVES_PER_TURN,
+    hasMadeNoise: false,
+    isHidden: false,
+    pickingIndex: null,
+    litCells: [],
+  };
 }
 
 /** 해당 칸으로 지금 움직일 수 있는지 알려 준다. */

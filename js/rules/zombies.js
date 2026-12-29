@@ -9,8 +9,15 @@ import {
   ZOMBIE_TYPES,
 } from '../data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from '../data/texts.js';
-import { countCellsBetween, JUMP_LINKS, measureDistances } from './grid.js';
+import { canSee, countCellsBetween, JUMP_LINKS, measureDistances } from './grid.js';
 import { shuffleItems } from './random.js';
+
+/** 지금 눈에 보이는 좀비를 찾는다. 손전등으로 밝힌 칸은 그 턴 동안 벽 너머도 보인다. */
+export function findVisibleZombies(game) {
+  return game.zombies.filter(
+    ({ cell }) => canSee(game.passages, game.playerCell, cell) || game.litCells.includes(cell),
+  );
+}
 
 /** 싸울 수 있는 거리에서 좀비가 있는 칸을 찾는다. */
 export function findNearbyZombieCells(game) {

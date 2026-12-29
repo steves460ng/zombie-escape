@@ -139,6 +139,39 @@
     transform: rotate(3deg);
   }
 }
+#sounds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.sound {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: calc(100% / var(--board-size));
+  height: calc(100% / var(--board-size));
+}
+.sound span {
+  position: relative;
+  padding: 3px 6px;
+  border-radius: 9px;
+  background: var(--bubble-background);
+  color: var(--dark-text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.sound span::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 5px solid transparent;
+  border-top-color: var(--bubble-background);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
 #light {
   position: absolute;
   width: calc(100% / var(--board-size));

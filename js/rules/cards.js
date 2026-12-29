@@ -173,6 +173,7 @@ function lightSurroundings(game) {
   const distances = measureDistances(game.passages, game.playerCell);
   const litCells = [...distances.keys()].filter((cell) => distances[cell] <= FLASHLIGHT_STEPS);
 
+  game.litCells = litCells;
   revealCells(game, litCells);
   drawCards(game, 1);
   game.message = MESSAGES.flashlight;

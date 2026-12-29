@@ -4,6 +4,7 @@ import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
 import { createGame, endTurn, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
+import { findVisibleZombies } from './rules/zombies.js';
 import { loadDifficulty, saveDifficulty } from './settings.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { openDeck, openSettings, renderDifficultyChoices, renderEventDialog } from './view/dialogs.js';
@@ -12,7 +13,7 @@ import { renderPanel } from './view/panel.js';
 import { buildStage } from './view/stage.js';
 
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
-const SAVE_FORMAT = `maze-${BOARD_SIZE}-target`;
+const SAVE_FORMAT = `maze-${BOARD_SIZE}-sight`;
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
 
@@ -72,7 +73,7 @@ function findScrollBehavior() {
 
 /** 누른 칸에 따라 카드의 대상을 고르거나, 좀비를 설명하거나, 움직인다. */
 function handleCell(cell) {
-  const zombie = game.zombies.find((other) => other.cell === cell);
+  const zombie = findVisibleZombies(game).find((other) => other.cell === cell);
   if (game.pickingIndex !== null) {
     if (pickTarget(game, cell)) undoText = null;
   } else if (zombie) {
@@ -88,6 +89,7 @@ function tryMove(cell) {
   const beforeText = JSON.stringify(game);
   const knownCount = game.knownCells.length;
   const sirenCount = game.triggeredSirens.length;
+  const seenZombies = findVisibleZombies(game);
 
   if (!movePlayer(game, cell)) {
     game.message = game.movePoints < 1 ? MESSAGES.noMoves : MESSAGES.unreachable;
@@ -95,7 +97,10 @@ function tryMove(cell) {
   }
 
   // 새 정보를 얻은 이동까지 취소하면 공짜 정찰이 되므로 막는다.
-  const hasNewInformation = game.knownCells.length > knownCount || game.triggeredSirens.length > sirenCount;
+  const hasNewCell = game.knownCells.length > knownCount;
+  const hasNewSiren = game.triggeredSirens.length > sirenCount;
+  const hasNewZombie = findVisibleZombies(game).some((zombie) => !seenZombies.includes(zombie));
+  const hasNewInformation = hasNewCell || hasNewSiren || hasNewZombie;
   undoText = hasNewInformation ? null : beforeText;
 }
 

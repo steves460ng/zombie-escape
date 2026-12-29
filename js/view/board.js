@@ -4,8 +4,9 @@ import { TILE_TEXTS, ZOMBIE_TEXTS } from '../data/texts.js';
 import { findPickTargets } from '../rules/cards.js';
 import { canMoveTo } from '../rules/game.js';
 import { CELL_CENTER, findPosition } from '../rules/grid.js';
-import { planZombieMoves } from '../rules/zombies.js';
+import { findVisibleZombies, planZombieMoves } from '../rules/zombies.js';
 import { createElement, getElement, placeAtCell } from './element.js';
+import { renderSounds } from './sounds.js';
 import { renderActors, renderItems } from './stage.js';
 
 // 예상 경로를 그리는 좌표의 단위다. 칸 하나의 폭이 100이다.
@@ -22,13 +23,18 @@ export function renderBoard(game) {
   renderPlans(plans);
   renderItems(game);
   renderActors(game);
+  renderSounds(game);
   renderLights(game);
 }
 
-/** 화면에 보여 줄 예상 경로를 고른다. 움직이지 않는 좀비는 뺀다. */
+/** 화면에 보여 줄 예상 경로를 고른다. 움직이지 않거나 안 보이는 좀비는 뺀다. */
 function findShownPlans(game) {
   if (game.isHidden || game.result) return [];
-  return planZombieMoves(game).filter((plan) => plan.path.length > 1);
+
+  const visibleZombies = findVisibleZombies(game);
+  return planZombieMoves(game).filter(
+    ({ zombie, path }) => path.length > 1 && visibleZombies.includes(zombie),
+  );
 }
 
 /** 바닥 칸을 모두 그린다. */
@@ -57,7 +63,7 @@ function createTile(game, cell, { knownCells, dangerCells, pickCells }) {
 /** 화면 낭독기가 읽을 칸 설명을 만든다. */
 function describeTile(game, cell, isKnown, isDangerous) {
   const { row, column } = findPosition(cell);
-  const zombie = game.zombies.find((other) => other.cell === cell);
+  const zombie = findVisibleZombies(game).find((other) => other.cell === cell);
   const parts = [TILE_TEXTS.position(row + 1, column + 1)];
 
   parts.push(isKnown ? TILE_TEXTS[findItemName(game, cell)] : TILE_TEXTS.unknown);

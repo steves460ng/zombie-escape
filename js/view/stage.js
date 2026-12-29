@@ -2,6 +2,7 @@
 import { BOARD_SIZE, CELL_COUNT, EXIT_CELL, ZOMBIE_TYPES } from '../data/config.js';
 import { DEPTHS, FLOOR, SPRITES, STEP_HEIGHTS, STEP_MILLISECONDS } from '../data/graphics.js';
 import { DOWN, findOffsetCell, findPosition, NO_CELL, RIGHT } from '../rules/grid.js';
+import { findVisibleZombies } from '../rules/zombies.js';
 import {
   createElement,
   createImage,
@@ -89,10 +90,11 @@ export function renderItems(game) {
   }
 }
 
-/** 플레이어와 좀비를 그린다. */
+/** 플레이어와 눈에 보이는 좀비를 그린다. */
 export function renderActors(game) {
-  removeMissingZombies(game);
-  game.zombies.forEach((zombie, index) => renderZombie(game, zombie, index));
+  const visibleZombies = findVisibleZombies(game);
+  removeMissingZombies(visibleZombies);
+  visibleZombies.forEach((zombie, index) => renderZombie(game, zombie, index));
 
   const player = findOrCreateActor(PLAYER_ELEMENT_ID, 'player', game.playerCell);
   player.classList.toggle('hidden', game.isHidden);
@@ -100,9 +102,9 @@ export function renderActors(game) {
   player.style.zIndex = findPosition(game.playerCell).row * DEPTHS.perRow + DEPTHS.player;
 }
 
-/** 처치된 좀비의 그림을 치운다. */
-function removeMissingZombies(game) {
-  const activeIds = new Set([PLAYER_ELEMENT_ID, ...game.zombies.map(findZombieElementId)]);
+/** 처치됐거나 시야에서 벗어난 좀비의 그림을 치운다. */
+function removeMissingZombies(visibleZombies) {
+  const activeIds = new Set([PLAYER_ELEMENT_ID, ...visibleZombies.map(findZombieElementId)]);
   for (const actor of getElement('stage').querySelectorAll('.actor')) {
     if (!activeIds.has(actor.id)) actor.remove();
   }
