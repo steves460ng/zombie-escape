@@ -332,7 +332,6 @@ async function startWithIntro() {
   // 인트로가 끝나는 순간 게임 화면이 비치지 않게 어둠을 먼저 깔아 둔다.
   prepareGame(loadGame() ?? createGame(difficulty, day));
   await playIntro();
-  preloadResultImages();
   await beginDay();
 }
 
@@ -352,6 +351,7 @@ fillStaticTexts();
 connectButtons();
 connectBoardAndCards();
 connectPageInputs();
+preloadResultImages();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
 const hotReload = window.claude?.hot;

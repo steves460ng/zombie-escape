@@ -6,6 +6,9 @@ import { hasEnoughSupplies, listAllCards } from '../rules/cards.js';
 import { findNextDay } from '../rules/game.js';
 import { createElement, createImage, fillCard, getElement } from './element.js';
 
+// 받은 그림을 들고 있지 않으면 브라우저가 버려서, 판이 길어졌을 때 다시 받느라 늦게 보인다.
+const resultImages = new Map();
+
 /** 게임 상태에 맞춰 수색 보상 창이나 결과 창을 연다. */
 export function renderEventDialog(game) {
   const dialog = getElement('event-dialog');
@@ -32,7 +35,7 @@ function replaceEventImage(imageSource) {
   if (previousImage.getAttribute('src') === imageSource) return;
 
   // 주소만 바꾸면 새 그림을 받는 동안 지난 결과의 그림이 남으므로 요소를 새로 만든다.
-  const image = imageSource ? createImage(imageSource) : createElement('img');
+  const image = resultImages.get(imageSource) ?? createElement('img');
   image.id = previousImage.id;
   image.hidden = imageSource === '';
   previousImage.replaceWith(image);
@@ -40,7 +43,9 @@ function replaceEventImage(imageSource) {
 
 /** 결과 그림을 미리 받아 두어 창이 열리자마자 보이게 한다. */
 export function preloadResultImages() {
-  Object.values(RESULT_IMAGES).forEach(createImage);
+  for (const source of Object.values(RESULT_IMAGES)) {
+    resultImages.set(source, createImage(source));
+  }
 }
 
 /** 수색 보상 창을 채운다. */
