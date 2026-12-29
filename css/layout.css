@@ -250,7 +250,7 @@ dialog p {
   margin: 8px 0 14px;
 }
 /* :where는 우선순위를 낮춰 아래의 .primary 색이 이기게 한다. */
-:where(#deck-dialog, #settings-page) button,
+:where(#deck-dialog, #settings-page, #difficulty-page) button,
 .compact button:not(.card) {
   min-height: 48px;
   padding: 0 12px;
@@ -356,7 +356,7 @@ dialog button:disabled {
   align-items: center;
   margin-bottom: 24px;
 }
-#settings-page button:not(.primary) {
+:is(#settings-page, #difficulty-page) button:not(.primary) {
   background: var(--button-background);
   border-color: var(--button-edge);
 }
@@ -375,11 +375,6 @@ dialog button:disabled {
   background: var(--end-turn-background);
   border-color: var(--end-turn-edge);
   color: var(--bright-text);
-}
-#difficulty-choices {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 8px;
 }
 @media (min-width: 760px) {
   main {

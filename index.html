@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="css/status.css" />
     <link rel="stylesheet" href="css/board.css" />
     <link rel="stylesheet" href="css/effects.css" />
+    <link rel="stylesheet" href="css/difficulty.css" />
     <link rel="stylesheet" href="css/day.css" />
     <link rel="stylesheet" href="css/pack.css" />
     <link rel="stylesheet" href="css/infection.css" />
@@ -90,6 +91,11 @@
         <progress id="loading-bar" value="0" aria-labelledby="loading-label"></progress>
       </div>
     </dialog>
+    <dialog id="difficulty-page" aria-labelledby="difficulty-title">
+      <div id="difficulty-crowd" aria-hidden="true"></div>
+      <h2 id="difficulty-title" data-text="difficultyTitle"></h2>
+      <div id="difficulty-choices"></div>
+    </dialog>
     <dialog id="day-screen">
       <div id="day-label">
         <h2 id="day-title"></h2>
@@ -117,8 +123,6 @@
         <h2 data-text="openSettings"></h2>
         <button id="close-settings" data-text="closeDeck"></button>
       </div>
-      <h3 id="difficulty-title" data-text="difficultyTitle"></h3>
-      <div id="difficulty-choices" role="group" aria-labelledby="difficulty-title"></div>
       <details>
         <summary data-text="openRules"></summary>
         <ul id="rules"></ul>

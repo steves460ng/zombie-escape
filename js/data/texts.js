@@ -28,7 +28,7 @@ export const LABELS = {
   undo: '방금 이동 취소',
   endTurn: '턴 끝내기',
   openRules: '규칙 보기',
-  difficultyTitle: '난이도',
+  difficultyTitle: '생존 난이도를 고르세요.',
   closeDeck: '닫기',
   confirm: '확인',
   cancel: '취소',

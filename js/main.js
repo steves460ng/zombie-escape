@@ -10,6 +10,7 @@ import {
   endTurn,
   findNextDay,
   hasZombieGrowth,
+  isBeforeFirstAction,
   isShortAtExit,
   movePlayer,
 } from './rules/game.js';
@@ -33,11 +34,11 @@ import {
 } from './storage.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { coverWithDay, liftDarkness } from './view/day.js';
+import { askDifficulty } from './view/difficulty.js';
 import {
   askEarlyMove,
   openDeck,
   openSettings,
-  renderDifficultyChoices,
   renderEventDialog,
   renderRestartButton,
 } from './view/dialogs.js';
@@ -75,13 +76,27 @@ let undoText = null;
 let followedCell = null;
 let boardWidth = 0;
 
-/** 오늘의 새 지도를 어둠 속에 준비하고, 좀비가 늘었으면 감염 장면을 보여 준 뒤 어둠을 걷는다. */
+/** 첫날이면 난이도부터 묻는다. 오늘의 새 지도를 어둠 속에 준비하고, 좀비가 늘었으면 감염 장면을 보여 준 뒤 어둠을 걷는다. */
 async function startNewGame(hasNewZombie = false) {
-  enterFullscreen();
-  prepareGame(createGame(difficulty, day, deck, extraZombieCount));
+  if (day === FIRST_DAY) await prepareFirstDay();
+  else prepareGame(createTodayGame());
   // 장면이 끝났을 때 지도가 비치지 않게 날짜 화면 위에 겹쳐 보여 준다.
   if (hasNewZombie) await playInfection();
   await beginDay();
+}
+
+/** 난이도를 고르게 하고, 그 난이도에 맞는 첫날의 판을 준비한다. */
+async function prepareFirstDay() {
+  difficulty = await askDifficulty(difficulty);
+  saveDifficulty(difficulty);
+  // 지난 판이 비치지 않게 날짜 화면으로 덮은 뒤에 닫는다.
+  prepareGame(createTodayGame());
+  getElement('difficulty-page').close();
+}
+
+/** 지금 난이도, 날짜, 덱, 좀비 수로 오늘의 새 판을 만든다. */
+function createTodayGame() {
+  return createGame(difficulty, day, deck, extraZombieCount);
 }
 
 /** 판을 그리고 어둠으로 덮어 둔다. */
@@ -98,18 +113,12 @@ async function beginDay() {
 
 /** 주어진 상태의 판을 처음부터 그린다. */
 function showGame(nextGame) {
-  loadGameState(nextGame);
+  game = nextGame;
   undoText = null;
   followedCell = null;
   boardWidth = getElement('board').clientWidth;
   buildStage(game);
   render();
-}
-
-/** 저장된 상태를 불러온다. 저장한 뒤 난이도를 바꿨어도 지금 설정을 따르게 한다. */
-function loadGameState(savedGame) {
-  game = savedGame;
-  game.difficulty = difficulty;
 }
 
 /** 화면 전체를 현재 상태로 맞춘다. */
@@ -260,18 +269,6 @@ function handleLock(handIndex) {
   render();
 }
 
-/** 고른 난이도를 저장하고 하던 판에도 바로 적용한다. */
-function handleDifficultyChoice({ target }) {
-  const button = target.closest('[data-difficulty]');
-  if (!button) return;
-
-  difficulty = Number(button.dataset.difficulty);
-  saveDifficulty(difficulty);
-  game.difficulty = difficulty;
-  renderDifficultyChoices(difficulty);
-  render();
-}
-
 /** 첫날부터 다시 시작한다. 버틴 날짜가 사라지므로 두 번 눌러야 한다. */
 function handleRestart({ currentTarget }) {
   if (!currentTarget.classList.contains('confirming')) {
@@ -308,7 +305,7 @@ function revealNewZombies(expectedZombies) {
 /** 직전 이동을 되돌린다. */
 function handleUndo() {
   if (undoText === null) return;
-  loadGameState(JSON.parse(undoText));
+  game = JSON.parse(undoText);
   undoText = null;
   render();
 }
@@ -404,7 +401,7 @@ function connectButtons() {
     'cancel-move': () => getElement('move-dialog').close(),
     'restart-game': handleRestart,
     'start-next-day': handleNextDay,
-    'open-settings': () => openSettings(difficulty),
+    'open-settings': openSettings,
     'close-settings': () => getElement('settings-page').close(),
     'open-deck': () => openDeck(game),
     'close-deck': () => getElement('deck-dialog').close(),
@@ -431,7 +428,6 @@ function connectBoardAndCards() {
     const lock = target.closest('[data-lock-index]');
     if (lock) handleLock(Number(lock.dataset.lockIndex));
   });
-  getElement('difficulty-choices').addEventListener('click', handleDifficultyChoice);
   getElement('event-choices').addEventListener('click', handleEventChoice);
   getElement('pack-page').addEventListener('click', handlePackCard);
 }
@@ -439,7 +435,7 @@ function connectBoardAndCards() {
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */
 function connectPageInputs() {
   // 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
-  for (const id of ['event-dialog', 'pack-page', 'loading-screen']) {
+  for (const id of ['event-dialog', 'pack-page', 'loading-screen', 'difficulty-page']) {
     getElement(id).addEventListener('cancel', (event) => event.preventDefault());
   }
   // 연달아 누르면 브라우저가 막아도 닫으므로, 고를 것이 남아 있으면 다시 연다.
@@ -447,8 +443,8 @@ function connectPageInputs() {
   getElement('pack-page').addEventListener('close', () => {
     if (pack) openPackPage(pack);
   });
-  // 인트로를 누르지 않고 끝까지 봐도 넓어지도록 어디든 처음 누른 순간에 한다.
-  document.addEventListener('click', enterFullscreen, { once: true });
+  // 다른 앱에 다녀오면 전체화면이 풀리므로, 돌아와서 어디든 누르면 다시 넓힌다.
+  document.addEventListener('click', enterFullscreen);
   document.addEventListener('keydown', handleKey);
   addEventListener('resize', handleResize);
   enableMouseDrag();
@@ -457,15 +453,23 @@ function connectPageInputs() {
 /** 하던 판이나 새 판을 준비해 두고 인트로를 보여 준다. */
 async function startWithIntro() {
   if (pack) {
-    showGame(createGame(difficulty, day, deck, extraZombieCount));
+    showGame(createTodayGame());
     openPackPage(pack);
     await playIntroWhileLoading();
     return;
   }
 
-  // 인트로가 끝나는 순간 게임 화면이 비치지 않게 어둠을 먼저 깔아 둔다.
-  prepareGame(loadGame() ?? createGame(difficulty, day, deck, extraZombieCount));
-  await playIntroWhileLoading();
+  // 인트로가 끝나는 순간 게임 화면이 비치지 않게 난이도 화면이나 어둠을 먼저 깔아 둔다.
+  const firstGame = loadGame() ?? createTodayGame();
+  if (isBeforeFirstAction(firstGame)) {
+    showGame(firstGame);
+    const preparing = prepareFirstDay();
+    await playIntroWhileLoading();
+    await preparing;
+  } else {
+    prepareGame(firstGame);
+    await playIntroWhileLoading();
+  }
   await beginDay();
 }
 

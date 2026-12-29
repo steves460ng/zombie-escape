@@ -1,5 +1,5 @@
 // 역할: 수색 보상, 결과, 내 덱 창과 설정 페이지를 그린다.
-import { CARD_TYPES, FIRST_DAY, MAX_DIFFICULTY, SUPPLY_GOAL } from '../data/config.js';
+import { CARD_TYPES, FIRST_DAY, SUPPLY_GOAL } from '../data/config.js';
 import { RESULT_IMAGES } from '../data/graphics.js';
 import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TITLES } from '../data/texts.js';
 import { hasEnoughSupplies, listAllCards } from '../rules/cards.js';
@@ -93,8 +93,7 @@ function placeOnBoard(dialog) {
 }
 
 /** 설정 페이지를 연다. */
-export function openSettings(difficulty) {
-  renderDifficultyChoices(difficulty);
+export function openSettings() {
   renderRestartButton(false);
   getElement('settings-page').showModal();
 }
@@ -104,21 +103,6 @@ export function renderRestartButton(isConfirming) {
   const button = getElement('restart-game');
   button.textContent = isConfirming ? DIALOG_TEXTS.confirmRestart : DIALOG_TEXTS.restartFromFirstDay;
   button.classList.toggle('confirming', isConfirming);
-}
-
-/** 난이도 버튼을 만들고 지금 난이도를 표시한다. */
-export function renderDifficultyChoices(difficulty) {
-  const levels = Array.from({ length: MAX_DIFFICULTY }, (_, index) => index + 1);
-  const buttons = levels.map((level) => createDifficultyButton(level, level === difficulty));
-  getElement('difficulty-choices').replaceChildren(...buttons);
-}
-
-/** 난이도 하나를 고르는 버튼을 만든다. */
-function createDifficultyButton(level, isSelected) {
-  const button = createElement('button', isSelected ? 'primary' : '', level);
-  button.dataset.difficulty = level;
-  button.ariaPressed = isSelected;
-  return button;
 }
 
 /** 내 덱의 카드를 종류별로 보여 준다. */

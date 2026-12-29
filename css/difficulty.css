@@ -1,0 +1,69 @@
+/* 역할: 첫날을 시작하기 전에 난이도를 고르는 화면의 모양을 정한다. */
+#difficulty-page {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--crowd-glow), var(--day-darkness);
+  color: var(--light-text);
+}
+/* 닫혀 있을 때도 보이지 않도록 열렸을 때만 배치를 정한다. */
+#difficulty-page[open] {
+  display: grid;
+  /* 글과 버튼이 좀비 떼에 묻히지 않게 위쪽에 둔다. */
+  align-content: start;
+  gap: min(32px, 4vh);
+  padding-top: 18vh;
+  text-align: center;
+}
+#difficulty-choices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 64px));
+  justify-content: center;
+  gap: 10px;
+}
+#difficulty-choices button {
+  height: 64px;
+  padding: 0;
+  font-size: 24px;
+}
+/* 뒤의 좀비 떼보다 앞에 보이게 한다. */
+#difficulty-title,
+#difficulty-choices {
+  position: relative;
+  text-shadow: 0 2px 8px #000;
+}
+/* 좁은 화면에서도 한 줄에 들어가게 한다. */
+#difficulty-title {
+  font-size: min(28px, 7.5vw);
+}
+#difficulty-crowd {
+  position: absolute;
+  inset: 0;
+}
+.crowd-zombie {
+  position: absolute;
+  translate: -50% 0;
+  transform-origin: 50% 100%;
+  animation: crowd-sway 2s ease-in-out infinite alternate;
+}
+.crowd-zombie img {
+  display: block;
+  width: 100%;
+}
+/* transform 하나로 움직여야 수십 마리가 흔들려도 휴대폰이 버벅이지 않는다. */
+@keyframes crowd-sway {
+  from {
+    transform: translate(-5%, 0) rotate(-5deg);
+  }
+  50% {
+    transform: translate(0, -5%) rotate(0deg);
+  }
+  to {
+    transform: translate(5%, 0) rotate(5deg);
+  }
+}
