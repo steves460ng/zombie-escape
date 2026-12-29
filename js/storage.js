@@ -1,7 +1,8 @@
-// 역할: 난이도, 버틴 날짜, 하던 판을 브라우저에 저장하고 불러온다.
+// 역할: 난이도, 효과음, 버틴 날짜, 하던 판을 브라우저에 저장하고 불러온다.
 import { BOARD_SIZE, DEFAULT_DIFFICULTY, FIRST_DAY, LAST_DAY, MAX_DIFFICULTY } from './data/config.js';
 
 const DIFFICULTY_KEY = 'zombie-escape-difficulty';
+const SOUND_KEY = 'zombie-escape-sound';
 const DAY_KEY = 'zombie-escape-day';
 const GAME_KEY = 'zombie-escape-game';
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
@@ -15,6 +16,20 @@ export function loadDifficulty() {
 /** 난이도를 저장한다. */
 export function saveDifficulty(difficulty) {
   writeStorage(DIFFICULTY_KEY, difficulty);
+}
+
+/** 효과음을 켜 두었는지 불러온다. 고른 적이 없으면 켜짐이다. */
+export function loadSoundOn() {
+  try {
+    return localStorage.getItem(SOUND_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+}
+
+/** 효과음을 켜 두었는지 저장한다. */
+export function saveSoundOn(isSoundOn) {
+  writeStorage(SOUND_KEY, isSoundOn);
 }
 
 /** 오늘이 며칠째인지 불러온다. 없거나 잘못된 값이면 첫날이다. */

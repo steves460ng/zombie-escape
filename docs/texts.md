@@ -800,3 +800,21 @@
 - 수정:
 
 <!-- MESSAGES.missingSupplies -->
+
+**130.** 효과음 _(설정 화면의 제목)_
+
+- 수정:
+
+<!-- LABELS.soundTitle -->
+
+**131.** 켜짐 _(효과음 버튼)_
+
+- 수정:
+
+<!-- DIALOG_TEXTS.soundOn -->
+
+**132.** 꺼짐 _(효과음 버튼)_
+
+- 수정:
+
+<!-- DIALOG_TEXTS.soundOff -->

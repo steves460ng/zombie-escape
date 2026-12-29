@@ -26,6 +26,7 @@ export const LABELS = {
   endTurn: '턴 끝내기',
   openRules: '규칙 보기',
   difficultyTitle: '난이도',
+  soundTitle: '효과음',
   closeDeck: '닫기',
 };
 
@@ -157,6 +158,8 @@ export const DIALOG_TEXTS = {
   deckCount: (cardName, count) => `${cardName} ×${count}`,
   nextDay: '오늘도 생존',
   restart: '게임 다시 하기',
+  soundOn: '켜짐',
+  soundOff: '꺼짐',
   restartFromFirstDay: '처음부터 다시하기',
   confirmRestart: '한 번 더 누르면 첫날로 돌아갑니다',
 };

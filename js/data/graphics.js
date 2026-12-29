@@ -25,6 +25,8 @@ export const DEPTHS = { item: 3, zombie: 4, player: 5, wallVertical: 6, wallHori
 /** 한 칸 움직일 때 떠오르는 높이다. 단위는 칸이다. */
 export const STEP_HEIGHTS = { walk: 0.07, jump: 0.75 };
 export const STEP_MILLISECONDS = 380;
+/** 무기를 휘둘러 좀비가 날아갈 때까지의 시간이다. 맞는 순간은 45% 지점이다. */
+export const ATTACK_MILLISECONDS = 600;
 /** 소리 말풍선이 떠 있는 시간이다. */
 export const SOUND_MILLISECONDS = 2500;
 /** 날짜를 보여 주는 시간과, 그 뒤 어둠이 걷히는 데 걸리는 시간이다. */
@@ -35,6 +37,12 @@ export const DAWN_MILLISECONDS = 2000;
 export const RESULT_IMAGES = {
   escaped: `${IMAGE_FOLDER}/player-escaped.webp`,
   infected: `${IMAGE_FOLDER}/player-infected.webp`,
+};
+
+/** 휘두를 때 보이는 무기 그림이다. 이름은 카드와 같다. */
+export const WEAPON_IMAGES = {
+  fight: `${IMAGE_FOLDER}/weapon-bat.webp`,
+  crowbar: `${IMAGE_FOLDER}/weapon-crowbar.webp`,
 };
 
 export const CARD_IMAGES = {
