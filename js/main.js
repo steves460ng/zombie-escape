@@ -1,9 +1,9 @@
 // 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
 import { closeIntro, playIntro } from '../intro/intro.js';
-import { FIRST_DAY } from './data/config.js';
+import { FIRST_DAY, SUPPLY_GOAL } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
-import { canMoveTo, createGame, endTurn, findNextDay, movePlayer } from './rules/game.js';
+import { canMoveTo, createGame, endTurn, findNextDay, isShortAtExit, movePlayer } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { findVisibleZombies } from './rules/zombies.js';
 import {
@@ -27,7 +27,7 @@ import {
 } from './view/dialogs.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
-import { playDodge, playFootstep, playZombieSounds } from './view/sounds.js';
+import { playDodge, playFootstep, playZombieSounds, showShortage } from './view/sounds.js';
 import { buildStage } from './view/stage.js';
 
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
@@ -132,6 +132,7 @@ function tryMove(cell) {
 
   const hasFootstep = isQuietBefore && game.hasMadeNoise;
   if (hasFootstep) playFootstep(game);
+  if (isShortAtExit(game)) tellShortage();
 
   // 새 정보를 얻은 이동까지 취소하면 공짜 정찰이 되므로 막는다.
   const hasNewCell = game.knownCells.length > knownCount;
@@ -140,6 +141,12 @@ function tryMove(cell) {
   const hasNewInformation = hasNewCell || hasNewSiren || hasNewZombie;
   // 발소리가 난 이동을 취소하면 소음을 없던 일로 할 수 있으므로 함께 막는다.
   undoText = hasNewInformation || hasFootstep ? null : beforeText;
+}
+
+/** 출구에 왔지만 물자가 모자라다고 알린다. */
+function tellShortage() {
+  showShortage(game);
+  game.message ||= MESSAGES.missingSupplies(SUPPLY_GOAL - game.supplies);
 }
 
 /** 카드에 관한 규칙을 실행하고 화면을 고친다. */

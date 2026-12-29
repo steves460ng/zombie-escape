@@ -214,12 +214,6 @@ header button {
   color: var(--bright-text);
   font-size: 18px;
 }
-/* 고장으로 보이지 않게 모자란 이유를 또렷하게 남긴다. */
-#actions #escape:disabled {
-  background: var(--status-background);
-  color: var(--alert-text);
-  cursor: not-allowed;
-}
 #undo:disabled {
   opacity: 0.55;
 }

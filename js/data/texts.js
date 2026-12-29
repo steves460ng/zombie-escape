@@ -87,6 +87,9 @@ export const FOOTSTEP_SOUND = '저벅!';
 /** 플레이어가 좀비를 뿌리쳤을 때 나오는 말풍선이다. */
 export const DODGE_SOUND = '휙!';
 
+/** 물자가 모자란 채 출구에 섰을 때 나오는 말풍선이다. */
+export const SHORTAGE_SPEECH = '물자가 부족하다!';
+
 /** 화면 낭독기가 읽는 칸 설명이다. */
 export const TILE_TEXTS = {
   unknown: '모르는 칸',
@@ -105,7 +108,6 @@ export const STATUS_TEXTS = {
   bites: '물림',
   turnCount: (count) => `${count}턴`,
   progress: (count, goal) => `${count} / ${goal}`,
-  missingSupplies: (count) => `물자 ${count}개 더 필요`,
 };
 
 /** 카드를 쓸 수 없는 이유다. */
@@ -140,6 +142,7 @@ export const MESSAGES = {
   killedBitten: '좀비를 처치했지만 다치고 물렸습니다. 부상과 감염이 덱에 섞입니다.',
   healed: '부상 1장을 덱에서 없앴습니다.',
   cardGained: (cardName) => `${cardName} 카드가 덱에 들어갔습니다.`,
+  missingSupplies: (count) => `물자가 ${count}개 더 있어야 탈출할 수 있습니다.`,
   goalReached: '목표 달성! 출구로 가거나, 더 챙길 수 있습니다.',
   bitten: '물렸다! 감염 카드가 덱에 섞입니다. 어서 떨어지세요.',
   dodged: '좀비를 뿌리쳤습니다. 어서 떨어지세요.',
