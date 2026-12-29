@@ -37,6 +37,30 @@ export const CROWD_ROWS = [
   { bottom: 1, size: 19, brightness: 0.85, count: 6 },
   { bottom: -11, size: 23.5, brightness: 1.05, count: 5 },
 ];
+const DUSK_FOLDER = `${IMAGE_FOLDER}/dusk`;
+
+/** 좀비 떼 뒤로 보이는 노을 진 도시의 그림이다. 도시 그림은 좌우로 이어 붙일 수 있어야 한다. */
+export const DUSK_IMAGES = {
+  farCity: `${DUSK_FOLDER}/city-far.svg`,
+  nearCity: `${DUSK_FOLDER}/city-near.svg`,
+  flame: `${DUSK_FOLDER}/flame.svg`,
+};
+/**
+ * 불타는 건물의 자리다. 단위는 화면 높이에 대한 백분율이다.
+ * left는 화면 가운데에서, bottom은 도시 그림의 바닥에서 잰다. 도시 그림을 바꾸면 함께 맞춘다.
+ */
+export const CITY_FIRES = [
+  { left: -80, bottom: 16.5, size: 7 },
+  { left: -61, bottom: 8, size: 11 },
+  { left: -37, bottom: 6, size: 9 },
+  { left: -13.4, bottom: 9, size: 7 },
+  { left: 3.6, bottom: 4.5, size: 12 },
+  { left: 22.8, bottom: 17.8, size: 5 },
+  { left: 46, bottom: 12, size: 10 },
+  { left: 66, bottom: 5, size: 9 },
+  { left: 76, bottom: 8, size: 8 },
+];
+
 /** 떼에 섞이는 비율이다. 여러 번 적은 종류가 그만큼 자주 나온다. */
 export const CROWD_TYPES = ['normal', 'normal', 'normal', 'runner', 'jumper'];
 

@@ -1,5 +1,6 @@
 // 역할: 첫날을 시작하기 전에 난이도를 고르는 화면을 보여 준다.
 import { MAX_DIFFICULTY } from '../data/config.js';
+import { fillCity } from './city.js';
 import { fillCrowd } from './crowd.js';
 import { createElement, getElement } from './element.js';
 
@@ -21,6 +22,7 @@ export function askDifficulty(lastDifficulty) {
 
     getElement('difficulty-choices').replaceChildren(...buttons);
     page.addEventListener('close', reopenPage);
+    fillCity();
     fillCrowd();
     page.showModal();
   });
