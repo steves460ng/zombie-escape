@@ -59,7 +59,7 @@ export const DIFFICULTY_ZOMBIES = ['runner', 'jumper', 'normal', 'runner'];
 export const ZOMBIE_GROWTH_DAYS = 3;
 export const ZOMBIE_GROWTH_CHANCE = 1 / 3;
 export const STARTING_ZOMBIE_DISTANCE = 5;
-export const DEFAULT_DIFFICULTY = 1;
+export const DEFAULT_DIFFICULTY = 3;
 export const MAX_DIFFICULTY = 5;
 // 밤에는 (이 값 - 난이도)턴마다 좀비가 나타난다. 최고 난이도에서 1턴이 되어야 한다.
 export const NIGHT_SPAWN_BASE_TURNS = 6;
@@ -82,7 +82,9 @@ export const CARD_TYPES = {
   injury: { isBlocked: true },
   infection: { isBlocked: true },
 };
-export const STARTING_DECK = { walk: 4, run: 1, search: 3, hide: 1, fight: 1, stone: 1 };
+export const STARTING_DECK = { walk: 4, run: 2, search: 3, hide: 1, fight: 1, stone: 1 };
+// 덱의 장수를 늘릴 때 더한 카드다. 그 전부터 하던 판의 덱에도 한 장 넣어 준다.
+export const DECK_UPGRADE_CARD = 'run';
 // 덱을 정리할 때 얻지 않아도 더 넣을 수 있는 장수다.
 export const RESERVE_CARDS = { walk: 2, search: 2 };
 export const REWARD_CARDS = ['sprint', 'crowbar', 'bandage', 'flashlight', 'stone', 'hide'];

@@ -1,5 +1,5 @@
 // 역할: 하루를 버틴 뒤 다음 날 가져갈 덱을 고르는 규칙을 다룬다.
-import { CARD_TYPES, RESERVE_CARDS, STARTING_DECK } from '../data/config.js';
+import { CARD_TYPES, DECK_UPGRADE_CARD, RESERVE_CARDS, STARTING_DECK } from '../data/config.js';
 import { listAllCards } from './cards.js';
 import { expandCounts } from './random.js';
 
@@ -18,6 +18,12 @@ export function createStartingDeck() {
 
 /** 하루에 가져갈 수 있는 장수다. */
 export const DECK_SIZE = createStartingDeck().length;
+
+/** 덱의 장수를 늘리기 전에 저장한 덱이면 한 장을 더해, 모아 둔 카드를 잃지 않고 이어 하게 한다. */
+export function upgradeDeck(cardIds) {
+  const isOldDeck = Array.isArray(cardIds) && cardIds.length === DECK_SIZE - 1;
+  return isOldDeck ? [...cardIds, DECK_UPGRADE_CARD] : cardIds;
+}
 
 /** 가져갈 수 있는 카드로 장수를 맞춘 덱인지 확인한다. */
 export function isValidDeck(cardIds) {

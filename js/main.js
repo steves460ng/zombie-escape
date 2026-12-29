@@ -10,13 +10,13 @@ import {
   endTurn,
   findNextDay,
   hasZombieGrowth,
-  isBeforeFirstAction,
   isShortAtExit,
   movePlayer,
 } from './rules/game.js';
 import { DOWN, findOffsetCell, LEFT, NO_CELL, RIGHT, UP } from './rules/grid.js';
 import { findKnownZombies, findVisibleZombies } from './rules/zombies.js';
 import {
+  clearSavedGame,
   loadDay,
   loadDeck,
   loadDifficulty,
@@ -87,6 +87,8 @@ async function startNewGame(hasNewZombie = false) {
 
 /** 난이도를 고르게 하고, 그 난이도에 맞는 첫날의 판을 준비한다. */
 async function prepareFirstDay() {
+  // 고르기 전에 앱을 꺼도 다시 물을 수 있게, 고른 뒤에 만든 판만 저장에 남긴다.
+  clearSavedGame();
   difficulty = await askDifficulty(difficulty);
   saveDifficulty(difficulty);
   // 지난 판이 비치지 않게 날짜 화면으로 덮은 뒤에 닫는다.
@@ -460,14 +462,14 @@ async function startWithIntro() {
   }
 
   // 인트로가 끝나는 순간 게임 화면이 비치지 않게 난이도 화면이나 어둠을 먼저 깔아 둔다.
-  const firstGame = loadGame() ?? createTodayGame();
-  if (isBeforeFirstAction(firstGame)) {
-    showGame(firstGame);
+  const savedGame = loadGame();
+  if (!savedGame && day === FIRST_DAY) {
+    showGame(createTodayGame());
     const preparing = prepareFirstDay();
     await playIntroWhileLoading();
     await preparing;
   } else {
-    prepareGame(firstGame);
+    prepareGame(savedGame ?? createTodayGame());
     await playIntroWhileLoading();
   }
   await beginDay();

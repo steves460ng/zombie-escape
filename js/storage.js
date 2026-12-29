@@ -1,6 +1,14 @@
 // 역할: 난이도, 버틴 날짜, 덱, 하던 판을 브라우저에 저장하고 불러온다.
-import { BOARD_SIZE, DEFAULT_DIFFICULTY, FIRST_DAY, LAST_DAY, MAX_DIFFICULTY } from './data/config.js';
-import { createStartingDeck, DECK_SIZE, isCarriedCard, isValidDeck } from './rules/deck.js';
+import {
+  BOARD_SIZE,
+  DECK_UPGRADE_CARD,
+  DEFAULT_DIFFICULTY,
+  FIRST_DAY,
+  LAST_DAY,
+  MAX_DIFFICULTY,
+} from './data/config.js';
+import { createStartingDeck, DECK_SIZE, isCarriedCard, isValidDeck, upgradeDeck } from './rules/deck.js';
+import { isBeforeFirstAction } from './rules/game.js';
 
 const DIFFICULTY_KEY = 'zombie-escape-difficulty';
 const DAY_KEY = 'zombie-escape-day';
@@ -9,7 +17,9 @@ const EXTRA_ZOMBIES_KEY = 'zombie-escape-extra-zombies';
 const PACK_KEY = 'zombie-escape-pack';
 const GAME_KEY = 'zombie-escape-game';
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
-const GAME_FORMAT = `maze-${BOARD_SIZE}-track`;
+const GAME_FORMAT = `maze-${BOARD_SIZE}-track-run2`;
+// 덱에 카드 한 장을 더하기 전의 형식이다. 카드만 더하면 이어 할 수 있다.
+const SMALLER_DECK_FORMAT = `maze-${BOARD_SIZE}-track`;
 
 /** 저장한 난이도를 불러온다. 없거나 잘못된 값이면 기본 난이도다. */
 export function loadDifficulty() {
@@ -43,7 +53,7 @@ export function saveExtraZombieCount(count) {
 
 /** 오늘 시작할 때 쓴 덱을 불러온다. 없거나 잘못된 값이면 첫날의 덱이다. */
 export function loadDeck() {
-  const deck = readSavedData(DECK_KEY);
+  const deck = upgradeDeck(readSavedData(DECK_KEY));
   return isValidDeck(deck) ? deck : createStartingDeck();
 }
 
@@ -73,6 +83,11 @@ export function saveGame(game) {
   writeStorage(GAME_KEY, JSON.stringify(savedGame));
 }
 
+/** 저장한 판을 지운다. */
+export function clearSavedGame() {
+  writeStorage(GAME_KEY, JSON.stringify(null));
+}
+
 /** 하던 판을 불러온다. 없거나 읽을 수 없으면 null이다. */
 export function loadGame() {
   return unpackGame(readSavedData(GAME_KEY));
@@ -83,8 +98,17 @@ export function packGame(game) {
   return { format: GAME_FORMAT, game };
 }
 
-/** 지금 형식으로 저장된 판만 꺼낸다. 아니면 null이다. */
+/** 지금 형식으로 저장된 판을 꺼낸다. 덱이 한 장 적던 때의 판은 카드를 더해 꺼내고, 그 밖에는 null이다. */
 export function unpackGame(savedData) {
+  if (savedData?.format === SMALLER_DECK_FORMAT) {
+    const { game } = savedData;
+    // 이 형식은 난이도를 고르기 전의 판도 저장했으므로, 손대지 않은 첫날이면 버리고 다시 묻는다.
+    if (isBeforeFirstAction(game)) return null;
+
+    // 맨 아래에 넣어야 다음에 뽑을 카드가 바뀌지 않는다.
+    return { ...game, drawPile: [DECK_UPGRADE_CARD, ...game.drawPile] };
+  }
+
   return savedData?.format === GAME_FORMAT ? savedData.game : null;
 }
 

@@ -18,13 +18,13 @@ export function renderPackPage(pack) {
   const isFull = isPackFull(pack);
   const emptyCount = DECK_SIZE - pack.deck.length;
   const emptySlots = Array.from({ length: emptyCount }, () => createElement('div', 'empty-slot'));
-  const count = createElement('p', isFull ? '' : 'short', STATUS_TEXTS.progress(pack.deck.length, DECK_SIZE));
-  count.id = 'pack-count';
+  const count = getElement('pack-count');
+  count.textContent = STATUS_TEXTS.progress(pack.deck.length, DECK_SIZE);
+  count.className = isFull ? '' : 'short';
 
   getElement('pack-deck').replaceChildren(
     ...pack.deck.map((card, index) => createDeckCard(pack, card, index)),
     ...emptySlots,
-    count,
   );
   renderSpares(pack.spares);
   getElement('start-next-day').disabled = !isFull;
