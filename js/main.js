@@ -35,7 +35,7 @@ import { playAttack } from './view/effects.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { openPackPage, renderPackPage, shakePackCount } from './view/pack.js';
 import { enterFullscreen } from './view/fullscreen.js';
-import { preloadImages, waitForImages } from './view/images.js';
+import { showLoading } from './view/loading.js';
 import { renderPanel } from './view/panel.js';
 import {
   playDodge,
@@ -73,9 +73,8 @@ function prepareGame(nextGame) {
   coverWithDay(game.day);
 }
 
-/** 그림이 준비되면 어둠을 걷는다. 첫 턴의 말풍선은 화면이 다 보인 뒤에 띄운다. */
+/** 어둠을 걷는다. 첫 턴의 말풍선은 화면이 다 보인 뒤에 띄운다. */
 async function beginDay() {
-  await waitForImages();
   await liftDarkness();
   playZombieSounds(game);
 }
@@ -381,7 +380,7 @@ function connectBoardAndCards() {
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */
 function connectPageInputs() {
   // 고르지 않고 창만 닫으면 게임이 멈추므로 Esc를 막는다.
-  for (const id of ['event-dialog', 'pack-page']) {
+  for (const id of ['event-dialog', 'pack-page', 'loading-screen']) {
     getElement(id).addEventListener('cancel', (event) => event.preventDefault());
   }
   // 연달아 누르면 브라우저가 막아도 닫으므로, 고를 것이 남아 있으면 다시 연다.
@@ -401,14 +400,21 @@ async function startWithIntro() {
   if (pack) {
     showGame(createGame(difficulty, day, deck));
     openPackPage(pack);
-    await playIntro();
+    await playIntroWhileLoading();
     return;
   }
 
   // 인트로가 끝나는 순간 게임 화면이 비치지 않게 어둠을 먼저 깔아 둔다.
   prepareGame(loadGame() ?? createGame(difficulty, day, deck));
-  await playIntro();
+  await playIntroWhileLoading();
   await beginDay();
+}
+
+/** 인트로를 보여 주는 동안 그림을 받는다. 인트로가 먼저 끝나면 뒤에 있던 로딩 화면이 드러난다. */
+async function playIntroWhileLoading() {
+  const loading = showLoading();
+  await playIntro();
+  await loading;
 }
 
 /** 페이지가 새 버전으로 바뀐 것이면 하던 판을 바로 잇고, 아니면 인트로부터 시작한다. */
@@ -421,13 +427,13 @@ function resumeOrStart(savedData) {
 
   closeIntro();
   showGame(handedGame);
+  showLoading();
 }
 
 fillStaticTexts();
 connectButtons();
 connectBoardAndCards();
 connectPageInputs();
-preloadImages();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
 const hotReload = window.claude?.hot;

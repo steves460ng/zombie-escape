@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="css/effects.css" />
     <link rel="stylesheet" href="css/day.css" />
     <link rel="stylesheet" href="css/pack.css" />
+    <link rel="stylesheet" href="css/loading.css" />
     <link rel="stylesheet" href="intro/intro.css" />
   </head>
   <body>
@@ -75,6 +76,12 @@
       </div>
     </main>
 
+    <dialog id="loading-screen" aria-labelledby="loading-label">
+      <div id="loading-layout">
+        <p id="loading-label" data-text="loading"></p>
+        <progress id="loading-bar" value="0" aria-labelledby="loading-label"></progress>
+      </div>
+    </dialog>
     <dialog id="day-screen">
       <div id="day-label">
         <h2 id="day-title"></h2>
