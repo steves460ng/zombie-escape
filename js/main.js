@@ -1,7 +1,6 @@
 // 역할: 게임을 시작하고, 누름과 키 입력을 규칙과 화면에 이어 준다.
 import { closeIntro, playIntro } from '../intro/intro.js';
 import { FIRST_DAY, SUPPLY_GOAL } from './data/config.js';
-import { CARD_SOUNDS, SIREN_DELAY_AFTER_STONE, SIREN_SOUND } from './data/audio.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
 import { canMoveTo, createGame, endTurn, findNextDay, isShortAtExit, movePlayer } from './rules/game.js';
@@ -11,15 +10,12 @@ import {
   loadDay,
   loadDifficulty,
   loadGame,
-  loadSoundOn,
   packGame,
   saveDay,
   saveDifficulty,
   saveGame,
-  saveSoundOn,
   unpackGame,
 } from './storage.js';
-import { playSound, setSoundOn } from './view/audio.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { coverWithDay, liftDarkness } from './view/day.js';
 import {
@@ -29,12 +25,11 @@ import {
   renderDifficultyChoices,
   renderEventDialog,
   renderRestartButton,
-  renderSoundToggle,
 } from './view/dialogs.js';
 import { playAttack } from './view/effects.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { renderPanel } from './view/panel.js';
-import { playDodge, playFootstep, playPlayerStep, playZombieSounds, showShortage } from './view/sounds.js';
+import { playDodge, playFootstep, playZombieSounds, showAlerts, showShortage } from './view/sounds.js';
 import { buildStage } from './view/stage.js';
 
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
@@ -42,7 +37,6 @@ const END_TURN_KEY = 'KeyT';
 
 let game;
 let difficulty = loadDifficulty();
-let isSoundOn = loadSoundOn();
 let day = loadDay();
 let undoText = null;
 let followedCell = null;
@@ -60,7 +54,7 @@ function prepareGame(nextGame) {
   coverWithDay(game.day);
 }
 
-/** 어둠을 걷는다. 첫 턴의 소리는 화면이 다 보인 뒤에 들려준다. */
+/** 어둠을 걷는다. 첫 턴의 말풍선은 화면이 다 보인 뒤에 띄운다. */
 async function beginDay() {
   await liftDarkness();
   playZombieSounds(game);
@@ -142,14 +136,12 @@ function tryMove(cell) {
   }
 
   const hasFootstep = isQuietBefore && game.hasMadeNoise;
-  playPlayerStep(game);
   if (hasFootstep) playFootstep(game);
   if (isShortAtExit(game)) tellShortage();
 
   // 새 정보를 얻은 이동까지 취소하면 공짜 정찰이 되므로 막는다.
   const hasNewCell = game.knownCells.length > knownCount;
   const hasNewSiren = game.triggeredSirens.length > sirenCount;
-  if (hasNewSiren) playSound(SIREN_SOUND);
   const hasNewZombie = findVisibleZombies(game).some((zombie) => !seenZombies.includes(zombie));
   const hasNewInformation = hasNewCell || hasNewSiren || hasNewZombie;
   // 발소리가 난 이동을 취소하면 소음을 없던 일로 할 수 있으므로 함께 막는다.
@@ -167,24 +159,7 @@ function changeCards(action, target) {
   const usedCard = action(game, target);
   undoText = null;
   render();
-  if (usedCard) presentUsedCard(usedCard);
-}
-
-/** 쓴 카드의 소리와 움직임을 보여 준다. */
-function presentUsedCard({ cardId, killedZombie }) {
-  playSound(CARD_SOUNDS[cardId]);
-  if (cardId === 'stone') playSound(SIREN_SOUND, SIREN_DELAY_AFTER_STONE);
-  if (killedZombie) playAttack(cardId, game.playerCell, killedZombie);
-}
-
-/** 효과음을 켜거나 끄고 저장한다. */
-function handleSoundToggle() {
-  isSoundOn = !isSoundOn;
-  saveSoundOn(isSoundOn);
-  setSoundOn(isSoundOn);
-  renderSoundToggle(isSoundOn);
-  // 켰을 때 바로 크기를 가늠할 수 있게 한 번 들려준다.
-  playSound(CARD_SOUNDS.walk);
+  if (usedCard?.killedZombie) playAttack(usedCard.cardId, game.playerCell, usedCard.killedZombie);
 }
 
 /** 고른 난이도를 저장하고 하던 판에도 바로 적용한다. */
@@ -215,16 +190,12 @@ function handleRestart({ currentTarget }) {
 /** 턴을 끝내고 화면을 고친다. */
 function handleEndTurn() {
   const seenZombies = findVisibleZombies(game);
-  const cellsBefore = new Map(game.zombies.map((zombie) => [zombie, zombie.cell]));
   const hasDodged = endTurn(game);
   undoText = null;
   render();
 
-  // 안 보이는 좀비가 움직인 것까지 들려주면 위치를 알려 주는 셈이므로 보인 좀비만 고른다.
-  const shownZombies = new Set([...seenZombies, ...findVisibleZombies(game)]);
-  const hasMoved = (zombie) => cellsBefore.has(zombie) && cellsBefore.get(zombie) !== zombie.cell;
-  playZombieSounds(game, [...shownZombies].filter(hasMoved));
-  if (game.ringing) playSound(SIREN_SOUND);
+  playZombieSounds(game);
+  showAlerts(findVisibleZombies(game).filter((zombie) => !seenZombies.includes(zombie)));
   if (hasDodged) playDodge(game);
 }
 
@@ -290,8 +261,7 @@ function connectButtons() {
     undo: handleUndo,
     escape: handleEscape,
     'restart-game': handleRestart,
-    'open-settings': () => openSettings(difficulty, isSoundOn),
-    'sound-toggle': handleSoundToggle,
+    'open-settings': () => openSettings(difficulty),
     'close-settings': () => getElement('settings-page').close(),
     'open-deck': () => openDeck(game),
     'close-deck': () => getElement('deck-dialog').close(),
@@ -354,7 +324,6 @@ function resumeOrStart(savedData) {
 }
 
 fillStaticTexts();
-setSoundOn(isSoundOn);
 connectButtons();
 connectBoardAndCards();
 connectPageInputs();

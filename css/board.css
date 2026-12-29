@@ -185,6 +185,20 @@
   border-bottom: 0;
   transform: translateX(-50%);
 }
+/* 좀비 머리 바로 위에 크게 띄워 갑자기 나타난 것을 알린다. */
+.sound.alert {
+  translate: 0 -78%;
+}
+.sound.alert span {
+  padding: 1px 10px;
+  background: var(--alert-background);
+  color: var(--bright-text);
+  font-size: 20px;
+  line-height: 1.2;
+}
+.sound.alert span::after {
+  border-top-color: var(--alert-background);
+}
 /* 플레이어를 가리지 않게 오른쪽 위에 두고, 위험을 알리는 색을 쓴다. */
 .sound.from-player {
   translate: 68% -50%;
