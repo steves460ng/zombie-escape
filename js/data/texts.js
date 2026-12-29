@@ -160,7 +160,7 @@ export const MESSAGES = {
 };
 
 export const DIALOG_TEXTS = {
-  movesRemain: (count) => `아직 ${count}칸 남음`,
+  movesRemain: (count) => `카드 없이 ${count}칸 더 갈 수 있습니다.\n그래도 카드를 쓸까요?`,
   lootTitle: '하나만 선택',
   randomItem: '무작위 아이템',
   lockCard: (cardName) => `${cardName} 보관`,
