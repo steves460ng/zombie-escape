@@ -46,7 +46,7 @@ function createScene({ seconds, layers }) {
   return scene;
 }
 
-/** 층 하나를 만든다. 나타나는 움직임은 바깥, 반복하는 움직임은 안쪽 요소가 맡아 서로 겹쳐도 된다. */
+/** 층 하나를 만든다. motion은 바깥, action은 안쪽 요소가 맡아 두 움직임이 겹쳐도 된다. */
 function createLayer(layer) {
   const holder = document.createElement('div');
   holder.className = `intro-layer ${findLayerKind(layer)}`;
@@ -55,7 +55,7 @@ function createLayer(layer) {
 
   const content = createContent(layer);
   if (layer.style) content.classList.add(`style-${layer.style}`);
-  if (layer.idle) content.classList.add(`idle-${layer.idle}`);
+  if (layer.action) content.classList.add(`action-${layer.action}`);
   holder.append(content);
   return holder;
 }
@@ -73,10 +73,10 @@ function setLayerStyle(holder, layer) {
     '--y': layer.y ?? 0,
     '--width': layer.width,
     '--height': layer.height,
-    '--size': layer.size,
     '--turn': `${layer.turn ?? 0}deg`,
     '--start': `${layer.start ?? 0}s`,
     '--length': `${layer.length ?? DEFAULT_MOTION_SECONDS}s`,
+    '--action-start': `${layer.actionStart ?? 0}s`,
   };
 
   for (const [name, value] of Object.entries(values)) {
@@ -84,8 +84,8 @@ function setLayerStyle(holder, layer) {
   }
 }
 
-/** 층에 들어갈 그림, 글자, 도형을 만든다. */
-function createContent({ image, backdrop, text, shape }) {
+/** 층에 들어갈 그림, 배경, 도형을 만든다. */
+function createContent({ image, backdrop, shape }) {
   if (image) {
     const picture = document.createElement('img');
     picture.src = image;
@@ -95,8 +95,6 @@ function createContent({ image, backdrop, text, shape }) {
 
   const content = document.createElement('div');
   if (backdrop) content.style.backgroundImage = `url(${backdrop})`;
-  if (text) content.className = 'intro-text';
   if (shape) content.className = `shape-${shape}`;
-  content.textContent = text ?? '';
   return content;
 }

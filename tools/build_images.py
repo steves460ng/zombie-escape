@@ -12,7 +12,7 @@ IMAGE_FOLDER = PROJECT_FOLDER / "img"
 WEBP_QUALITY = 86
 # 인트로는 그림을 화면 가득 보여 주므로 흐려지지 않게 따로 크게 뽑는다.
 INTRO_FOLDER = PROJECT_FOLDER / "intro" / "images"
-INTRO_IMAGE_NAMES = ["player", "normal", "jumper", "runner", "siren", "exit"]
+INTRO_IMAGE_NAMES = ["player", "normal", "jumper", "runner", "siren"]
 INTRO_IMAGE_SCALE = 3
 # 가장 큰 SVG도 잘리지 않고 한 화면에 들어가는 크기다.
 PAGE_SIZE = {"width": 1100, "height": 1100}
@@ -44,7 +44,9 @@ def save_images(
 
 def build_images() -> None:
     """게임용 그림과 인트로용 큰 그림을 모두 저장한다."""
-    intro_paths = [ART_FOLDER / f"{name}.svg" for name in INTRO_IMAGE_NAMES]
+    shared_paths = [ART_FOLDER / f"{name}.svg" for name in INTRO_IMAGE_NAMES]
+    # 인트로에만 쓰는 그림은 게임용 폴더에 섞이지 않게 따로 둔다.
+    intro_paths = shared_paths + sorted((ART_FOLDER / "intro").glob("*.svg"))
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()

@@ -1,11 +1,11 @@
 // 역할: 인트로 창을 열고 닫는다. 게임은 이 파일의 두 함수만 쓴다.
 //
 // 인트로를 바꾸는 방법
-//   문구: texts.js / 장면과 시간: scenes.js / 색과 움직임: intro.css / 그림: images 폴더
+//   장면과 시간: scenes.js / 색과 움직임: intro.css / 그림: images 폴더 (원본은 art 폴더)
 //   영상으로 교체: 영상 파일을 이 폴더에 넣고 scenes.js의 INTRO_VIDEO에 경로를 적는다.
 import { playScenes } from './scene-player.js';
 import { INTRO_VIDEO } from './scenes.js';
-import { INTRO_TEXTS } from './texts.js';
+import { SKIP_LABEL } from './texts.js';
 
 const dialog = document.getElementById('intro');
 const stage = document.getElementById('intro-stage');
@@ -18,7 +18,7 @@ export async function playIntro() {
   dialog.showModal();
   // 창이 열리면 버튼에 자동으로 생기는 굵은 선택 테두리를 없앤다.
   skipButton.blur();
-  skipButton.textContent = INTRO_TEXTS.skip;
+  skipButton.ariaLabel = SKIP_LABEL;
   skipButton.addEventListener('click', () => dialog.close(), { once: true });
 
   const closing = new Promise((resolve) => dialog.addEventListener('close', resolve, { once: true }));
