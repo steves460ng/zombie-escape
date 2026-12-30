@@ -217,6 +217,18 @@ export const SHARE_TEXTS = {
   copyFailed: (address) => `아래 주소를 길게 눌러 복사해 주세요.\n${address}`,
 };
 
+/** 인트로 위쪽에 뜨는 설치와 업데이트 안내다. */
+export const NOTICE_TEXTS = {
+  notInstalled: '설치하면 전체화면으로 바로 할 수 있습니다.',
+  install: '설치',
+  androidGuide:
+    '브라우저 메뉴(⋮ 또는 ≡)에서 "홈 화면에 추가"를 고르세요. 카카오톡 안에서 열었다면 크롬으로 먼저 여세요.',
+  appleGuide: '사파리의 공유 버튼을 누르고 "홈 화면에 추가"를 고르세요.',
+  outdated: '새 버전이 나왔습니다.',
+  update: '업데이트',
+  close: '안내 닫기',
+};
+
 /** 덱 정리 페이지의 카드에 붙는 문구다. */
 export const PACK_TEXTS = {
   copies: (count) => `×${count}`,

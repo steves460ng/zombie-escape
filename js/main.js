@@ -38,6 +38,7 @@ import {
 } from './storage.js';
 import { connectAudio } from './view/audio.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
+import { connectAppNotice } from './view/app-notice.js';
 import { connectCardTooltip } from './view/card-tooltip.js';
 import { coverWithDay, liftDarkness } from './view/day.js';
 import { askDifficulty } from './view/difficulty.js';
@@ -631,6 +632,7 @@ connectSoundOptions();
 connectBoardAndCards();
 connectPageInputs();
 connectAudio(refreshMusic);
+connectAppNotice();
 loadSoundEffects();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
