@@ -4,6 +4,9 @@
   "lang": "ko",
   "start_url": "./",
   "display": "fullscreen",
+  "related_applications": [
+    { "platform": "webapp", "url": "https://steves460ng.github.io/zombie-escape/manifest.webmanifest" }
+  ],
   "background_color": "#050404",
   "theme_color": "#1d1e1b",
   "icons": [

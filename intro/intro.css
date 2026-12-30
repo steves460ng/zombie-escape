@@ -77,6 +77,53 @@
   font-weight: 700;
   animation: blink-start 1.2s ease-in-out infinite alternate;
 }
+/* 설치와 업데이트 안내. 장면이 바뀌어도 늘 위쪽에 보인다. */
+#app-notice {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  translate: -50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(440px, calc(100% - 24px));
+  padding: 10px 6px 10px 14px;
+  border: 1px solid var(--intro-card-edge);
+  border-radius: 12px;
+  background: var(--intro-button);
+  box-shadow: 0 4px 16px var(--intro-shadow);
+  color: var(--dark-text);
+}
+#app-notice[hidden],
+#app-notice [hidden] {
+  display: none;
+}
+#notice-text {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+#notice-action {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--primary-background);
+  color: var(--bright-text);
+  font-weight: 700;
+}
+#close-notice {
+  flex: none;
+  width: 40px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  font-size: 24px;
+}
 @keyframes blink-start {
   to {
     color: color-mix(in srgb, var(--intro-button) 45%, var(--intro-black));
