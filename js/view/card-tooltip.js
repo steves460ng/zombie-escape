@@ -8,17 +8,25 @@ const COVERED_CARD_RATIO = 0.3;
 // 툴팁과 화면 끝 사이에 두는 가장 좁은 간격(px)이다.
 const SCREEN_EDGE_GAP = 8;
 
+// 가만히 눌러도 손가락은 조금씩 흔들리므로, 이만큼(px) 넘게 움직여야 화면을 미는 것으로 본다.
+const LONGEST_HOLD_MOVE = 20;
+
 let holdTimer = null;
+let holdStart = null;
 let isOpenedByHold = false;
 
 /** 덱 정리 페이지의 마우스와 손가락 움직임에 툴팁을 연결한다. */
 export function connectCardTooltip() {
   const page = getElement('pack-page');
   page.addEventListener('pointerover', handleHover);
-  page.addEventListener('pointerdown', startHold);
-  for (const eventName of ['pointerup', 'pointercancel', 'pointerleave', 'scroll']) {
-    page.addEventListener(eventName, hideCardTooltip);
-  }
+  page.addEventListener('pointerleave', handleMouseLeave);
+  page.addEventListener('wheel', hideCardTooltip, { passive: true });
+
+  // 안드로이드는 길게 누르면 손을 떼지 않아도 취소 신호(pointercancel, touchcancel)를 보내기도 한다.
+  // 그때도 설명이 떠야 하므로 취소 신호는 일부러 듣지 않는다.
+  page.addEventListener('touchstart', startHold, { passive: true });
+  page.addEventListener('touchmove', stopHoldWhenMoved, { passive: true });
+  page.addEventListener('touchend', stopWaiting);
 
   // 카드를 옮기는 누름보다 먼저 받아야 막을 수 있으므로 내려가는 단계에서 듣는다.
   page.addEventListener('click', ignoreClickAfterHold, { capture: true });
@@ -27,7 +35,7 @@ export function connectCardTooltip() {
 
 /** 툴팁을 숨기고, 길게 누르는 중이었으면 그만 기다린다. */
 export function hideCardTooltip() {
-  clearTimeout(holdTimer);
+  stopWaiting();
   getElement('card-tooltip').hidden = true;
 }
 
@@ -43,19 +51,39 @@ function handleHover({ target, pointerType }) {
   else hideCardTooltip();
 }
 
-/** 손가락으로 카드를 누르면 정해진 시간 뒤에 설명을 띄운다. */
-function startHold({ target, pointerType }) {
-  isOpenedByHold = false;
-  if (pointerType !== 'touch') return;
+/** 마우스가 페이지를 벗어나면 숨긴다. 손가락은 뗄 때도 이 신호가 오므로 넘어간다. */
+function handleMouseLeave({ pointerType }) {
+  if (pointerType !== 'touch') hideCardTooltip();
+}
 
+/** 손가락으로 카드를 누르면 정해진 시간 뒤에 설명을 띄운다. 떠 있던 설명은 어디를 누르든 숨긴다. */
+function startHold({ target, touches }) {
+  isOpenedByHold = false;
   hideCardTooltip();
+
   const card = target.closest('.card');
   if (!card) return;
 
+  holdStart = { x: touches[0].clientX, y: touches[0].clientY };
   holdTimer = setTimeout(() => {
     isOpenedByHold = true;
     showCardTooltip(card);
   }, CARD_HOLD_MILLISECONDS);
+}
+
+/** 화면을 밀려고 손가락을 움직였으면 설명을 띄우지 않고, 떠 있으면 숨긴다. */
+function stopHoldWhenMoved({ touches }) {
+  if (!holdStart) return;
+
+  const { clientX, clientY } = touches[0];
+  const movedDistance = Math.hypot(clientX - holdStart.x, clientY - holdStart.y);
+  if (movedDistance > LONGEST_HOLD_MOVE) hideCardTooltip();
+}
+
+/** 길게 누르기를 더 기다리지 않는다. 이미 뜬 설명은 손을 떼고도 읽을 수 있게 남긴다. */
+function stopWaiting() {
+  clearTimeout(holdTimer);
+  holdStart = null;
 }
 
 /** 설명을 보려고 길게 누른 카드가 손을 뗄 때 옮겨지지 않게 한다. */
