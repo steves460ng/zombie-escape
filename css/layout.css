@@ -390,9 +390,19 @@ dialog button:disabled {
   margin: 0;
   accent-color: var(--end-turn-edge);
 }
+#share-game,
 #restart-game {
   width: 100%;
   margin-top: 12px;
+}
+#share-note {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  /* 복사가 막힌 곳에서는 여기 적힌 주소를 직접 골라 복사한다. */
+  user-select: text;
+}
+#share-note:empty {
+  display: none;
 }
 #settings-page #restart-game.confirming {
   background: var(--end-turn-background);

@@ -17,6 +17,8 @@ const BROWSER_GLOBALS = [
   'fetch',
   'performance',
   'URL',
+  'location',
+  'navigator',
 ];
 
 export default [

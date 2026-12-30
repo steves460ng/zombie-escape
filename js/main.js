@@ -56,6 +56,7 @@ import { openPackPage, renderPackPage, shakePackCount } from './view/pack.js';
 import { enterFullscreen } from './view/fullscreen.js';
 import { showLoading } from './view/loading.js';
 import { renderPanel } from './view/panel.js';
+import { shareGame } from './view/share.js';
 import {
   loadSoundEffects,
   playCardSound,
@@ -479,6 +480,7 @@ function connectButtons() {
     'cancel-move': () => getElement('move-dialog').close(),
     'toggle-music': toggleMusic,
     'toggle-effects': toggleEffects,
+    'share-game': shareGame,
     'restart-game': handleRestart,
     'start-next-day': handleNextDay,
     'open-settings': openSettings,

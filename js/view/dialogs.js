@@ -7,6 +7,7 @@ import { findNextDay, hasReachedEnding } from '../rules/game.js';
 import { createElement, fillCard, getElement } from './element.js';
 import { createImage } from './images.js';
 import { hasMusicOn } from './music.js';
+import { renderShareNote } from './share.js';
 import { hasEffectsOn } from './sound-effects.js';
 
 /** 게임 상태에 맞춰 수색 보상 창이나 결과 창을 연다. */
@@ -102,6 +103,7 @@ function placeOnBoard(dialog) {
 export function openSettings() {
   getElement('toggle-music').checked = hasMusicOn();
   getElement('toggle-effects').checked = hasEffectsOn();
+  renderShareNote('');
   renderRestartButton(false);
   getElement('settings-page').showModal();
 }

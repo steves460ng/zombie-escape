@@ -29,6 +29,7 @@ export const LABELS = {
   endTurn: '턴 끝내기',
   music: '배경음악',
   soundEffects: '효과음',
+  shareGame: '친구에게 공유하기',
   openRules: '규칙 보기',
   openCinematics: '시네마틱',
   watchIntro: '인트로',
@@ -201,6 +202,12 @@ export const DIALOG_TEXTS = {
   restart: '게임 다시 하기',
   restartFromFirstDay: '처음부터 다시하기',
   confirmRestart: '한 번 더 누르면 첫날로 돌아갑니다',
+};
+
+/** 설정의 공유 버튼 아래에 나오는 안내다. */
+export const SHARE_TEXTS = {
+  copied: '게임 주소를 복사했습니다. 친구에게 붙여 넣어 보내세요.',
+  copyFailed: (address) => `아래 주소를 길게 눌러 복사해 주세요.\n${address}`,
 };
 
 /** 덱 정리 페이지의 카드에 붙는 문구다. */
