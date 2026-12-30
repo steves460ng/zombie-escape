@@ -1,7 +1,7 @@
 // 역할: 화면 요소를 찾거나 만드는 작은 도구를 둔다.
 import { BOARD_SIZE } from '../data/config.js';
 import { CARD_IMAGES } from '../data/graphics.js';
-import { CARD_TEXTS, LABELS, RULES } from '../data/texts.js';
+import { CARD_TEXTS, LABELS, RULE_GROUPS } from '../data/texts.js';
 import { findPosition } from '../rules/grid.js';
 import { createImage } from './images.js';
 
@@ -48,7 +48,17 @@ export function fillStaticTexts() {
   for (const element of document.querySelectorAll('[data-text]')) {
     element.textContent = LABELS[element.dataset.text];
   }
-  getElement('rules').replaceChildren(...RULES.map((rule) => createElement('li', '', rule)));
+  getElement('rules').replaceChildren(...RULE_GROUPS.map(createRuleGroup));
+}
+
+/** 규칙 한 묶음을 제목과 목록으로 만든다. */
+function createRuleGroup({ title, rules }) {
+  const list = createElement('ul');
+  list.append(...rules.map((rule) => createElement('li', '', rule)));
+
+  const group = createElement('section');
+  group.append(createElement('h3', '', title), list);
+  return group;
 }
 
 /** 움직임 줄이기 설정을 켰는지 알려 준다. */
