@@ -192,6 +192,8 @@ export const DIALOG_TEXTS = {
   deckCount: (cardName, count) => `${cardName} ×${count}`,
   nextDay: '오늘도 생존',
   ending: '옥상으로',
+  musicOn: '배경음악 켜짐',
+  musicOff: '배경음악 꺼짐',
   restart: '게임 다시 하기',
   restartFromFirstDay: '처음부터 다시하기',
   confirmRestart: '한 번 더 누르면 첫날로 돌아갑니다',

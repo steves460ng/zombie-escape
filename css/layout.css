@@ -367,6 +367,7 @@ dialog button:disabled {
 #settings-page details {
   margin-top: 32px;
 }
+#toggle-music,
 #restart-game {
   width: 100%;
   margin-top: 12px;

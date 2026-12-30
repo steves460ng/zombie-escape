@@ -65,6 +65,23 @@
   background: var(--intro-button);
   mask: var(--skip-icon) center / contain no-repeat;
 }
+#intro-start {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: var(--intro-black);
+  color: var(--intro-button);
+  font-size: 22px;
+  font-weight: 700;
+  animation: blink-start 1.2s ease-in-out infinite alternate;
+}
+@keyframes blink-start {
+  to {
+    color: color-mix(in srgb, var(--intro-button) 45%, var(--intro-black));
+  }
+}
 
 /* 층의 위치 */
 .intro-scene {
