@@ -232,6 +232,10 @@ details ul {
 details li {
   margin-bottom: 5px;
 }
+#rules h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
 dialog {
   color: var(--dark-text);
   background: var(--dialog-background);

@@ -6,10 +6,9 @@ import {
   DODGE_CHANCE,
   FLASHLIGHT_STEPS,
   FOOTSTEP_CHANCE,
+  FREE_MOVES_PER_TURN,
   KEPT_CARD_LIMIT,
-  LAST_DAY,
   MAX_DIFFICULTY,
-  NIGHT_SPAWN_BASE_TURNS,
   NOISY_DETECTION_RANGE,
   SIGHT_RANGE,
   SIREN_DURATION,
@@ -38,7 +37,7 @@ export const LABELS = {
   openCheats: '치트모드',
   cheatEscape: '바로 탈출',
   cheatItems: '아이템 모두 얻기',
-  difficultyTitle: '생존 난이도를 고르세요.',
+  difficultyTitle: '난이도를 고르세요.',
   closeDeck: '닫기',
   confirm: '확인',
   cancel: '취소',
@@ -47,30 +46,84 @@ export const LABELS = {
   startNextDay: '다음 날로',
 };
 
-export const RULES = [
-  `물자 ${SUPPLY_GOAL}개를 모아 맨 오른쪽 위 문에서 탈출하세요. 더 챙기면 등급이 오릅니다.`,
-  `탈출하면 하루를 버티고, 그날 얻은 카드로 덱을 정리해 다음 날로 넘어갑니다. 감염되면 첫날로 돌아갑니다. 마지막은 ${LAST_DAY}일째입니다.`,
-  `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 밤에는 ${NIGHT_SPAWN_BASE_TURNS}에서 난이도(1~${MAX_DIFFICULTY})를 뺀 턴마다 지도 아무 곳에나 좀비가 나타납니다. 하늘을 누르면 남은 턴이 보입니다.`,
-  `${ZOMBIE_GROWTH_DAYS}일을 버틸 때마다 1/3 확률로 좀비가 한 마리 늘어납니다. 감염되면 처음 수로 돌아갑니다.`,
-  `카드를 누르면 바로 사용합니다. 카드 아래 열쇠를 누르면 잠겨서 이번 턴에는 쓸 수 없고 다음 턴 손패에 남습니다. ${KEPT_CARD_LIMIT}장까지 잠글 수 있고, 다시 누르면 풀립니다.`,
-  '매 턴 기본으로 1칸 움직일 수 있습니다. 카드로 더 움직일 수 있습니다. 좀비가 있는 칸도 밀치고 지나갈 수 있습니다.',
-  `좀비는 ${SIGHT_RANGE}칸 안에서 벽에 가리지 않은 나를 보면 쫓아옵니다. 벽 뒤로 숨으면 턴마다 1/3 확률로 나를 놓치고, ${CHASE_RANGE}칸보다 멀어지면 반드시 놓칩니다.`,
-  `달리기나 전력질주로 소음을 내면 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 벽 너머에서도 그 턴에만 다가옵니다.`,
-  `그냥 걸어도 한 칸마다 ${FOOTSTEP_CHANCE * 100}% 확률로 발소리가 나고, 달리기와 똑같이 들립니다.`,
-  `좀비는 ${SIGHT_RANGE}칸 안에 있고 벽에 가리지 않아야 보입니다. 안 보이는 좀비는 가끔 소리를 내고, 그 근처에 말풍선이 잠깐 뜹니다.`,
-  `붉은 선은 나를 쫓는 좀비가 갈 길입니다. 붉은 칸에서 턴을 끝내면 물립니다. ${DODGE_CHANCE * 100}% 확률로 뿌리칩니다.`,
-  '머리 위에 느낌표가 뜬 좀비는 나를 쫓는 중이고, 물음표가 뜬 좀비는 소리를 듣고 이번 턴에만 다가옵니다. 벽 너머에 있으면 표시만 보이고, 싸이렌으로 가는 길에 나를 덮칠 좀비도 물음표로 보입니다. 은신하거나 싸이렌이 울리면 추격이 끊깁니다. 쫓지 않는 좀비는 가끔 이리저리 떠돕니다.',
-  `${BITE_LIMIT}번 물리면 끝납니다. 은신하면 그 턴에는 물리지 않습니다.`,
-  `상자가 있는 칸에서 수색하면 물자와 새 카드 중 하나만 가져갑니다. 물자 ${SUPPLY_GOAL}개를 채운 뒤에 물자를 고르면 짐 대신 무작위 아이템을 얻습니다.`,
-  '몽둥이나 쇠지렛대를 쓸 때 옆에 좀비가 여러 칸 있으면 노란 칸 중 하나를 눌러 공격합니다. 카드를 다시 누르면 취소합니다.',
-  '쇠지렛대는 쓸 때마다 1/3 확률로 부서져 사라집니다. 좀비를 처치하면 1/8 확률로 무작위 아이템을 얻습니다.',
-  '물자, 부상, 감염은 쓸 수 없는 카드로 덱에 섞여 손패를 막습니다.',
-  '일반좀비는 한 턴에 1칸, 붉은 옷의 질주좀비는 2칸 움직입니다.',
-  '점프좀비는 체스의 나이트처럼 벽을 넘어 움직입니다.',
-  `싸이렌 칸을 처음 밟으면 저절로 울립니다. ${SIREN_DURATION}턴 동안 거리에 상관없이 모든 좀비가 평소 속도로 그쪽으로 갑니다.`,
-  `돌은 ${SIGHT_RANGE}칸 안에 있고 벽에 가리지 않은 싸이렌에만 던질 수 있습니다.`,
-  '지도는 손가락이나 마우스로 끌어서 둘러볼 수 있습니다.',
-  'PC에서는 방향키로 이동하고, 숫자키로 카드를 쓰고, T로 턴을 끝냅니다.',
+/** 규칙 보기에 나오는 규칙이다. 플레이어가 겪는 상황별로 묶는다. */
+export const RULE_GROUPS = [
+  {
+    title: '목표',
+    rules: [
+      '물자를 모아 탈출하세요!!',
+      '탈출하면 하루를 버티고, 그날 얻은 카드로 덱을 정리해 다음 날로 넘어갑니다.',
+      `${ZOMBIE_GROWTH_DAYS}일을 버틸 때마다 1/3 확률로 좀비가 한 마리 늘어납니다.`,
+    ],
+  },
+  {
+    title: '내 차례',
+    rules: [
+      `카드 없이도 턴마다 ${FREE_MOVES_PER_TURN}칸은 갈 수 있습니다. 더 가려면 이동 카드를 쓰세요.`,
+      '카드는 누르면 바로 써집니다.',
+      `카드 아래 열쇠를 누르면 다음 턴까지 아껴 둘 수 있습니다. ${KEPT_CARD_LIMIT}장까지 되고, 다시 누르면 풀립니다.`,
+      '물자, 부상, 감염은 쓸 수 없는 카드입니다. 손패에서 자리만 차지합니다.',
+    ],
+  },
+  {
+    title: '상자를 찾았을 때',
+    rules: [
+      '상자 위에서 수색 카드를 쓰면 물자와 새 카드 중 하나를 가질 수 있습니다.',
+      `물자 ${SUPPLY_GOAL}개를 모은 뒤에 또 물자를 고르면 무작위 아이템이 나옵니다. 등급도 오릅니다.`,
+    ],
+  },
+  {
+    title: '좀비를 피할 때',
+    rules: [
+      `좀비는 ${SIGHT_RANGE}칸 앞까지 봅니다. 그 안에서 눈에 띄면 쫓아옵니다. 벽 뒤에 있으면 못 봅니다.`,
+      `나도 ${SIGHT_RANGE}칸 앞까지만 보입니다. 안 보이는 좀비는 가끔 소리를 내고, 그 근처에 말풍선이 뜹니다.`,
+      `달리기나 전력질주를 쓰면 시끄러워서 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 벽 너머에서도 다가옵니다. 그 턴에만 그렇습니다.`,
+      `그냥 걸어도 한 칸마다 ${FOOTSTEP_CHANCE * 100}% 확률로 발소리가 납니다. 좀비에게는 달리는 소리와 똑같이 들립니다.`,
+    ],
+  },
+  {
+    title: '좀비에게 쫓길 때',
+    rules: [
+      '머리 위 !는 나를 쫓는 좀비, ?는 소리를 듣고 이번 턴에만 다가오는 좀비입니다. 싸이렌으로 가다가 나를 덮칠 좀비에게도 ?가 뜹니다.',
+      `붉은 선은 좀비가 올 길입니다. 붉은 칸에서 턴을 끝내면 물립니다. ${DODGE_CHANCE * 100}% 확률로 뿌리칩니다.`,
+      `벽 뒤로 숨으면 턴마다 1/3 확률로 따돌립니다. ${CHASE_RANGE}칸보다 멀어지면 반드시 따돌립니다.`,
+      '은신하면 추격이 끊기고, 그 턴에는 물리지 않습니다.',
+      `${BITE_LIMIT}번 물리면 감염되어 첫날로 돌아갑니다. 늘어난 좀비도 처음 수로 돌아갑니다.`,
+    ],
+  },
+  {
+    title: '좀비와 싸울 때',
+    rules: [
+      '좀비가 있는 칸도 밀치고 지나갈 수 있습니다.',
+      '몽둥이와 쇠지렛대는 바로 옆 좀비에게 씁니다. 여럿이면 노란 칸 중 하나를 고르세요. 카드를 다시 누르면 취소됩니다.',
+      '쇠지렛대는 쓸 때마다 1/3 확률로 부서집니다.',
+      '좀비를 처치하면 1/8 확률로 무작위 아이템이 나옵니다.',
+    ],
+  },
+  {
+    title: '싸이렌이 울릴 때',
+    rules: [
+      `싸이렌 칸은 처음 밟으면 울립니다. 돌을 던져 울릴 수도 있습니다. ${SIGHT_RANGE}칸 안에 보이는 싸이렌만 맞힐 수 있습니다.`,
+      `싸이렌이 울리면 추격이 끊기고, ${SIREN_DURATION}턴 동안 모든 좀비가 싸이렌으로 몰려갑니다.`,
+    ],
+  },
+  {
+    title: '밤이 되면',
+    rules: [
+      `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 하늘을 누르면 남은 턴이 보입니다.`,
+      `밤에는 몇 턴마다 지도 어딘가에 좀비가 나타납니다. 난이도가 높을수록 자주 나타나고, ${MAX_DIFFICULTY}단계에서는 턴마다 나옵니다.`,
+    ],
+  },
+  {
+    title: '좀비 종류와 조작법',
+    rules: [
+      '일반좀비는 한 턴에 1칸, 붉은 옷을 입은 질주좀비는 2칸 움직입니다.',
+      '점프좀비는 벽을 넘어 움직입니다.',
+      '쫓지 않는 좀비는 가끔 이리저리 떠돕니다.',
+      '지도는 손가락이나 마우스로 끌어서 볼 수 있습니다.',
+      'PC에서는 방향키로 이동하고, 숫자키로 카드를 쓰고, T로 턴을 끝냅니다.',
+    ],
+  },
 ];
 
 export const CARD_TEXTS = {
@@ -78,12 +131,12 @@ export const CARD_TEXTS = {
   run: { name: '달리기', text: '2칸 이동, 소음' },
   sprint: { name: '전력질주', text: '3칸 이동, 소음' },
   search: { name: '수색', text: '상자 열기' },
-  hide: { name: '은신', text: '추격 끊기' },
-  fight: { name: '몽둥이', text: '처치, 부상 입음' },
-  stone: { name: '돌', text: '보이는 싸이렌 울리기' },
-  crowbar: { name: '쇠지렛대', text: '다치지 않고 처치' },
-  bandage: { name: '붕대', text: '부상 1장 제거, 1회용' },
-  flashlight: { name: '손전등', text: `${FLASHLIGHT_STEPS}걸음 안을 밝히고 1장 뽑기` },
+  hide: { name: '은신', text: '좀비를 따돌리고 숨는다.' },
+  fight: { name: '몽둥이', text: '좀비를 잡지만 다친다!' },
+  stone: { name: '돌', text: '던져서 싸이렌을 울린다.' },
+  crowbar: { name: '쇠지렛대', text: '한 방에 보내 버린다.' },
+  bandage: { name: '붕대', text: '부상 1장 치료, 1회용' },
+  flashlight: { name: '손전등', text: '주변을 밝히고 1장 뽑는다.' },
   supply: { name: '물자', text: '무거운 짐' },
   injury: { name: '부상', text: '쓸 수 없음' },
   infection: { name: '감염', text: '쓸 수 없음' },
@@ -91,7 +144,7 @@ export const CARD_TEXTS = {
 
 export const ZOMBIE_TEXTS = {
   normal: { name: '일반좀비', text: '1칸 이동' },
-  jumper: { name: '점프좀비', text: '나이트 점프' },
+  jumper: { name: '점프좀비', text: '벽 넘어 이동' },
   runner: { name: '질주좀비', text: '2칸 이동' },
 };
 
@@ -157,40 +210,40 @@ export const STATUS_TEXTS = {
 
 /** 카드를 쓸 수 없는 이유다. */
 export const PROBLEMS = {
-  blocked: '손패를 막는 카드라 쓸 수 없습니다.',
+  blocked: '자리만 차지하는 카드라 쓸 수 없습니다.',
   noLoot: '상자가 있는 칸에서 쓸 수 있습니다.',
   noZombie: '바로 옆에 좀비가 있을 때 쓸 수 있습니다.',
-  noSiren: `${SIGHT_RANGE}칸 안에 벽에 가리지 않은 싸이렌이 있을 때 던질 수 있습니다.`,
+  noSiren: `${SIGHT_RANGE}칸 안에 싸이렌이 보여야 던질 수 있습니다.`,
   noInjury: '치료할 부상이 없습니다.',
 };
 
 /** 게임이 진행되면서 바뀌는 안내 문구다. */
 export const MESSAGES = {
   cardKept: (cardName) => `${cardName} 카드를 보관했습니다. 다음 턴에 쓸 수 있습니다.`,
-  cardReleased: (cardName) => `${cardName} 카드의 보관을 취소했습니다.`,
+  cardReleased: (cardName) => `${cardName} 카드를 보관하지 않습니다.`,
   nightZombie: (zombieName) => `밤이 깊어 어딘가에 ${zombieName}가 나타났습니다.`,
   start: '점선 칸을 눌러 움직이세요. 출구는 지도 맨 오른쪽 위에 있습니다.',
   movesLeft: (count) => `${count}칸 더 움직일 수 있습니다.`,
   noise: `소리가 났다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
   footstep: `발소리가 났다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
-  noMoves: '이동력이 없습니다. 이동 카드를 쓰거나 턴을 끝내세요.',
+  noMoves: '더 움직일 수 없습니다. 이동 카드를 쓰거나 턴을 끝내세요.',
   unreachable: '점선이 있는 옆 칸으로만 움직일 수 있습니다.',
   sirenTrap: '싸이렌이 울렸다! 좀비가 몰려오기 전에 이 칸을 벗어나세요.',
   sirenThrown: `싸이렌이 울린다. ${SIREN_DURATION}턴 동안 좀비가 그쪽으로 달려갑니다.`,
   pickSiren: '울릴 싸이렌 칸을 누르세요.',
   pickZombie: '공격할 좀비 칸을 누르세요.',
-  cancelPicking: '대상 고르기를 취소했습니다.',
+  cancelPicking: '카드를 쓰지 않기로 했습니다.',
   hidden: '숨을 죽였다. 이번 턴에는 물리지 않습니다.',
   flashlight: `${FLASHLIGHT_STEPS}걸음 안을 밝히고 카드 1장을 뽑았습니다.`,
   killed: '좀비를 처치했습니다.',
   killedHurt: '좀비를 처치했지만 다쳤습니다. 부상이 덱에 섞입니다.',
   killedBitten: '좀비를 처치했지만 다치고 물렸습니다. 부상과 감염이 덱에 섞입니다.',
   weaponBroken: (cardName) => `${cardName} 카드가 부서져 사라졌습니다.`,
-  healed: '부상 1장을 덱에서 없앴습니다.',
+  healed: '부상 1장을 치료했습니다.',
   cardGained: (cardName) => `${cardName} 카드가 덱에 들어갔습니다.`,
   allItemsGained: '아이템을 종류마다 한 장씩 덱에 넣었습니다.',
-  missingSupplies: (count) => `물자가 ${count}개 더 있어야 탈출할 수 있습니다.`,
-  goalReached: '목표 달성! 출구로 가거나, 더 챙길 수 있습니다.',
+  missingSupplies: (count) => `물자를 ${count}개 더 모아야 탈출할 수 있습니다.`,
+  goalReached: '물자를 다 모았습니다! 출구로 가거나 더 챙기세요.',
   bitten: '물렸다! 감염 카드가 덱에 섞입니다. 어서 떨어지세요.',
   dodged: '좀비를 뿌리쳤습니다. 어서 떨어지세요.',
   newTurn: '새 카드를 뽑았습니다.',
@@ -199,8 +252,8 @@ export const MESSAGES = {
 };
 
 export const DIALOG_TEXTS = {
-  movesRemain: (count) => `카드 없이 ${count}칸 더 갈 수 있습니다.\n그래도 카드를 쓸까요?`,
-  lootTitle: '하나만 선택',
+  movesRemain: (count) => `카드 없이도 ${count}칸 더 갈 수 있습니다.\n그래도 카드를 쓸까요?`,
+  lootTitle: '하나만 고르세요',
   randomItem: '무작위 아이템',
   lockCard: (cardName) => `${cardName} 보관`,
   deckCount: (cardName, count) => `${cardName} ×${count}`,
