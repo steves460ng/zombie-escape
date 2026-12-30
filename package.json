@@ -6,7 +6,8 @@
     "start": "python3 -m http.server 8000",
     "format": "prettier --write .",
     "lint": "prettier --check . && eslint js intro tools",
-    "simulate": "node tools/simulate.js"
+    "simulate": "node tools/simulate.js",
+    "playtest": "node tools/playtest/run.js"
   },
   "devDependencies": {
     "@eslint/js": "^9",
