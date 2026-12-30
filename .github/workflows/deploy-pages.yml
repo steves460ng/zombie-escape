@@ -33,6 +33,15 @@ jobs:
           mkdir _site
           cp -r index.html manifest.webmanifest css js img intro audio _site/
 
+      # 브라우저는 파일마다 따로 최대 10분 동안 옛것을 쓴다. 새 화면에 옛 문구나 코드가 섞이면
+      # 글자가 비거나 기능이 멈추므로, 배포마다 주소를 바꿔 한 버전의 파일끼리만 불러오게 한다.
+      - name: 코드와 모양 파일의 주소에 버전 붙이기
+        run: |
+          version="${GITHUB_SHA::10}"
+          sed -i -E "s#((href|src)=\"(css|intro|js)/[^\"?]+\.(css|js))\"#\1?v=$version\"#" _site/index.html
+          find _site/js _site/intro -name '*.js' -exec \
+            sed -i -E "s#(from '\.[^'?]+\.js)'#\1?v=$version'#" {} +
+
       - name: 배포할 파일 올리기
         uses: actions/upload-pages-artifact@v4
         with:
