@@ -30,7 +30,7 @@ export function connectCardTooltip() {
 
   // 카드를 옮기는 누름보다 먼저 받아야 막을 수 있으므로 내려가는 단계에서 듣는다.
   page.addEventListener('click', ignoreClickAfterHold, { capture: true });
-  page.addEventListener('contextmenu', preventCardMenu);
+  page.addEventListener('contextmenu', openByLongPress);
 }
 
 /** 툴팁을 숨기고, 길게 누르는 중이었으면 그만 기다린다. */
@@ -65,10 +65,14 @@ function startHold({ target, touches }) {
   if (!card) return;
 
   holdStart = { x: touches[0].clientX, y: touches[0].clientY };
-  holdTimer = setTimeout(() => {
-    isOpenedByHold = true;
-    showCardTooltip(card);
-  }, CARD_HOLD_MILLISECONDS);
+  holdTimer = setTimeout(() => openByHold(card), CARD_HOLD_MILLISECONDS);
+}
+
+/** 길게 누른 카드의 설명을 띄운다. */
+function openByHold(card) {
+  clearTimeout(holdTimer);
+  isOpenedByHold = true;
+  showCardTooltip(card);
 }
 
 /** 화면을 밀려고 손가락을 움직였으면 설명을 띄우지 않고, 떠 있으면 숨긴다. */
@@ -94,9 +98,14 @@ function ignoreClickAfterHold(event) {
   event.stopPropagation();
 }
 
-/** 휴대폰에서 길게 누를 때 뜨는 그림 메뉴가 설명을 가로막지 않게 한다. */
-function preventCardMenu(event) {
-  if (event.target.closest('.card')) event.preventDefault();
+/** 휴대폰이 길게 누름을 알아채 메뉴를 띄우려 하면, 메뉴 대신 설명을 띄운다. */
+function openByLongPress(event) {
+  const card = event.target.closest('.card');
+  if (!card) return;
+
+  event.preventDefault();
+  // 기기마다 길게 누름으로 보는 시간이 달라, 기다리던 시간이 남았어도 기기의 판단을 따른다.
+  if (holdStart) openByHold(card);
 }
 
 /** 카드 설명을 그 카드의 그림 위에 겹쳐 띄운다. */
