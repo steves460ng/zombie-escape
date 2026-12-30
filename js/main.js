@@ -35,6 +35,7 @@ import {
   savePack,
   unpackGame,
 } from './storage.js';
+import { connectAudio } from './view/audio.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
 import { coverWithDay, liftDarkness } from './view/day.js';
 import { askDifficulty } from './view/difficulty.js';
@@ -43,7 +44,6 @@ import {
   openDeck,
   openSettings,
   renderEventDialog,
-  renderMusicButton,
   renderRestartButton,
 } from './view/dialogs.js';
 import { playAttack } from './view/effects.js';
@@ -51,12 +51,19 @@ import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js
 import { playEnding } from './view/ending.js';
 import { loadEndingImages, loadInfectionImages } from './view/images.js';
 import { playInfection } from './view/infection.js';
-import { connectMusic, loadMusic, playMusic, toggleMusic } from './view/music.js';
+import { loadMusic, playMusic, refreshMusic, toggleMusic } from './view/music.js';
 import { openPackPage, renderPackPage, shakePackCount } from './view/pack.js';
 import { enterFullscreen } from './view/fullscreen.js';
 import { showLoading } from './view/loading.js';
 import { renderPanel } from './view/panel.js';
 import { shareGame } from './view/share.js';
+import {
+  loadSoundEffects,
+  playCardSound,
+  playPlayerStep,
+  playSiren,
+  toggleEffects,
+} from './view/sound-effects.js';
 import {
   playDodge,
   playFootstep,
@@ -254,7 +261,9 @@ function tryMove(cell) {
 
   const gameBefore = JSON.parse(beforeText);
   const hasFootstep = !gameBefore.hasMadeNoise && game.hasMadeNoise;
+  playPlayerStep(hasFootstep);
   if (hasFootstep) playFootstep(game);
+  if (game.triggeredSirens.length > gameBefore.triggeredSirens.length) playSiren();
   if (isShortAtExit(game)) tellShortage();
 
   const hasNewZombie = findKnownZombies(game).some((zombie) => !seenZombies.includes(zombie));
@@ -292,6 +301,7 @@ function changeCards(action, target) {
   // 쓸 수 없는 카드를 눌렀거나 대상을 고르는 중이면 바뀐 것이 없으므로 이동을 취소할 수 있게 둔다.
   if (usedCard) undoText = null;
   render();
+  if (usedCard) playCardSound(usedCard.cardId);
   if (!usedCard?.killedZombie) return;
 
   playAttack(usedCard.cardId, game.playerCell, usedCard.killedZombie);
@@ -317,12 +327,6 @@ function handleRestart({ currentTarget }) {
   startNewGame();
 }
 
-/** 배경음악을 켜거나 끈다. */
-function handleMusicToggle() {
-  toggleMusic();
-  renderMusicButton();
-}
-
 /** 설정에서 고른 장면을 보여 주고 설정으로 돌아온다. 하던 판과 진행은 건드리지 않는다. */
 async function handleCinematic({ target }) {
   const button = target.closest('[data-cinematic]');
@@ -335,13 +339,25 @@ async function handleCinematic({ target }) {
 /** 턴을 끝내고 화면을 고친다. */
 function handleEndTurn() {
   const expectedZombies = findKnownZombies(game);
+  const seenZombies = findVisibleZombies(game);
+  const cellsBefore = new Map(game.zombies.map((zombie) => [zombie.id, zombie.cell]));
   const hasDodged = endTurn(game);
   undoText = null;
   render();
 
-  playZombieSounds(game);
+  playZombieSounds(game, findSeenMovingZombies(seenZombies, cellsBefore));
+  if (game.ringing) playSiren();
   revealNewZombies(expectedZombies);
   if (hasDodged) playDodge(game);
+}
+
+/** 움직이는 모습이 보인 좀비를 찾는다. 안 보이는 좀비의 움직임까지 들려주면 위치가 새어 나간다. */
+function findSeenMovingZombies(seenZombies, cellsBefore) {
+  const seenIds = new Set([...seenZombies, ...findVisibleZombies(game)].map((zombie) => zombie.id));
+  return game.zombies.filter(({ id, cell }) => {
+    const hasMoved = cellsBefore.has(id) && cellsBefore.get(id) !== cell;
+    return hasMoved && seenIds.has(id);
+  });
 }
 
 /** 쫓아오는 줄도 모르던 좀비가 어둠 속에서 나타나는 모습을 보여 준다. */
@@ -462,7 +478,8 @@ function connectButtons() {
     escape: handleEscape,
     'confirm-move': handleMoveConfirm,
     'cancel-move': () => getElement('move-dialog').close(),
-    'toggle-music': handleMusicToggle,
+    'toggle-music': toggleMusic,
+    'toggle-effects': toggleEffects,
     'share-game': shareGame,
     'restart-game': handleRestart,
     'start-next-day': handleNextDay,
@@ -575,7 +592,8 @@ buildStatus();
 connectButtons();
 connectBoardAndCards();
 connectPageInputs();
-connectMusic();
+connectAudio(refreshMusic);
+loadSoundEffects();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
 const hotReload = window.claude?.hot;

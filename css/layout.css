@@ -376,7 +376,20 @@ dialog button:disabled {
   gap: 8px;
   padding-bottom: 14px;
 }
-#toggle-music,
+.sound-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sound-option input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--end-turn-edge);
+}
 #share-game,
 #restart-game {
   width: 100%;

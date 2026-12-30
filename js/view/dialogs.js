@@ -8,6 +8,7 @@ import { createElement, fillCard, getElement } from './element.js';
 import { createImage } from './images.js';
 import { hasMusicOn } from './music.js';
 import { renderShareNote } from './share.js';
+import { hasEffectsOn } from './sound-effects.js';
 
 /** 게임 상태에 맞춰 수색 보상 창이나 결과 창을 연다. */
 export function renderEventDialog(game) {
@@ -100,15 +101,11 @@ function placeOnBoard(dialog) {
 
 /** 설정 페이지를 연다. */
 export function openSettings() {
-  renderMusicButton();
+  getElement('toggle-music').checked = hasMusicOn();
+  getElement('toggle-effects').checked = hasEffectsOn();
   renderShareNote('');
   renderRestartButton(false);
   getElement('settings-page').showModal();
-}
-
-/** 배경음악 버튼에 지금 켜졌는지를 적는다. */
-export function renderMusicButton() {
-  getElement('toggle-music').textContent = hasMusicOn() ? DIALOG_TEXTS.musicOn : DIALOG_TEXTS.musicOff;
 }
 
 /** 처음부터 다시하기 버튼을 그린다. 한 번 누른 뒤에는 한 번 더 누르라고 알린다. */
