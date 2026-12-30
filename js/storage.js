@@ -1,4 +1,4 @@
-// 역할: 난이도, 버틴 날짜, 덱, 하던 판, 아직 보지 않은 엔딩, 음악 설정을 브라우저에 저장하고 불러온다.
+// 역할: 난이도, 버틴 날짜, 덱, 하던 판, 아직 보지 않은 엔딩, 소리 설정을 브라우저에 저장하고 불러온다.
 import {
   BOARD_SIZE,
   DECK_UPGRADE_CARD,
@@ -17,6 +17,7 @@ const EXTRA_ZOMBIES_KEY = 'zombie-escape-extra-zombies';
 const PACK_KEY = 'zombie-escape-pack';
 const ENDING_KEY = 'zombie-escape-ending';
 const MUSIC_KEY = 'zombie-escape-music';
+const EFFECTS_KEY = 'zombie-escape-effects';
 const GAME_KEY = 'zombie-escape-game';
 // 게임 상태의 형식을 바꾸면 이 값도 바꾼다. 옛 형식의 판을 이어 하다 멈추는 일을 막는다.
 const GAME_FORMAT = `maze-${BOARD_SIZE}-track-run2`;
@@ -97,6 +98,16 @@ export function loadMusicOn() {
 /** 배경음악을 켜 두었는지 저장한다. */
 export function saveMusicOn(isMusicOn) {
   writeStorage(MUSIC_KEY, JSON.stringify(isMusicOn));
+}
+
+/** 효과음을 켜 두었는지 불러온다. 고른 적이 없으면 켠 것으로 본다. */
+export function loadEffectsOn() {
+  return readSavedData(EFFECTS_KEY) !== false;
+}
+
+/** 효과음을 켜 두었는지 저장한다. */
+export function saveEffectsOn(areEffectsOn) {
+  writeStorage(EFFECTS_KEY, JSON.stringify(areEffectsOn));
 }
 
 /** 하던 판을 저장한다. 끝난 판은 이어 할 것이 없으므로 지운다. */
