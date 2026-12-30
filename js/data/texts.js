@@ -60,33 +60,33 @@ export const RULE_GROUPS = [
     title: '내 차례',
     rules: [
       `카드 없이도 턴마다 ${FREE_MOVES_PER_TURN}칸은 갈 수 있습니다. 더 가려면 이동 카드를 쓰세요.`,
-      '카드는 누르면 바로 써집니다.',
-      `카드 아래 열쇠를 누르면 다음 턴까지 아껴 둘 수 있습니다. ${KEPT_CARD_LIMIT}장까지 되고, 다시 누르면 풀립니다.`,
+      '카드를 누르면 바로 씁니다.',
+      `카드 아래 열쇠를 누르면 이번 턴에 못 쓰는 대신 다음 턴까지 남겨 둡니다. ${KEPT_CARD_LIMIT}장까지 남길 수 있고, 다시 누르면 풀립니다.`,
       '물자, 부상, 감염은 쓸 수 없는 카드입니다. 손패에서 자리만 차지합니다.',
     ],
   },
   {
     title: '상자를 찾았을 때',
     rules: [
-      '상자 위에서 수색 카드를 쓰면 물자와 새 카드 중 하나를 가질 수 있습니다.',
+      '상자 위에서 수색 카드를 쓰고, 물자와 새 카드 중 하나를 고르세요.',
       `물자 ${SUPPLY_GOAL}개를 모은 뒤에 또 물자를 고르면 무작위 아이템이 나옵니다. 등급도 오릅니다.`,
     ],
   },
   {
     title: '좀비를 피할 때',
     rules: [
-      `좀비는 ${SIGHT_RANGE}칸 앞까지 봅니다. 그 안에서 눈에 띄면 쫓아옵니다. 벽 뒤에 있으면 못 봅니다.`,
-      `나도 ${SIGHT_RANGE}칸 앞까지만 보입니다. 안 보이는 좀비는 가끔 소리를 내고, 그 근처에 말풍선이 뜹니다.`,
-      `달리기나 전력질주를 쓰면 시끄러워서 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 벽 너머에서도 다가옵니다. 그 턴에만 그렇습니다.`,
-      `그냥 걸어도 한 칸마다 ${FOOTSTEP_CHANCE * 100}% 확률로 발소리가 납니다. 좀비에게는 달리는 소리와 똑같이 들립니다.`,
+      `좀비는 ${SIGHT_RANGE}칸 앞까지 보고, 나를 발견하면 쫓아옵니다. 벽 뒤는 보지 못합니다.`,
+      `나도 ${SIGHT_RANGE}칸 앞까지만 볼 수 있고, 벽 뒤는 보지 못합니다. 안 보이는 좀비는 가끔 소리를 내고, 그 근처에 말풍선이 뜹니다.`,
+      `달리기나 전력질주를 쓰면 소리가 나서, 그 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 벽 너머에서도 다가옵니다.`,
+      `그냥 걸어도 한 칸마다 ${FOOTSTEP_CHANCE * 100}% 확률로 발소리가 납니다. 좀비에게는 달리는 소리나 마찬가지입니다.`,
     ],
   },
   {
     title: '좀비에게 쫓길 때',
     rules: [
-      '머리 위 !는 나를 쫓는 좀비, ?는 소리를 듣고 이번 턴에만 다가오는 좀비입니다. 싸이렌으로 가다가 나를 덮칠 좀비에게도 ?가 뜹니다.',
-      `붉은 선은 좀비가 올 길입니다. 붉은 칸에서 턴을 끝내면 물립니다. ${DODGE_CHANCE * 100}% 확률로 뿌리칩니다.`,
-      `벽 뒤로 숨으면 턴마다 1/3 확률로 따돌립니다. ${CHASE_RANGE}칸보다 멀어지면 반드시 따돌립니다.`,
+      '머리 위에 !가 뜬 좀비는 나를 쫓고 있습니다. ?가 뜬 좀비는 소리를 듣고 이번 턴에만 다가옵니다. 싸이렌으로 가는 길에 나를 덮칠 좀비에게도 ?가 뜹니다.',
+      `붉은 선은 좀비가 올 길입니다. 붉은 칸에서 턴을 끝내면 물리지만, ${DODGE_CHANCE * 100}% 확률로 뿌리칩니다.`,
+      `벽 뒤로 숨으면 턴마다 1/3 확률로 따돌리고, ${CHASE_RANGE}칸보다 멀어지면 반드시 따돌립니다.`,
       '은신하면 추격이 끊기고, 그 턴에는 물리지 않습니다.',
       `${BITE_LIMIT}번 물리면 감염되어 첫날로 돌아갑니다. 늘어난 좀비도 처음 수로 돌아갑니다.`,
     ],
@@ -103,7 +103,7 @@ export const RULE_GROUPS = [
   {
     title: '싸이렌이 울릴 때',
     rules: [
-      `싸이렌 칸은 처음 밟으면 울립니다. 돌을 던져 울릴 수도 있습니다. ${SIGHT_RANGE}칸 안에 보이는 싸이렌만 맞힐 수 있습니다.`,
+      `싸이렌 칸을 처음 밟으면 싸이렌이 울립니다. 돌을 던져 울릴 수도 있는데, ${SIGHT_RANGE}칸 안에 보이는 것만 맞힐 수 있습니다.`,
       `싸이렌이 울리면 추격이 끊기고, ${SIREN_DURATION}턴 동안 모든 좀비가 싸이렌으로 몰려갑니다.`,
     ],
   },
@@ -111,7 +111,7 @@ export const RULE_GROUPS = [
     title: '밤이 되면',
     rules: [
       `${DAYLIGHT_TURNS}턴이 지나면 밤이 됩니다. 하늘을 누르면 남은 턴이 보입니다.`,
-      `밤에는 몇 턴마다 지도 어딘가에 좀비가 나타납니다. 난이도가 높을수록 자주 나타나고, ${MAX_DIFFICULTY}단계에서는 턴마다 나옵니다.`,
+      `밤에는 몇 턴마다 지도 어딘가에 좀비가 나타납니다. 난이도가 높을수록 자주 나타나고, ${MAX_DIFFICULTY}단계에서는 턴마다 나타납니다.`,
     ],
   },
   {
@@ -121,7 +121,7 @@ export const RULE_GROUPS = [
       '점프좀비는 벽을 넘어 움직입니다.',
       '쫓지 않는 좀비는 가끔 이리저리 떠돕니다.',
       '지도는 손가락이나 마우스로 끌어서 볼 수 있습니다.',
-      'PC에서는 방향키로 이동하고, 숫자키로 카드를 쓰고, T로 턴을 끝냅니다.',
+      'PC에서는 방향키로 이동하고, 숫자키로 카드를 쓰고, T 키로 턴을 끝냅니다.',
     ],
   },
 ];
@@ -190,7 +190,7 @@ export const SHORTAGE_SPEECH = '물자가 부족하다!';
 
 /** 화면 낭독기가 읽는 칸 설명이다. */
 export const TILE_TEXTS = {
-  unknown: '모르는 칸',
+  unknown: '아직 못 본 칸',
   empty: '빈 칸',
   exit: '출구',
   supply: '상자',
@@ -211,8 +211,8 @@ export const STATUS_TEXTS = {
 /** 카드를 쓸 수 없는 이유다. */
 export const PROBLEMS = {
   blocked: '자리만 차지하는 카드라 쓸 수 없습니다.',
-  noLoot: '상자가 있는 칸에서 쓸 수 있습니다.',
-  noZombie: '바로 옆에 좀비가 있을 때 쓸 수 있습니다.',
+  noLoot: '상자가 있는 칸에서만 쓸 수 있습니다.',
+  noZombie: '바로 옆에 좀비가 있어야 쓸 수 있습니다.',
   noSiren: `${SIGHT_RANGE}칸 안에 싸이렌이 보여야 던질 수 있습니다.`,
   noInjury: '치료할 부상이 없습니다.',
 };
@@ -220,32 +220,32 @@ export const PROBLEMS = {
 /** 게임이 진행되면서 바뀌는 안내 문구다. */
 export const MESSAGES = {
   cardKept: (cardName) => `${cardName} 카드를 보관했습니다. 다음 턴에 쓸 수 있습니다.`,
-  cardReleased: (cardName) => `${cardName} 카드를 보관하지 않습니다.`,
-  nightZombie: (zombieName) => `밤이 깊어 어딘가에 ${zombieName}가 나타났습니다.`,
+  cardReleased: (cardName) => `${cardName} 카드의 보관을 풀었습니다.`,
+  nightZombie: (zombieName) => `밤이 깊어지자 어딘가에서 ${zombieName}가 나타났습니다.`,
   start: '점선 칸을 눌러 움직이세요. 출구는 지도 맨 오른쪽 위에 있습니다.',
-  movesLeft: (count) => `${count}칸 더 움직일 수 있습니다.`,
-  noise: `소리가 났다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
-  footstep: `발소리가 났다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
+  movesLeft: (count) => `${count}칸 더 갈 수 있습니다.`,
+  noise: `소리가 났습니다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
+  footstep: `발소리가 났습니다! 이번 턴에는 ${NOISY_DETECTION_RANGE}칸 안의 좀비가 알아챕니다.`,
   noMoves: '더 움직일 수 없습니다. 이동 카드를 쓰거나 턴을 끝내세요.',
-  unreachable: '점선이 있는 옆 칸으로만 움직일 수 있습니다.',
-  sirenTrap: '싸이렌이 울렸다! 좀비가 몰려오기 전에 이 칸을 벗어나세요.',
-  sirenThrown: `싸이렌이 울린다. ${SIREN_DURATION}턴 동안 좀비가 그쪽으로 달려갑니다.`,
+  unreachable: '점선이 있는 옆 칸으로만 갈 수 있습니다.',
+  sirenTrap: '싸이렌이 울렸습니다! 좀비가 몰려오기 전에 이 칸을 벗어나세요.',
+  sirenThrown: `싸이렌이 울립니다. ${SIREN_DURATION}턴 동안 좀비가 그쪽으로 몰려갑니다.`,
   pickSiren: '울릴 싸이렌 칸을 누르세요.',
   pickZombie: '공격할 좀비 칸을 누르세요.',
   cancelPicking: '카드를 쓰지 않기로 했습니다.',
-  hidden: '숨을 죽였다. 이번 턴에는 물리지 않습니다.',
+  hidden: '숨을 죽였습니다. 이번 턴에는 물리지 않습니다.',
   flashlight: `${FLASHLIGHT_STEPS}걸음 안을 밝히고 카드 1장을 뽑았습니다.`,
   killed: '좀비를 처치했습니다.',
-  killedHurt: '좀비를 처치했지만 다쳤습니다. 부상이 덱에 섞입니다.',
-  killedBitten: '좀비를 처치했지만 다치고 물렸습니다. 부상과 감염이 덱에 섞입니다.',
+  killedHurt: '좀비를 처치했지만 다쳤습니다. 부상 카드가 덱에 섞입니다.',
+  killedBitten: '좀비를 처치했지만 다치고 물렸습니다. 부상과 감염 카드가 덱에 섞입니다.',
   weaponBroken: (cardName) => `${cardName} 카드가 부서져 사라졌습니다.`,
   healed: '부상 1장을 치료했습니다.',
   cardGained: (cardName) => `${cardName} 카드가 덱에 들어갔습니다.`,
-  allItemsGained: '아이템을 종류마다 한 장씩 덱에 넣었습니다.',
+  allItemsGained: '모든 아이템을 한 장씩 덱에 넣었습니다.',
   missingSupplies: (count) => `물자를 ${count}개 더 모아야 탈출할 수 있습니다.`,
   goalReached: '물자를 다 모았습니다! 출구로 가거나 더 챙기세요.',
-  bitten: '물렸다! 감염 카드가 덱에 섞입니다. 어서 떨어지세요.',
-  dodged: '좀비를 뿌리쳤습니다. 어서 떨어지세요.',
+  bitten: '물렸습니다! 감염 카드가 덱에 섞입니다. 어서 달아나세요.',
+  dodged: '좀비를 뿌리쳤습니다. 어서 달아나세요.',
   newTurn: '새 카드를 뽑았습니다.',
   reinforcement: (zombieName) => `근처 어둠 속에서 ${zombieName}가 나타났습니다.`,
   zombieInfo: (zombie) => `${zombie.name}: 한 턴에 ${zombie.text}합니다.`,
@@ -260,7 +260,7 @@ export const DIALOG_TEXTS = {
   nextDay: '오늘도 생존',
   ending: '옥상으로',
   restart: '게임 다시 하기',
-  restartFromFirstDay: '처음부터 다시하기',
+  restartFromFirstDay: '처음부터 다시 하기',
   confirmRestart: '한 번 더 누르면 첫날로 돌아갑니다',
 };
 
@@ -272,11 +272,11 @@ export const SHARE_TEXTS = {
 
 /** 인트로 위쪽에 뜨는 설치와 업데이트 안내다. */
 export const NOTICE_TEXTS = {
-  notInstalled: '설치하면 전체화면으로 바로 할 수 있습니다.',
+  notInstalled: '설치하면 전체 화면으로 바로 즐길 수 있습니다.',
   install: '설치',
   androidGuide:
-    '브라우저 메뉴(⋮ 또는 ≡)에서 "홈 화면에 추가"를 고르세요. 카카오톡 안에서 열었다면 크롬으로 먼저 여세요.',
-  appleGuide: '사파리의 공유 버튼을 누르고 "홈 화면에 추가"를 고르세요.',
+    '브라우저 메뉴(⋮ 또는 ≡)에서 "홈 화면에 추가"를 누르세요. 카카오톡에서 열었다면 먼저 크롬으로 여세요.',
+  appleGuide: '사파리에서 공유 버튼을 누르고 "홈 화면에 추가"를 누르세요.',
   outdated: '새 버전이 나왔습니다.',
   update: '업데이트',
   close: '안내 닫기',
