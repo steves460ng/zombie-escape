@@ -3,6 +3,7 @@ import { closeIntro, playIntro } from '../intro/intro.js';
 import { FIRST_DAY, SUPPLY_GOAL } from './data/config.js';
 import { MESSAGES, ZOMBIE_TEXTS } from './data/texts.js';
 import { isMoveCardEarly, pickTarget, playCard, takeLoot, toggleCardLock } from './rules/cards.js';
+import { escapeNow, gainAllItems } from './rules/cheats.js';
 import { addToDeck, createPack, createStartingDeck, isPackFull, removeFromDeck } from './rules/deck.js';
 import {
   canMoveTo,
@@ -84,6 +85,8 @@ const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, Ar
 const END_TURN_KEY = 'KeyT';
 // 설정의 시네마틱에서 다시 볼 수 있는 장면이다.
 const CINEMATICS = { intro: playIntro, infection: playInfection, ending: playEnding };
+// 설정의 치트모드에서 고를 수 있는 일이다.
+const CHEATS = { escape: escapeNow, items: gainAllItems };
 
 let game;
 let difficulty = loadDifficulty();
@@ -340,6 +343,17 @@ async function handleCinematic({ target }) {
   playMusic('game');
 }
 
+/** 치트모드에서 고른 일을 하던 판에 적용하고, 바뀐 것이 보이게 설정을 닫는다. */
+function handleCheat({ target }) {
+  const button = target.closest('[data-cheat]');
+  if (!button) return;
+
+  CHEATS[button.dataset.cheat](game);
+  undoText = null;
+  getElement('settings-page').close();
+  render();
+}
+
 /** 턴을 끝내고 화면을 고친다. */
 function handleEndTurn() {
   const expectedZombies = findKnownZombies(game);
@@ -535,6 +549,7 @@ function connectBoardAndCards() {
   getElement('pack-page').addEventListener('click', handlePackCard);
   connectCardTooltip();
   getElement('cinematics').addEventListener('click', handleCinematic);
+  getElement('cheats').addEventListener('click', handleCheat);
 }
 
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */
