@@ -37,6 +37,7 @@ import {
 } from './storage.js';
 import { connectAudio } from './view/audio.js';
 import { enableMouseDrag, renderBoard, scrollToPlayer } from './view/board.js';
+import { connectCardTooltip } from './view/card-tooltip.js';
 import { coverWithDay, liftDarkness } from './view/day.js';
 import { askDifficulty } from './view/difficulty.js';
 import {
@@ -532,6 +533,7 @@ function connectBoardAndCards() {
   });
   getElement('event-choices').addEventListener('click', handleEventChoice);
   getElement('pack-page').addEventListener('click', handlePackCard);
+  connectCardTooltip();
   getElement('cinematics').addEventListener('click', handleCinematic);
 }
 

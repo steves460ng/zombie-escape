@@ -76,6 +76,8 @@ export const ATTACK_MILLISECONDS = 600;
 export const APPEAR_MILLISECONDS = 1200;
 /** 소리 말풍선이 떠 있는 시간이다. */
 export const SOUND_MILLISECONDS = 2500;
+/** 덱 정리에서 카드를 이만큼 누르고 있으면 설명이 뜬다. */
+export const CARD_HOLD_MILLISECONDS = 1500;
 /** 날짜를 보여 주는 시간과, 그 뒤 어둠이 걷히는 데 걸리는 시간이다. */
 export const DAY_HOLD_MILLISECONDS = 1300;
 export const DAWN_MILLISECONDS = 2000;
