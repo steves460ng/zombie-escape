@@ -1,6 +1,7 @@
 // 역할: 하루를 버틴 뒤 나오는 덱 정리 페이지를 그린다.
 import { CARD_TEXTS, PACK_TEXTS, STATUS_TEXTS } from '../data/texts.js';
 import { canRemoveCard, DECK_SIZE, isPackFull } from '../rules/deck.js';
+import { hideCardTooltip } from './card-tooltip.js';
 import { createElement, fillCard, getElement } from './element.js';
 
 // 두고 갈 카드가 이 종류 수를 넘으면 카드를 줄여 한 줄에 더 놓는다.
@@ -15,6 +16,8 @@ export function openPackPage(pack) {
 
 /** 가져갈 덱과 두고 갈 카드를 지금 상태로 맞춘다. */
 export function renderPackPage(pack) {
+  // 설명을 띄운 카드가 새로 그려져 사라지므로 설명도 함께 치운다.
+  hideCardTooltip();
   const isFull = isPackFull(pack);
   const emptyCount = DECK_SIZE - pack.deck.length;
   const emptySlots = Array.from({ length: emptyCount }, () => createElement('div', 'empty-slot'));
@@ -75,7 +78,9 @@ function createSpareCard(spares, cardId) {
 function createPackCard(cardId, isNew) {
   const button = createElement('button', 'card');
   fillCard(button, cardId);
-  button.title = CARD_TEXTS[cardId].text;
+  button.dataset.cardId = cardId;
+  // 설명 글자는 숨겨져 있으므로 화면 낭독기에는 따로 알려 준다.
+  button.setAttribute('aria-description', CARD_TEXTS[cardId].text);
   if (!isNew) return button;
 
   const mark = createElement('span', 'new-mark');
