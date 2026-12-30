@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>좀비 이스케이프</title>
     <meta name="theme-color" content="#1d1e1b" />
+    <!-- 메신저에 주소를 보냈을 때 나오는 미리보기다. 메신저는 js를 실행하지 않으므로 문구와 전체 주소를 여기에 적는다. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="좀비 이스케이프" />
+    <meta property="og:description" content="좀비를 피해 미로에서 물자를 모아 탈출하는 카드 게임" />
+    <meta property="og:url" content="https://steves460ng.github.io/zombie-escape/" />
+    <meta property="og:image" content="https://steves460ng.github.io/zombie-escape/img/icon/icon-512.png" />
     <link rel="icon" type="image/png" sizes="96x96" href="img/icon/favicon.png" />
     <link rel="apple-touch-icon" href="img/icon/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
@@ -132,6 +138,8 @@
         <button id="close-settings" data-text="closeDeck"></button>
       </div>
       <button id="toggle-music"></button>
+      <button id="share-game" data-text="shareGame"></button>
+      <p id="share-note" role="status"></p>
       <details>
         <summary data-text="openRules"></summary>
         <ul id="rules"></ul>
