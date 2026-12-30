@@ -70,6 +70,8 @@ import { buildStatus, renderStatus, showTimeNote } from './view/status.js';
 
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
+// 설정의 시네마틱에서 다시 볼 수 있는 장면이다.
+const CINEMATICS = { intro: playIntro, infection: playInfection, ending: playEnding };
 
 let game;
 let difficulty = loadDifficulty();
@@ -320,6 +322,15 @@ function handleMusicToggle() {
   renderMusicButton();
 }
 
+/** 설정에서 고른 장면을 보여 주고 설정으로 돌아온다. 하던 판과 진행은 건드리지 않는다. */
+async function handleCinematic({ target }) {
+  const button = target.closest('[data-cinematic]');
+  if (!button) return;
+
+  await CINEMATICS[button.dataset.cinematic]();
+  playMusic('game');
+}
+
 /** 턴을 끝내고 화면을 고친다. */
 function handleEndTurn() {
   const expectedZombies = findKnownZombies(game);
@@ -482,6 +493,7 @@ function connectBoardAndCards() {
   });
   getElement('event-choices').addEventListener('click', handleEventChoice);
   getElement('pack-page').addEventListener('click', handlePackCard);
+  getElement('cinematics').addEventListener('click', handleCinematic);
 }
 
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */

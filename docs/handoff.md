@@ -62,4 +62,5 @@
 - 장면의 순서, 길이, 그림의 자리: `js/view/ending-scenes.js`
 - 색과 움직임: `css/ending.css`
 - 그림 원본: `art/ending` (건물은 `img/ending`의 SVG를 바로 쓴다)
-- 엔딩만 바로 보기: 브라우저 개발자 도구에서 `localStorage.setItem('zombie-escape-ending', 'true')`를 실행하고 새로고침한다. 단, 하던 판이 며칠째든 엔딩 뒤에 그 판으로 이어진다.
+- 엔딩만 바로 보기: 설정의 시네마틱에서 엔딩을 누른다.
+- 엔딩 뒤 첫날로 이어지는 것까지 보기: 브라우저 개발자 도구에서 `localStorage.setItem('zombie-escape-ending', 'true')`를 실행하고 새로고침한다. 단, 하던 판이 며칠째든 엔딩 뒤에 그 판으로 이어진다.

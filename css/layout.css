@@ -367,6 +367,15 @@ dialog button:disabled {
 #settings-page details {
   margin-top: 32px;
 }
+#settings-page details + details {
+  margin-top: 12px;
+}
+#cinematics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding-bottom: 14px;
+}
 #toggle-music,
 #restart-game {
   width: 100%;

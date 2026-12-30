@@ -956,3 +956,27 @@
 - 수정:
 
 <!-- DIALOG_TEXTS.musicOff -->
+
+**156.** 시네마틱 _(설정 화면에서 펼치는 칸의 제목)_
+
+- 수정:
+
+<!-- LABELS.openCinematics -->
+
+**157.** 인트로 _(시네마틱의 버튼)_
+
+- 수정:
+
+<!-- LABELS.watchIntro -->
+
+**158.** 감염 _(시네마틱의 버튼)_
+
+- 수정:
+
+<!-- LABELS.watchInfection -->
+
+**159.** 엔딩 _(시네마틱의 버튼)_
+
+- 수정:
+
+<!-- LABELS.watchEnding -->
