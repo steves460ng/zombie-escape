@@ -45,22 +45,25 @@ import {
   openSettings,
   renderEventDialog,
   renderRestartButton,
+  renderSoundOptions,
 } from './view/dialogs.js';
 import { playAttack } from './view/effects.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
 import { playEnding } from './view/ending.js';
 import { loadEndingImages, loadInfectionImages } from './view/images.js';
 import { playInfection } from './view/infection.js';
-import { loadMusic, playMusic, refreshMusic, toggleMusic } from './view/music.js';
+import { changeMusicVolume, loadMusic, playMusic, refreshMusic, toggleMusic } from './view/music.js';
 import { openPackPage, renderPackPage, shakePackCount } from './view/pack.js';
 import { enterFullscreen } from './view/fullscreen.js';
 import { showLoading } from './view/loading.js';
 import { renderPanel } from './view/panel.js';
 import { shareGame } from './view/share.js';
 import {
+  changeEffectsVolume,
   loadSoundEffects,
   playCardSound,
   playPlayerStep,
+  playSampleEffect,
   playSiren,
   toggleEffects,
 } from './view/sound-effects.js';
@@ -478,8 +481,6 @@ function connectButtons() {
     escape: handleEscape,
     'confirm-move': handleMoveConfirm,
     'cancel-move': () => getElement('move-dialog').close(),
-    'toggle-music': toggleMusic,
-    'toggle-effects': toggleEffects,
     'share-game': shareGame,
     'restart-game': handleRestart,
     'start-next-day': handleNextDay,
@@ -494,6 +495,25 @@ function connectButtons() {
   for (const [id, action] of Object.entries(buttonActions)) {
     getElement(id).addEventListener('click', action);
   }
+}
+
+/** 설정의 소리 켜고 끄기와 크기 막대를 연결한다. */
+function connectSoundOptions() {
+  getElement('toggle-music').addEventListener('change', () => {
+    toggleMusic();
+    renderSoundOptions();
+  });
+  getElement('toggle-effects').addEventListener('change', () => {
+    toggleEffects();
+    renderSoundOptions();
+  });
+  getElement('music-volume').addEventListener('input', ({ target }) =>
+    changeMusicVolume(target.valueAsNumber),
+  );
+  getElement('effects-volume').addEventListener('input', ({ target }) => {
+    changeEffectsVolume(target.valueAsNumber);
+    playSampleEffect();
+  });
 }
 
 /** 상태에 따라 새로 그려지는 칸, 카드, 선택 버튼을 연결한다. */
@@ -590,6 +610,7 @@ function resumeOrStart(savedData) {
 fillStaticTexts();
 buildStatus();
 connectButtons();
+connectSoundOptions();
 connectBoardAndCards();
 connectPageInputs();
 connectAudio(refreshMusic);

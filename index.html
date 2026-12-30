@@ -137,14 +137,16 @@
         <h2 data-text="openSettings"></h2>
         <button id="close-settings" data-text="closeDeck"></button>
       </div>
-      <label class="sound-option">
-        <span data-text="music"></span>
+      <div class="sound-option">
+        <label for="toggle-music" data-text="music"></label>
+        <input id="music-volume" type="range" min="10" max="100" step="10" />
         <input id="toggle-music" type="checkbox" />
-      </label>
-      <label class="sound-option">
-        <span data-text="soundEffects"></span>
+      </div>
+      <div class="sound-option">
+        <label for="toggle-effects" data-text="soundEffects"></label>
+        <input id="effects-volume" type="range" min="10" max="100" step="10" />
         <input id="toggle-effects" type="checkbox" />
-      </label>
+      </div>
       <button id="share-game" data-text="shareGame"></button>
       <p id="share-note" role="status"></p>
       <details>

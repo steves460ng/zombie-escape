@@ -45,7 +45,7 @@
 
 ## 배경음악
 
-인트로, 게임, 감염 장면, 엔딩에 한 곡씩 나온다. 설정에서 끌 수 있다.
+인트로, 게임, 감염 장면, 엔딩에 한 곡씩 나온다. 설정에서 끄거나 크기를 바꿀 수 있다.
 
 - 원본: `art`의 MP3 / 게임이 쓰는 파일: `audio`
 - 자르고 이어 붙이는 시각과 소리 크기: `tools/build_music.py` (고친 뒤 `python3 tools/build_music.py` 실행, ffmpeg 필요)
@@ -56,7 +56,7 @@
 
 ## 효과음
 
-카드, 발소리, 싸이렌에 나온다. 설정에서 끌 수 있다.
+카드, 발소리, 싸이렌에 나온다. 설정에서 끄거나 크기를 바꿀 수 있다.
 
 - 원본: `art/kenney-rpg-audio` (Kenney의 RPG Audio, CC0. 쓰는 파일만 넣었다) / 게임이 쓰는 파일: `audio/effects`
 - 겹치는 소리, 높낮이, 크기: `tools/build_sound_effects.py` (고친 뒤 `python3 tools/build_sound_effects.py` 실행). 싸이렌은 이 도구가 직접 만든다.

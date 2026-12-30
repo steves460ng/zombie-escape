@@ -117,6 +117,9 @@ export const NOISE_MARK = '?';
 /** 무작위로 얻은 아이템을 알려 주는 말풍선이다. */
 export const GAINED_ITEM = (cardName) => `${cardName} 획득!`;
 
+/** 소리 크기를 조절하는 막대의 이름이다. 화면 낭독기가 읽는다. */
+export const VOLUME_LABEL = (soundName) => `${soundName} 크기`;
+
 /** 감염 장면을 건너뛰는 버튼의 이름이다. 화면에는 그림만 보이고 화면 낭독기가 읽는다. */
 export const SKIP_INFECTION = '감염 장면 건너뛰기';
 

@@ -1,12 +1,14 @@
 // 역할: 카드, 발소리, 싸이렌의 효과음을 들려준다. 파일의 경로는 js/data/audio.js에 있다.
 import { SIREN_AFTER_STONE_SECONDS, SOUND_EFFECTS, STEP_GAP_SECONDS } from '../data/audio.js';
-import { loadEffectsOn, saveEffectsOn } from '../storage.js';
-import { audioContext, canPlayAudio, loadAudio } from './audio.js';
+import { loadEffectsOn, loadEffectsVolume, saveEffectsOn, saveEffectsVolume } from '../storage.js';
+import { audioContext, canPlayAudio, changeOutputVolume, createOutput, loadAudio } from './audio.js';
 
 const readyEffects = new Map();
 // 효과음마다 언제 끝나는지 적어 둔다.
 const endTimes = new Map();
 let areEffectsOn = loadEffectsOn();
+let effectsVolume = loadEffectsVolume();
+let effectsOutput = null;
 
 /** 모든 효과음을 미리 받는다. 누른 뒤에 받으면 소리가 늦는다. */
 export function loadSoundEffects() {
@@ -30,6 +32,23 @@ export function toggleEffects() {
   areEffectsOn = !areEffectsOn;
   saveEffectsOn(areEffectsOn);
   loadSoundEffects();
+}
+
+/** 효과음의 크기(%)를 알려 준다. */
+export function getEffectsVolume() {
+  return effectsVolume;
+}
+
+/** 효과음의 크기(%)를 바꾸고 저장한다. */
+export function changeEffectsVolume(volume) {
+  effectsVolume = volume;
+  saveEffectsVolume(volume);
+  if (effectsOutput) changeOutputVolume(effectsOutput, volume);
+}
+
+/** 바꾼 크기를 가늠할 수 있게 효과음 하나를 들려준다. */
+export function playSampleEffect() {
+  playEffect('step-loud');
 }
 
 /** 쓴 카드의 소리를 낸다. 돌은 날아가 맞은 뒤에 싸이렌이 울린다. */
@@ -65,6 +84,7 @@ function playEffect(name, delaySeconds = 0) {
 
   endTimes.set(name, startTime + buffer.duration);
   const source = new AudioBufferSourceNode(audioContext, { buffer });
-  source.connect(audioContext.destination);
+  effectsOutput ??= createOutput(effectsVolume);
+  source.connect(effectsOutput);
   source.start(startTime);
 }

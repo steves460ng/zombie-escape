@@ -1,14 +1,14 @@
 // 역할: 수색 보상, 결과, 내 덱 창과 설정 페이지를 그린다.
 import { CARD_TYPES, FIRST_DAY, SUPPLY_GOAL } from '../data/config.js';
 import { RESULT_IMAGES } from '../data/graphics.js';
-import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TITLES } from '../data/texts.js';
+import { CARD_TEXTS, DIALOG_TEXTS, GRADES, LABELS, RESULT_TITLES, VOLUME_LABEL } from '../data/texts.js';
 import { hasEnoughSupplies, listAllCards } from '../rules/cards.js';
 import { findNextDay, hasReachedEnding } from '../rules/game.js';
 import { createElement, fillCard, getElement } from './element.js';
 import { createImage } from './images.js';
-import { hasMusicOn } from './music.js';
+import { getMusicVolume, hasMusicOn } from './music.js';
 import { renderShareNote } from './share.js';
-import { hasEffectsOn } from './sound-effects.js';
+import { getEffectsVolume, hasEffectsOn } from './sound-effects.js';
 
 /** 게임 상태에 맞춰 수색 보상 창이나 결과 창을 연다. */
 export function renderEventDialog(game) {
@@ -101,11 +101,25 @@ function placeOnBoard(dialog) {
 
 /** 설정 페이지를 연다. */
 export function openSettings() {
-  getElement('toggle-music').checked = hasMusicOn();
-  getElement('toggle-effects').checked = hasEffectsOn();
+  renderSoundOptions();
   renderShareNote('');
   renderRestartButton(false);
   getElement('settings-page').showModal();
+}
+
+/** 소리마다 켜졌는지와 크기를 보여 준다. 꺼 둔 소리의 크기는 바꿀 수 없게 한다. */
+export function renderSoundOptions() {
+  renderSoundOption('music', LABELS.music, hasMusicOn(), getMusicVolume());
+  renderSoundOption('effects', LABELS.soundEffects, hasEffectsOn(), getEffectsVolume());
+}
+
+/** 소리 하나의 체크 칸과 크기 막대를 맞춘다. */
+function renderSoundOption(name, label, isOn, volume) {
+  getElement(`toggle-${name}`).checked = isOn;
+  const slider = getElement(`${name}-volume`);
+  slider.value = volume;
+  slider.disabled = !isOn;
+  slider.ariaLabel = VOLUME_LABEL(label);
 }
 
 /** 처음부터 다시하기 버튼을 그린다. 한 번 누른 뒤에는 한 번 더 누르라고 알린다. */
