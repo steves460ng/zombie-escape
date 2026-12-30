@@ -13,6 +13,7 @@ const SCATTER_STEP = 0.618;
 const CROWD_WIDTH = 1500;
 // 헬기 창밖으로 보이는 좁은 자리에 좀비를 빽빽하게 세우는 폭이다.
 const WINDOW_CROWD_WIDTH = 460;
+const BUBBLE_COUNT = 16;
 const SMOKE_PUFFS = 6;
 // difficulty.css의 연기 움직임(city-smoke)과 같은 길이여야 연기가 고르게 이어진다.
 const SMOKE_SECONDS = 9;
@@ -24,9 +25,9 @@ export const ENDING_SCENES = [
   { name: 'hope', seconds: 4.5, createLayers: createHopeLayers },
   { name: 'ruin', seconds: 5.5, createLayers: createRuinLayers },
   { name: 'attack', seconds: 5, createLayers: createAttackLayers },
-  { name: 'fall', seconds: 2.6, createLayers: createFallLayers },
-  // 살았는지 죽었는지 모르게 잠시 아무것도 보여 주지 않는다.
-  { name: 'blackout', seconds: 1.8, createLayers: () => [] },
+  { name: 'leap', seconds: 3.4, createLayers: createLeapLayers },
+  { name: 'underwater', seconds: 3.6, createLayers: createUnderwaterLayers },
+  { name: 'climb', seconds: 3.8, createLayers: createClimbLayers },
   { name: 'despair', seconds: 6, createLayers: createDespairLayers },
   { name: 'leaving', seconds: 5, createLayers: createLeavingLayers },
 ];
@@ -116,37 +117,66 @@ function createAttackLayers() {
   ];
 }
 
-/** 6. 붉은 하늘을 배경으로 주인공이 뛰어내린다. */
-function createFallLayers() {
+/** 6. 주인공이 헬기에서 뛰어 호수에 풍덩 빠진다. */
+function createLeapLayers() {
+  const hero = createPicture('hero leaping-hero', ENDING_IMAGES.heroJump, { x: 170, y: 380, width: 100 });
   return [
     createFullLayer('burning-sky'),
-    createHelicopter({ x: 40, y: 70, width: 260 }),
-    createPicture('hero falling-hero', ENDING_IMAGES.heroReach, { x: 176, y: 330, width: 84 }),
+    createHelicopter({ x: 20, y: 90, width: 280 }),
+    createFullLayer('burning-lake'),
+    // 물에 닿은 아래쪽은 보이지 않아야 하므로 물 위까지만 보이는 상자에 담는다.
+    createBox('above-water', [hero]),
+    createPicture('splash', ENDING_IMAGES.splash, { x: 146, y: 486, width: 210 }),
     createFullLayer('vignette'),
   ];
 }
 
-/** 8. 언덕에 선 주인공이 무너진 쉘터와 추락한 헬기를 바라본다. */
-function createDespairLayers() {
-  const hero = createPicture('hero', ENDING_IMAGES.heroBack, { x: 151, y: 492, width: 110 });
-  return [...createHillLayers(), hero, createFullLayer('vignette')];
+/** 7. 물속으로 가라앉다가 불빛이 비치는 수면으로 헤엄쳐 오른다. */
+function createUnderwaterLayers() {
+  const bubbles = Array.from({ length: BUBBLE_COUNT }, (_, index) => createBubble(index));
+  return [
+    createFullLayer('deep-water'),
+    createPicture('hero swimmer', ENDING_IMAGES.heroJump, { x: 131, y: 330, width: 150 }),
+    ...bubbles,
+    createFullLayer('vignette'),
+  ];
 }
 
-/** 9. 주인공이 돌아서서 어둠 속으로 걸어온다. */
+/** 8. 물가의 땅을 붙잡고 기어 올라온다. */
+function createClimbLayers() {
+  const place = { x: 121, y: 452, width: 170 };
+  return [
+    ...createFarShoreLayers(),
+    // 몸은 땅 뒤에서 솟고 두 팔은 땅 위를 짚어야 기어오르는 것처럼 보인다.
+    createPicture('hero climber', ENDING_IMAGES.heroClimb, place),
+    createElement('div', 'hill'),
+    createPicture('hero climber-arms', ENDING_IMAGES.heroClimbArms, { ...place, y: 536 }),
+    createFullLayer('vignette'),
+  ];
+}
+
+/** 9. 물가에 선 주인공이 호수 건너 무너진 쉘터와 추락한 헬기를 바라본다. */
+function createDespairLayers() {
+  const hero = createPicture('hero', ENDING_IMAGES.heroBack, { x: 151, y: 492, width: 110 });
+  return [...createFarShoreLayers(), createElement('div', 'hill'), hero, createFullLayer('vignette')];
+}
+
+/** 10. 주인공이 돌아서서 어둠 속으로 걸어온다. */
 function createLeavingLayers() {
   const picture = createPicture('hero', ENDING_IMAGES.heroFront);
   const walker = createBox('walker', [createElement('div', 'torch-glow'), picture]);
   placeLayer(walker, { x: 151, y: 492, width: 110 });
+  const scenery = [...createFarShoreLayers(), createElement('div', 'hill')];
   return [
-    createBox('left-behind full-frame', createHillLayers()),
+    createBox('full-frame', scenery),
     createFullLayer('vignette'),
     walker,
     createFullLayer('nightfall'),
   ];
 }
 
-/** 언덕과 그 너머로 불타는 쉘터, 추락한 헬기를 만든다. */
-function createHillLayers() {
+/** 호수 건너 불타는 쉘터와 물에 처박힌 헬기를 만든다. */
+function createFarShoreLayers() {
   const shelter = createBox('shelter', [
     createElement('div', 'fire-glow'),
     createFlame({ x: 160, y: -4, width: 110 }),
@@ -158,12 +188,12 @@ function createHillLayers() {
     createFullLayer('cold-sky'),
     createSmoke({ x: 190, y: 290, width: 70 }),
     shelter,
-    createFullLayer('cold-ground'),
+    createFullLayer('cold-lake'),
+    createElement('div', 'reflection'),
     createCrowd({ count: 90, y: 404, depth: 26, width: 17 }),
     createFlame({ x: 296, y: 408, width: 62 }),
     createPicture('wreck', ENDING_IMAGES.helicopter, { x: 236, y: 438, width: 160 }),
     createFlame({ x: 322, y: 446, width: 34 }),
-    createElement('div', 'hill'),
   ];
 }
 
@@ -224,6 +254,15 @@ function createSmoke(place) {
   const smoke = createBox('city-smoke', puffs);
   placeLayer(smoke, place);
   return smoke;
+}
+
+/** 물속에서 올라가는 공기 방울을 만든다. */
+function createBubble(index) {
+  const scatter = (index * SCATTER_STEP) % 1;
+  const bubble = createElement('i', 'bubble');
+  placeLayer(bubble, { x: 140 + scatter * 130, y: 360 + (index % 5) * 30, width: 4 + (index % 4) * 3 });
+  bubble.style.animationDelay = `${scatter * 1.4}s`;
+  return bubble;
 }
 
 /** 날개가 도는 헬기를 만든다. */

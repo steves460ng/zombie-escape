@@ -48,8 +48,16 @@
 .cold-sky {
   background: var(--cold-sky);
 }
-.cold-ground {
-  background: linear-gradient(#0000 var(--horizon), #0c151f 0, #070d15 75%);
+.cold-lake {
+  --waterline: calc(var(--horizon) + 36 * var(--unit));
+  background: linear-gradient(#0000 var(--horizon), #0a1119 0 var(--waterline), #1a3044 0, #0b1826 80%);
+}
+.cold-lake::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#0000 0 calc(7 * var(--unit)), #7fa6c01a 0 calc(8 * var(--unit)));
+  mask: linear-gradient(#0000 var(--waterline), #000 0);
 }
 .dark-ground {
   background: linear-gradient(#0000 var(--horizon), #08070d 0);
@@ -319,37 +327,174 @@
   }
 }
 
-/* 6. 뛰어내린다. 끝은 서서히 어두워지지 않고 뚝 끊는다. */
-.fall-scene {
-  animation: none;
+/* 6. 헬기에서 뛰어 물에 빠진다 */
+.leap-scene {
+  animation-name: ending-fade-out;
 }
-.fall-scene img {
-  filter: brightness(0);
+.leap-scene .helicopter {
+  filter: brightness(0.35);
+  transform: rotate(16deg);
+  animation: drift-away var(--scene-length) ease-in both;
 }
-.fall-scene .helicopter {
-  transform: rotate(24deg);
+.burning-lake {
+  --waterline: calc(50% + 214 * var(--unit));
+  background:
+    repeating-linear-gradient(#0000 0 calc(9 * var(--unit)), #ff9a4a26 0 calc(11 * var(--unit))),
+    linear-gradient(
+      #0000 var(--waterline),
+      #b1431a 0,
+      #3a1a22 calc(var(--waterline) + 40 * var(--unit)),
+      #0c0f1c
+    );
+  mask: linear-gradient(#0000 var(--waterline), #000 0);
 }
-.falling-hero {
-  transform: rotate(150deg);
-  animation: fall var(--scene-length) cubic-bezier(0.4, 0, 0.9, 0.6) both;
+.above-water {
+  left: 0;
+  top: calc(-100 * var(--unit));
+  width: 100%;
+  height: calc(690 * var(--unit));
+  overflow: hidden;
 }
-@keyframes fall {
-  from {
-    transform: translate(calc(-20 * var(--unit)), calc(-150 * var(--unit))) rotate(20deg);
-  }
+.above-water .hero {
+  margin-top: calc(100 * var(--unit));
+  filter: brightness(0.6);
+  animation: leap var(--scene-length) linear both;
+}
+.splash {
+  opacity: 0;
+  transform-origin: 50% 74%;
+  animation: splash 1.3s 1.75s ease-out both;
+}
+@keyframes drift-away {
   to {
-    transform: translate(calc(30 * var(--unit)), calc(560 * var(--unit))) rotate(230deg);
+    transform: translate(calc(-60 * var(--unit)), calc(-50 * var(--unit))) rotate(30deg);
+  }
+}
+/* 위로 살짝 뛰었다가 점점 빠르게 떨어져야 떠밀린 것이 아니라 스스로 뛴 것처럼 보인다. */
+@keyframes leap {
+  0% {
+    transform: translate(calc(-46 * var(--unit)), calc(-240 * var(--unit))) scale(0.6);
+    animation-timing-function: ease-out;
+  }
+  16% {
+    transform: translate(calc(-14 * var(--unit)), calc(-272 * var(--unit))) scale(0.68) rotate(-6deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+  }
+  56%,
+  100% {
+    transform: translate(calc(31 * var(--unit)), calc(220 * var(--unit))) rotate(5deg);
+  }
+}
+@keyframes splash {
+  0% {
+    opacity: 1;
+    transform: scale(0.4, 0);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1, 1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35, 0.1);
   }
 }
 
-/* 8 ~ 9. 언덕에서 바라보다 돌아서서 떠난다 */
-.despair-scene .shelter,
-.leaving-scene .shelter {
+/* 7. 가라앉다가 헤엄쳐 오른다 */
+.deep-water {
+  background:
+    radial-gradient(ellipse 60% 34% at 50% 0, #ff9a4aa0, #0000),
+    linear-gradient(#35506a, #12263a 34%, #040810 80%);
+}
+.swimmer {
+  filter: brightness(0.38) saturate(0.7);
+  animation: swim-up var(--scene-length) ease-in-out both;
+}
+.bubble {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #cfe4ee66;
+  animation: rise-bubble 2.2s ease-in both;
+}
+@keyframes swim-up {
+  0% {
+    transform: translateY(calc(-190 * var(--unit))) rotate(5deg);
+    animation-timing-function: ease-out;
+  }
+  42% {
+    transform: translateY(calc(50 * var(--unit))) rotate(-7deg);
+  }
+  58% {
+    transform: translateY(calc(34 * var(--unit))) rotate(-3deg);
+  }
+  100% {
+    transform: translateY(calc(-400 * var(--unit))) rotate(3deg) scale(0.8);
+  }
+}
+@keyframes rise-bubble {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-420 * var(--unit)));
+  }
+}
+
+/* 8. 물가로 기어오른다 */
+.climber,
+.climber-arms {
+  filter: brightness(0.5) saturate(0.7);
+}
+.climber {
+  animation: heave-up var(--scene-length) ease-in-out both;
+}
+.climber-arms {
+  animation:
+    grab 0.35s 0.5s ease-out both,
+    show-arms var(--scene-length) ease-in-out both;
+}
+@keyframes grab {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-14 * var(--unit)));
+  }
+}
+/* 몸이 올라오기 전에는 땅을 짚은 손과 팔뚝만 보여야 팔이 따로 떠 보이지 않는다. */
+@keyframes show-arms {
+  0%,
+  22% {
+    clip-path: inset(26% 0 0);
+  }
+  80%,
+  100% {
+    clip-path: inset(0);
+  }
+}
+@keyframes heave-up {
+  0%,
+  22% {
+    transform: translateY(calc(130 * var(--unit)));
+  }
+  46%,
+  54% {
+    transform: translateY(calc(62 * var(--unit))) rotate(-3deg);
+  }
+  80%,
+  100% {
+    transform: none;
+  }
+}
+
+/* 8 ~ 10. 호수 건너를 바라보다 돌아서서 떠난다 */
+:is(.climb-scene, .despair-scene, .leaving-scene) .shelter {
   transform: scale(0.44);
   transform-origin: 50% 100%;
 }
-.despair-scene .building,
-.leaving-scene .building {
+:is(.climb-scene, .despair-scene, .leaving-scene) .building {
   filter: brightness(0.7);
 }
 .ending-frame .city-smoke {
@@ -360,13 +505,29 @@
   transform: rotate(24deg);
   filter: brightness(0.3);
 }
+.reflection {
+  left: calc(56 * var(--unit));
+  top: calc(446 * var(--unit));
+  width: calc(290 * var(--unit));
+  height: calc(125 * var(--unit));
+  background: radial-gradient(ellipse 50% 100% at 50% 0, #ff8a2ab0, #0000);
+  /* 물결 사이로만 불빛이 비치게 가로줄로 끊는다. */
+  mask: repeating-linear-gradient(#000 0 calc(4 * var(--unit)), #0000 0 calc(8 * var(--unit)));
+  animation: shimmer 0.9s ease-in-out infinite alternate;
+}
+@keyframes shimmer {
+  to {
+    opacity: 0.6;
+    transform: scaleX(1.08);
+  }
+}
 .hill {
   left: calc(-900 * var(--unit));
   top: calc(560 * var(--unit));
   width: calc(2212 * var(--unit));
   height: calc(900 * var(--unit));
   border-radius: 50% 50% 0 0 / 30% 30% 0 0;
-  background: linear-gradient(#142030, #04070c 24%);
+  background: linear-gradient(#35312b, #14110f 6%, #060505 24%);
 }
 .despair-scene .hero {
   filter: brightness(0.4) saturate(0.6);
