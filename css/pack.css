@@ -64,6 +64,10 @@
 #pack-spares.many .card b {
   font-size: clamp(11px, 3.5vw, 15px);
 }
+/* 안드로이드는 그림을 길게 누르면 그림 끌기를 시작해 누르기를 취소하므로, 누름을 카드가 직접 받게 한다. */
+#pack-page .card img {
+  pointer-events: none;
+}
 /* 한 화면에 모두 들어오도록 설명은 뺀다. */
 #pack-page .card small {
   display: none;
