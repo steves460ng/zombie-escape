@@ -5,9 +5,12 @@ import { SCENES } from './scenes.js';
 const MAX_LOADING_SECONDS = 3;
 const DEFAULT_MOTION_SECONDS = 0.6;
 
-/** 모든 장면을 차례로 보여 준다. 중간에 건너뛰면 다음 장면을 그리지 않고 끝낸다. */
-export async function playScenes(stage, isSkipped) {
+/** 모든 장면을 차례로 보여 준다. 첫 장면이 시작될 때 알리고, 중간에 건너뛰면 다음 장면을 그리지 않고 끝낸다. */
+export async function playScenes(stage, { isSkipped, reportStart }) {
   await Promise.race([loadImages(), wait(MAX_LOADING_SECONDS)]);
+  if (isSkipped()) return;
+
+  reportStart();
 
   for (const scene of SCENES) {
     if (isSkipped()) return;

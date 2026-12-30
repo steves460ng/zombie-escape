@@ -11,6 +11,11 @@ const BROWSER_GLOBALS = [
   'clearTimeout',
   'localStorage',
   'Image',
+  'AudioContext',
+  'AudioBufferSourceNode',
+  'GainNode',
+  'fetch',
+  'performance',
   'URL',
 ];
 

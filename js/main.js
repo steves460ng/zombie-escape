@@ -43,6 +43,7 @@ import {
   openDeck,
   openSettings,
   renderEventDialog,
+  renderMusicButton,
   renderRestartButton,
 } from './view/dialogs.js';
 import { playAttack } from './view/effects.js';
@@ -50,6 +51,7 @@ import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js
 import { playEnding } from './view/ending.js';
 import { loadEndingImages, loadInfectionImages } from './view/images.js';
 import { playInfection } from './view/infection.js';
+import { connectMusic, loadMusic, playMusic, toggleMusic } from './view/music.js';
 import { openPackPage, renderPackPage, shakePackCount } from './view/pack.js';
 import { enterFullscreen } from './view/fullscreen.js';
 import { showLoading } from './view/loading.js';
@@ -68,6 +70,8 @@ import { buildStatus, renderStatus, showTimeNote } from './view/status.js';
 
 const DIRECTION_KEYS = { ArrowRight: RIGHT, ArrowDown: DOWN, ArrowLeft: LEFT, ArrowUp: UP };
 const END_TURN_KEY = 'KeyT';
+// 설정의 시네마틱에서 다시 볼 수 있는 장면이다.
+const CINEMATICS = { intro: playIntro, infection: playInfection, ending: playEnding };
 
 let game;
 let difficulty = loadDifficulty();
@@ -128,6 +132,7 @@ function prepareGame(nextGame) {
 
 /** 어둠을 걷는다. 첫 턴의 말풍선은 화면이 다 보인 뒤에 띄운다. */
 async function beginDay() {
+  playMusic('game');
   await liftDarkness();
   playZombieSounds(game);
 }
@@ -174,12 +179,14 @@ function recordDay() {
   changeExtraZombieCount(extraZombieCount + 1);
   // 덱을 정리하는 동안 미리 받아 두면 장면이 기다림 없이 시작된다.
   loadInfectionImages();
+  loadMusic('infection');
 }
 
-/** 엔딩을 볼 차례라고 남기고, 결과 창을 보는 동안 그림을 미리 받는다. */
+/** 엔딩을 볼 차례라고 남기고, 결과 창을 보는 동안 그림과 음악을 미리 받는다. */
 function reachEnding() {
   changeEndingPending(true);
   loadEndingImages();
+  loadMusic('ending');
 }
 
 /** 그동안 늘어난 좀비 수를 바꾸고 저장한다. */
@@ -307,6 +314,21 @@ function handleRestart({ currentTarget }) {
   resetProgress();
   getElement('settings-page').close();
   startNewGame();
+}
+
+/** 배경음악을 켜거나 끈다. */
+function handleMusicToggle() {
+  toggleMusic();
+  renderMusicButton();
+}
+
+/** 설정에서 고른 장면을 보여 주고 설정으로 돌아온다. 하던 판과 진행은 건드리지 않는다. */
+async function handleCinematic({ target }) {
+  const button = target.closest('[data-cinematic]');
+  if (!button) return;
+
+  await CINEMATICS[button.dataset.cinematic]();
+  playMusic('game');
 }
 
 /** 턴을 끝내고 화면을 고친다. */
@@ -439,6 +461,7 @@ function connectButtons() {
     escape: handleEscape,
     'confirm-move': handleMoveConfirm,
     'cancel-move': () => getElement('move-dialog').close(),
+    'toggle-music': handleMusicToggle,
     'restart-game': handleRestart,
     'start-next-day': handleNextDay,
     'open-settings': openSettings,
@@ -470,6 +493,7 @@ function connectBoardAndCards() {
   });
   getElement('event-choices').addEventListener('click', handleEventChoice);
   getElement('pack-page').addEventListener('click', handlePackCard);
+  getElement('cinematics').addEventListener('click', handleCinematic);
 }
 
 /** 키보드, 창 크기, 끌기 입력을 연결한다. */
@@ -496,6 +520,7 @@ async function startWithIntro() {
     showGame(createTodayGame());
     openPackPage(pack);
     await playIntroWhileLoading();
+    playMusic('game');
     return;
   }
 
@@ -512,6 +537,7 @@ async function startWithIntro() {
     showGame(createTodayGame());
     const preparing = prepareFirstDay();
     await playIntroWhileLoading();
+    playMusic('game');
     await preparing;
   } else {
     prepareGame(savedGame ?? createTodayGame());
@@ -523,6 +549,7 @@ async function startWithIntro() {
 /** 인트로를 보여 주는 동안 그림을 받는다. 인트로가 먼저 끝나면 뒤에 있던 로딩 화면이 드러난다. */
 async function playIntroWhileLoading() {
   const loading = showLoading();
+  loadMusic(isEndingPending ? 'ending' : 'game');
   await playIntro();
   await loading;
 }
@@ -537,6 +564,7 @@ function resumeOrStart(savedData) {
 
   closeIntro();
   showGame(handedGame);
+  playMusic('game');
   showLoading();
 }
 
@@ -545,6 +573,7 @@ buildStatus();
 connectButtons();
 connectBoardAndCards();
 connectPageInputs();
+connectMusic();
 
 // claude.ai에서 페이지가 새 버전으로 바뀔 때 하던 판을 넘겨준다. 다른 곳에서는 그냥 시작한다.
 const hotReload = window.claude?.hot;
