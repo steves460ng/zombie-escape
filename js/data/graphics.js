@@ -167,3 +167,20 @@ export const INFECTION_IMAGES = {
 export const INFECTION_MILLISECONDS = 15200;
 /** 움직임 줄이기를 켠 기기에서 마지막 모습만 보여 주는 시간이다. */
 export const INFECTION_STILL_MILLISECONDS = 3500;
+
+const ENDING_FOLDER = `${IMAGE_FOLDER}/ending`;
+
+/** 마지막 날에 탈출하면 보여 주는 엔딩의 그림이다. 도시, 불, 좀비는 다른 화면의 그림을 함께 쓴다. */
+export const ENDING_IMAGES = {
+  ...DUSK_IMAGES,
+  heroBack: `${ENDING_FOLDER}/hero-back.webp`,
+  heroReach: `${ENDING_FOLDER}/hero-reach.webp`,
+  heroFront: `${ENDING_FOLDER}/player.webp`,
+  helicopter: `${ENDING_FOLDER}/helicopter.webp`,
+  shelter: `${ENDING_FOLDER}/shelter.svg`,
+  shelterLights: `${ENDING_FOLDER}/shelter-lights.svg`,
+  hangingZombie: `${ENDING_FOLDER}/zombie-hang.webp`,
+  normal: SPRITES.normal.source,
+  runner: SPRITES.runner.source,
+  jumper: SPRITES.jumper.source,
+};

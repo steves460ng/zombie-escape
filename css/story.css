@@ -1,0 +1,60 @@
+/* 역할: 그림으로만 보여 주는 장면(감염, 엔딩)이 함께 쓰는 창, 건너뛰기 버튼, 화면 크기 맞추기를 정한다. */
+/* 길이는 412 x 751 화면에 그린 시안의 1px을 --unit 하나로 놓고 화면 크기에 맞춰 늘리거나 줄인다. */
+.story-screen {
+  --unit: min(100vw / 412, 100dvh / 751);
+  --story-black: #050404;
+  --skip-color: #8d877c;
+  --skip-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5L12 12L3 19ZM12 5L21 12L12 19Z'/%3E%3C/svg%3E");
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  overflow: hidden;
+  background: var(--story-black);
+}
+.story-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.skip-story {
+  position: absolute;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 52px;
+  height: 44px;
+  border: 1px solid var(--skip-color);
+  border-radius: 8px;
+  background: var(--story-black);
+}
+.skip-story::before {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  background: var(--skip-color);
+  mask: var(--skip-shape) center / contain no-repeat;
+}
+.story-frame {
+  position: absolute;
+  left: calc(50% - 206 * var(--unit));
+  top: calc(50% - 375.5 * var(--unit));
+  width: calc(412 * var(--unit));
+  height: calc(751 * var(--unit));
+}
+.story-frame * {
+  position: absolute;
+}
+.story-frame img {
+  max-width: none;
+}
+/* 화면 비율이 시안과 달라도 가장자리가 비지 않게 화면 전체를 덮는다. */
+.story-frame .full-view {
+  inset: calc((100% - 100dvh) / 2) calc((100% - 100vw) / 2);
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="210" viewBox="0 0 500 210">
+<defs>
+<filter id="v" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".13" numOctaves="5" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G" result="s"/><feColorMatrix in="s" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0" result="a"/><feGaussianBlur in="a" stdDeviation="4.5" result="b"/><feComposite in="b" in2="n" operator="arithmetic" k2="1" k3=".13" result="h"/><feDiffuseLighting in="h" surfaceScale="13" diffuseConstant="1.14" lighting-color="#fff4e2" result="l"><feDistantLight azimuth="232" elevation="46"/></feDiffuseLighting><feComposite in="s" in2="l" operator="arithmetic" k1="1.25" k2=".04" result="c"/><feComposite in="c" in2="a" operator="in"/></filter>
+<filter id="m" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="4" seed="9" result="n"/><feGaussianBlur in="SourceAlpha" stdDeviation="3" result="b"/><feComposite in="b" in2="n" operator="arithmetic" k2="1" k3=".12" result="h"/><feDiffuseLighting in="h" surfaceScale="9" diffuseConstant="1.15" lighting-color="#eef4f6" result="l"><feDistantLight azimuth="232" elevation="48"/></feDiffuseLighting><feSpecularLighting in="h" surfaceScale="7" specularConstant=".9" specularExponent="22" lighting-color="#fff" result="p"><feDistantLight azimuth="232" elevation="52"/></feSpecularLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1="1.2" result="c"/><feComposite in="c" in2="p" operator="arithmetic" k2="1" k3=".55" result="d"/><feComposite in="d" in2="SourceAlpha" operator="in"/></filter>
+<filter id="s5" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="blood" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="16"/></filter>
+</defs>
+<g filter="url(#v)"><path d="M20 74 L34 32 L60 34 L70 78Z" fill="#5a6047"/></g>
+<g filter="url(#v)"><path d="M30 78 L250 74 L262 122 L238 128 L36 92Z" fill="#646b50"/></g>
+<g filter="url(#v)"><path d="M226 82 C240 50 292 40 344 42 C396 44 436 66 456 104 C464 122 456 146 432 154 L276 158 C244 152 224 122 226 82Z" fill="#6f7758"/></g>
+<g filter="url(#v)"><path d="M276 44 L300 26 L364 26 L384 48Z" fill="#525841"/></g>
+<g filter="url(#m)"><path d="M390 60 C420 72 440 90 448 112 L396 116Z M352 62 L382 62 L386 116 L352 116Z" fill="#26343a"/></g>
+<g filter="url(#v)"><path d="M272 66 L340 66 L340 148 L278 148 C268 122 266 92 272 66Z" fill="#191512"/></g>
+<path d="M278 72 h56 v70 h-52 C274 118 272 94 278 72Z" fill="#f0a44a" opacity=".5"/>
+<g filter="url(#v)"><path d="M230 124 L456 118 C454 134 446 148 432 154 L276 158 C250 154 236 140 230 124Z" fill="#4f553f"/></g>
+<path d="M286 156 L276 190 M404 152 L416 190" stroke="#2c2e26" stroke-width="8"/>
+<g filter="url(#m)"><path d="M236 186 L452 186 C464 186 470 178 474 170 L482 174 C478 190 468 198 452 198 L236 198Z" fill="#3a3d32"/></g>
+<g filter="url(#m)"><path d="M322 8 L336 8 L338 30 L320 30Z" fill="#33362c"/></g>
+<circle cx="36" cy="60" r="7" fill="#24261f"/><circle cx="452" cy="126" r="6" fill="#fff3c4"/>
+
+</svg>

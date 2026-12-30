@@ -25,7 +25,9 @@
     <link rel="stylesheet" href="css/difficulty.css" />
     <link rel="stylesheet" href="css/day.css" />
     <link rel="stylesheet" href="css/pack.css" />
+    <link rel="stylesheet" href="css/story.css" />
     <link rel="stylesheet" href="css/infection.css" />
+    <link rel="stylesheet" href="css/ending.css" />
     <link rel="stylesheet" href="css/loading.css" />
     <link rel="stylesheet" href="intro/intro.css" />
   </head>
@@ -103,9 +105,13 @@
         <div id="day-marks" aria-hidden="true"></div>
       </div>
     </dialog>
-    <dialog id="infection-screen">
-      <div id="infection-stage" aria-hidden="true"></div>
-      <button id="skip-infection"></button>
+    <dialog id="infection-screen" class="story-screen">
+      <div id="infection-stage" class="story-stage" aria-hidden="true"></div>
+      <button id="skip-infection" class="skip-story"></button>
+    </dialog>
+    <dialog id="ending-screen" class="story-screen">
+      <div id="ending-stage" class="story-stage" aria-hidden="true"></div>
+      <button id="skip-ending" class="skip-story"></button>
     </dialog>
     <dialog id="event-dialog" class="compact">
       <h2 id="event-title"></h2>

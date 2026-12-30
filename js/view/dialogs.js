@@ -3,7 +3,7 @@ import { CARD_TYPES, FIRST_DAY, SUPPLY_GOAL } from '../data/config.js';
 import { RESULT_IMAGES } from '../data/graphics.js';
 import { CARD_TEXTS, DIALOG_TEXTS, GRADES, RESULT_TITLES } from '../data/texts.js';
 import { hasEnoughSupplies, listAllCards } from '../rules/cards.js';
-import { findNextDay } from '../rules/game.js';
+import { findNextDay, hasReachedEnding } from '../rules/game.js';
 import { createElement, fillCard, getElement } from './element.js';
 import { createImage } from './images.js';
 
@@ -59,11 +59,15 @@ function createLootButton(cardId, text) {
 
 /** 결과 창을 채운다. */
 function fillResultDialog(game) {
-  const isFirstDayNext = findNextDay(game) === FIRST_DAY;
-  const buttonText = isFirstDayNext ? DIALOG_TEXTS.restart : DIALOG_TEXTS.nextDay;
-  const button = createElement('button', 'primary', buttonText);
+  const button = createElement('button', 'primary', findStartButtonText(game));
   button.dataset.action = 'start';
   fillEventDialog(findResultTitle(game), [button], RESULT_IMAGES[game.result]);
+}
+
+/** 결과 창에서 다음으로 넘어가는 버튼의 글자를 고른다. */
+function findStartButtonText(game) {
+  if (hasReachedEnding(game)) return DIALOG_TEXTS.ending;
+  return findNextDay(game) === FIRST_DAY ? DIALOG_TEXTS.restart : DIALOG_TEXTS.nextDay;
 }
 
 /** 결과에 맞는 제목을 고른다. */
