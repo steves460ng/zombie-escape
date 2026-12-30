@@ -1,12 +1,21 @@
 // 역할: 배경음악을 장면에 맞춰 틀고 끈다. 곡의 경로와 반복 구간은 js/data/audio.js에 있다.
 import { MUSIC_FADE_IN_SECONDS, MUSIC_FADE_OUT_SECONDS, MUSIC_TRACKS } from '../data/audio.js';
-import { loadMusicOn, saveMusicOn } from '../storage.js';
-import { audioContext, canPlayAudio, loadAudio, unlockAudio } from './audio.js';
+import { loadMusicOn, loadMusicVolume, saveMusicOn, saveMusicVolume } from '../storage.js';
+import {
+  audioContext,
+  canPlayAudio,
+  changeOutputVolume,
+  createOutput,
+  loadAudio,
+  unlockAudio,
+} from './audio.js';
 
 // 소리가 허락된 브라우저도 켜지는 데 잠깐 걸리므로 이만큼은 기다려 본 뒤에 막혔다고 본다.
 const UNLOCK_WAIT_MILLISECONDS = 300;
 
 let isMusicOn = loadMusicOn();
+let musicVolume = loadMusicVolume();
+let musicOutput = null;
 // 지금 나와야 하는 곡과 그 곡이 시작된 시각이다. 소리가 막혀 있어도 남겨 두었다가 풀리면 이어 튼다.
 let currentTrack = null;
 // 실제로 소리가 나고 있는 곡이다.
@@ -55,6 +64,18 @@ export function toggleMusic() {
   refreshMusic();
 }
 
+/** 음악의 크기(%)를 알려 준다. */
+export function getMusicVolume() {
+  return musicVolume;
+}
+
+/** 음악의 크기(%)를 바꾸고 저장한다. */
+export function changeMusicVolume(volume) {
+  musicVolume = volume;
+  saveMusicVolume(volume);
+  if (musicOutput) changeOutputVolume(musicOutput, volume);
+}
+
 /** 지금 나와야 하는 곡과 실제 소리를 맞춘다. 소리가 막히거나 풀릴 때, 앱을 오갈 때도 부른다. */
 export async function refreshMusic() {
   if (!canHearMusic()) {
@@ -90,7 +111,8 @@ function startTrack(track, buffer) {
   const source = new AudioBufferSourceNode(audioContext, { buffer, loop: isLooping, loopStart, loopEnd });
   const volume = new GainNode(audioContext, { gain: 0 });
   volume.gain.setTargetAtTime(1, audioContext.currentTime, MUSIC_FADE_IN_SECONDS);
-  source.connect(volume).connect(audioContext.destination);
+  musicOutput ??= createOutput(musicVolume);
+  source.connect(volume).connect(musicOutput);
   // 반복하는 곡은 맞출 장면이 없으므로 처음부터 튼다.
   source.start(0, isLooping ? 0 : elapsedSeconds);
   playing = { track, source, volume };

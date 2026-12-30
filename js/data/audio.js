@@ -41,5 +41,8 @@ export const SOUND_EFFECTS = {
 
 /** 던진 돌이 싸이렌에 맞는 때다. card-stone에서 부딪히는 소리가 나는 때와 맞춘다. */
 export const SIREN_AFTER_STONE_SECONDS = 0.4;
+/** 설정에서 고르는 소리 크기(%)의 범위다. 가장 큰 값이 파일의 원래 크기다. 아예 끄는 것은 체크 칸이 맡는다. */
+export const LOWEST_VOLUME = 10;
+export const HIGHEST_VOLUME = 100;
 /** 종류가 다른 좀비의 발소리 사이에 두는 시간이다. */
 export const STEP_GAP_SECONDS = 0.3;
