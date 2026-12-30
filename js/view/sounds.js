@@ -1,4 +1,4 @@
-// 역할: 안 보이는 좀비의 소리와 플레이어의 소리와 말을 말풍선으로 잠깐 띄운다.
+// 역할: 안 보이는 좀비의 소리와 플레이어의 소리와 말을 말풍선으로 잠깐 띄운다. 들리는 소리는 sound-effects.js가 낸다.
 import { BOARD_SIZE, SOUND_CHANCE } from '../data/config.js';
 import { SOUND_MILLISECONDS } from '../data/graphics.js';
 import {
@@ -15,9 +15,10 @@ import { findGridNeighbors, findPosition } from '../rules/grid.js';
 import { shuffleItems } from '../rules/random.js';
 import { findVisibleZombies } from '../rules/zombies.js';
 import { createElement, getElement, placeAtCell } from './element.js';
+import { playZombieSteps } from './sound-effects.js';
 
-/** 턴이 시작될 때 한 번 불러, 안 보이는 좀비의 말풍선을 잠깐 띄운다. */
-export function playZombieSounds(game) {
+/** 턴이 시작될 때 한 번 불러, 안 보이는 좀비의 말풍선을 잠깐 띄우고 좀비의 발소리를 들려준다. */
+export function playZombieSounds(game, seenMovingZombies = []) {
   const noisyZombies = game.result ? [] : chooseNoisyZombies(game);
   // 같은 칸에 말풍선이 겹치면 읽을 수 없으므로 칸마다 하나만 남긴다.
   const soundsByCell = new Map();
@@ -27,6 +28,7 @@ export function playZombieSounds(game) {
 
   getElement('sounds').replaceChildren();
   for (const [cell, sound] of soundsByCell) showSoundBubble(cell, sound);
+  playZombieSteps([...noisyZombies, ...seenMovingZombies]);
 }
 
 /** 걷다가 난 발소리를 띄운다. */
