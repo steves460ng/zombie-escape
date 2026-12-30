@@ -3,8 +3,10 @@ import { CARD_HOLD_MILLISECONDS } from '../data/graphics.js';
 import { CARD_TEXTS } from '../data/texts.js';
 import { getElement } from './element.js';
 
-// 툴팁과 카드 사이, 툴팁과 화면 끝 사이에 두는 간격(px)이다.
-const TOOLTIP_GAP = 8;
+// 툴팁이 카드의 윗부분을 덮는 정도다. 카드 높이의 이만큼을 덮고 이름은 가리지 않는다.
+const COVERED_CARD_RATIO = 0.3;
+// 툴팁과 화면 끝 사이에 두는 가장 좁은 간격(px)이다.
+const SCREEN_EDGE_GAP = 8;
 
 let holdTimer = null;
 let isOpenedByHold = false;
@@ -33,6 +35,8 @@ export function hideCardTooltip() {
 function handleHover({ target, pointerType }) {
   // 손가락은 닿기만 해도 이 신호가 오므로 길게 누를 때만 띄운다.
   if (pointerType === 'touch') return;
+  // 카드 사이의 틈을 지날 때마다 숨기면 깜빡이므로 그대로 둔다.
+  if (target.matches('#pack-deck, #pack-spares')) return;
 
   const card = target.closest('.card');
   if (card) showCardTooltip(card);
@@ -67,23 +71,24 @@ function preventCardMenu(event) {
   if (event.target.closest('.card')) event.preventDefault();
 }
 
-/** 카드 위쪽에 설명을 띄운다. 위에 자리가 없으면 아래쪽에 띄운다. */
+/** 카드 설명을 그 카드의 그림 위에 겹쳐 띄운다. */
 function showCardTooltip(card) {
   const tooltip = getElement('card-tooltip');
   tooltip.textContent = CARD_TEXTS[card.dataset.cardId].text;
   // 숨긴 요소는 크기를 잴 수 없으므로 먼저 보이게 한다.
   tooltip.hidden = false;
+  placeOverCard(tooltip, card);
+}
 
+/** 툴팁을 카드의 가운데에 맞추되 화면 밖으로 나가지 않게 한다. */
+function placeOverCard(tooltip, card) {
   const cardBox = card.getBoundingClientRect();
   const { width, height } = tooltip.getBoundingClientRect();
   const centeredLeft = cardBox.left + (cardBox.width - width) / 2;
-  const maximumLeft = document.documentElement.clientWidth - width - TOOLTIP_GAP;
-  const left = Math.max(TOOLTIP_GAP, Math.min(centeredLeft, maximumLeft));
-
-  const topAboveCard = cardBox.top - height - TOOLTIP_GAP;
-  const hasRoomAbove = topAboveCard >= TOOLTIP_GAP;
-  const top = hasRoomAbove ? topAboveCard : cardBox.bottom + TOOLTIP_GAP;
+  const maximumLeft = document.documentElement.clientWidth - width - SCREEN_EDGE_GAP;
+  const left = Math.max(SCREEN_EDGE_GAP, Math.min(centeredLeft, maximumLeft));
+  const top = cardBox.top + cardBox.height * COVERED_CARD_RATIO - height;
 
   tooltip.style.left = `${left}px`;
-  tooltip.style.top = `${top}px`;
+  tooltip.style.top = `${Math.max(SCREEN_EDGE_GAP, top)}px`;
 }
