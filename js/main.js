@@ -9,6 +9,7 @@ import {
   createGame,
   endTurn,
   findNextDay,
+  hasReachedEnding,
   hasZombieGrowth,
   isShortAtExit,
   movePlayer,
@@ -20,6 +21,7 @@ import {
   loadDay,
   loadDeck,
   loadDifficulty,
+  loadEndingPending,
   loadExtraZombieCount,
   loadGame,
   loadPack,
@@ -27,6 +29,7 @@ import {
   saveDay,
   saveDeck,
   saveDifficulty,
+  saveEndingPending,
   saveExtraZombieCount,
   saveGame,
   savePack,
@@ -44,7 +47,8 @@ import {
 } from './view/dialogs.js';
 import { playAttack } from './view/effects.js';
 import { fillStaticTexts, getElement, hasReducedMotion } from './view/element.js';
-import { loadInfectionImages } from './view/images.js';
+import { playEnding } from './view/ending.js';
+import { loadEndingImages, loadInfectionImages } from './view/images.js';
 import { playInfection } from './view/infection.js';
 import { openPackPage, renderPackPage, shakePackCount } from './view/pack.js';
 import { enterFullscreen } from './view/fullscreen.js';
@@ -72,6 +76,8 @@ let deck = loadDeck();
 let extraZombieCount = loadExtraZombieCount();
 // 탈출한 뒤 다음 날로 가기 전까지만 있다.
 let pack = loadPack();
+// 엔딩을 보기 전에 앱을 껐다 켜도 이어서 보여 준다.
+let isEndingPending = loadEndingPending();
 let undoText = null;
 let followedCell = null;
 let boardWidth = 0;
@@ -83,6 +89,19 @@ async function startNewGame(hasNewZombie = false) {
   // 장면이 끝났을 때 지도가 비치지 않게 날짜 화면 위에 겹쳐 보여 준다.
   if (hasNewZombie) await playInfection();
   await beginDay();
+}
+
+/** 깔아 둔 첫날의 어둠 위에 엔딩을 보여 주고, 끝나면 하던 난이도 그대로 첫날을 시작한다. */
+async function playPendingEnding() {
+  await playEnding();
+  changeEndingPending(false);
+  await beginDay();
+}
+
+/** 엔딩을 볼 차례인지 바꾸고 저장한다. */
+function changeEndingPending(isPending) {
+  isEndingPending = isPending;
+  saveEndingPending(isPending);
 }
 
 /** 난이도를 고르게 하고, 그 난이도에 맞는 첫날의 판을 준비한다. */
@@ -138,6 +157,7 @@ function render() {
 function recordDay() {
   const nextDay = findNextDay(game);
   if (nextDay === FIRST_DAY) {
+    if (hasReachedEnding(game)) reachEnding();
     resetProgress();
     return;
   }
@@ -154,6 +174,12 @@ function recordDay() {
   changeExtraZombieCount(extraZombieCount + 1);
   // 덱을 정리하는 동안 미리 받아 두면 장면이 기다림 없이 시작된다.
   loadInfectionImages();
+}
+
+/** 엔딩을 볼 차례라고 남기고, 결과 창을 보는 동안 그림을 미리 받는다. */
+function reachEnding() {
+  changeEndingPending(true);
+  loadEndingImages();
 }
 
 /** 그동안 늘어난 좀비 수를 바꾸고 저장한다. */
@@ -324,8 +350,7 @@ function handleEventChoice(event) {
   if (!button) return;
 
   if (button.dataset.action === 'start') {
-    if (pack) openPackPage(pack);
-    else startNewGame();
+    startNext();
     return;
   }
 
@@ -333,6 +358,19 @@ function handleEventChoice(event) {
   const gainedCardId = takeLoot(game, chosenCardId);
   render();
   if (gainedCardId !== chosenCardId) showGainedItem(game, gainedCardId);
+}
+
+/** 결과 창 다음에 엔딩, 덱 정리, 새 판 중 알맞은 것을 연다. */
+function startNext() {
+  if (isEndingPending) {
+    // 난이도를 다시 물으면 마지막 장면과 첫날이 이어지지 않으므로 바로 첫날의 판을 만든다.
+    prepareGame(createTodayGame());
+    playPendingEnding();
+    return;
+  }
+
+  if (pack) openPackPage(pack);
+  else startNewGame();
 }
 
 /** 덱 정리 페이지에서 누른 카드를 반대쪽으로 옮긴다. */
@@ -461,6 +499,13 @@ async function startWithIntro() {
     return;
   }
 
+  if (isEndingPending) {
+    prepareGame(loadGame() ?? createTodayGame());
+    await playIntroWhileLoading();
+    await playPendingEnding();
+    return;
+  }
+
   // 인트로가 끝나는 순간 게임 화면이 비치지 않게 난이도 화면이나 어둠을 먼저 깔아 둔다.
   const savedGame = loadGame();
   if (!savedGame && day === FIRST_DAY) {
@@ -485,7 +530,7 @@ async function playIntroWhileLoading() {
 /** 페이지가 새 버전으로 바뀐 것이면 하던 판을 바로 잇고, 아니면 인트로부터 시작한다. */
 function resumeOrStart(savedData) {
   const handedGame = unpackGame(savedData);
-  if (!handedGame || pack) {
+  if (!handedGame || pack || isEndingPending) {
     startWithIntro();
     return;
   }

@@ -58,9 +58,14 @@ export function isBeforeFirstAction(game) {
   return isFirstTurn && !hasMoved && game.discardPile.length === 0;
 }
 
+/** 마지막 날에 탈출해 엔딩을 볼 차례인지 알려 준다. */
+export function hasReachedEnding({ result, day }) {
+  return result === 'escaped' && day === LAST_DAY;
+}
+
 /** 끝난 판의 결과에 따라 다음 판이 며칠째인지 정한다. */
 export function findNextDay({ result, day }) {
-  // 엔딩이 생기기 전까지는 마지막 날에 탈출해도 첫날부터 다시 시작한다.
+  // 엔딩은 생존이 처음부터 다시 시작되는 이야기이므로 마지막 날에 탈출해도 첫날로 간다.
   const hasNextDay = result === 'escaped' && day < LAST_DAY;
   return hasNextDay ? day + 1 : FIRST_DAY;
 }

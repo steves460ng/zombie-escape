@@ -18,6 +18,10 @@ INTRO_IMAGE_SCALE = 3
 INFECTION_FOLDER = IMAGE_FOLDER / "infection"
 INFECTION_ZOMBIE_NAMES = ["normal", "runner"]
 INFECTION_IMAGE_SCALE = 3
+# 엔딩은 주인공의 앞모습만 게임 그림의 원본을 함께 쓴다.
+ENDING_FOLDER = IMAGE_FOLDER / "ending"
+ENDING_SHARED_NAMES = ["player"]
+ENDING_IMAGE_SCALE = 3
 # 아이콘은 WebP를 못 읽는 기기가 있어 PNG로 뽑는다. (원본 이름, 저장할 이름, 한 변의 픽셀 수)
 ICON_FOLDER = IMAGE_FOLDER / "icon"
 ICONS = [
@@ -71,13 +75,16 @@ def save_icons(browser: Browser) -> None:
 
 
 def build_images() -> None:
-    """게임용 그림, 인트로와 감염 장면의 큰 그림, 아이콘을 모두 저장한다."""
+    """게임용 그림, 인트로, 감염 장면, 엔딩의 큰 그림, 아이콘을 모두 저장한다."""
     shared_paths = [ART_FOLDER / f"{name}.svg" for name in INTRO_IMAGE_NAMES]
     # 인트로에만 쓰는 그림은 게임용 폴더에 섞이지 않게 따로 둔다.
     intro_paths = shared_paths + sorted((ART_FOLDER / "intro").glob("*.svg"))
 
     zombie_paths = [ART_FOLDER / f"{name}.svg" for name in INFECTION_ZOMBIE_NAMES]
     infection_paths = zombie_paths + sorted((ART_FOLDER / "infection").glob("*.svg"))
+
+    shared_ending_paths = [ART_FOLDER / f"{name}.svg" for name in ENDING_SHARED_NAMES]
+    ending_paths = shared_ending_paths + sorted((ART_FOLDER / "ending").glob("*.svg"))
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
@@ -86,6 +93,7 @@ def build_images() -> None:
         save_images(
             browser, infection_paths, INFECTION_FOLDER, INFECTION_IMAGE_SCALE
         )
+        save_images(browser, ending_paths, ENDING_FOLDER, ENDING_IMAGE_SCALE)
         save_icons(browser)
         browser.close()
 

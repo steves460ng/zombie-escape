@@ -2,6 +2,7 @@
 import {
   CARD_IMAGES,
   DUSK_IMAGES,
+  ENDING_IMAGES,
   FLOOR,
   INFECTION_IMAGES,
   RESULT_IMAGES,
@@ -31,6 +32,11 @@ export async function loadImages(reportProgress) {
 /** 감염 장면의 그림을 받는다. 가끔만 나오므로 게임을 시작할 때가 아니라 필요해졌을 때 받는다. */
 export async function loadInfectionImages() {
   await waitForImages(Object.values(INFECTION_IMAGES));
+}
+
+/** 엔딩의 그림을 받는다. 마지막 날에만 나오므로 필요해졌을 때 받는다. */
+export async function loadEndingImages() {
+  await waitForImages(Object.values(ENDING_IMAGES));
 }
 
 /** 그림을 모두 받을 때까지, 너무 오래 걸리면 정해진 시간까지만 기다린다. */

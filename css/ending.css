@@ -1,0 +1,590 @@
+/* 역할: 엔딩 장면의 색과 움직임을 정한다. 창과 화면 크기 맞추기는 story.css가 맡는다. */
+/* 앞부분은 따뜻한 주황, 습격은 붉은색, 추락한 뒤는 차가운 푸른색으로 감정을 전한다. */
+#ending-screen {
+  --night-sky: linear-gradient(#05060f, #0d1126 40%, #2a1e33 62%, #4a2c30 68%);
+  --burning-sky: linear-gradient(#120304, #3d0b08 32%, #8f2410 52%, #d9541c 64%);
+  --cold-sky: linear-gradient(#03060d, #0a1526 32%, #1a2f45 52%, #35485a 60%);
+  --wide-fire-glow: radial-gradient(closest-side, #ff8a2a99, #ff5a1a44 50%, #0000);
+  /* 땅은 쉘터의 밑동에 맞춘다. 화면 비율이 달라도 어긋나지 않게 화면 가운데에서 잰다. */
+  --horizon: calc(50% + 33 * var(--unit));
+  --cabin-wall: #0c0b0b;
+  --window-edge: #2a2724;
+  --metal-blade: linear-gradient(90deg, #14151100, #14151199 12% 88%, #14151100);
+}
+
+/* 움직임을 꺼도 장면이 보이도록, 움직임이 없을 때의 모습을 기본으로 둔다. */
+.ending-frame {
+  animation: ending-fade var(--scene-length) both;
+}
+.ending-frame .full-frame {
+  inset: 0;
+}
+.ending-frame .placed {
+  left: calc(var(--x) * var(--unit));
+  top: calc(var(--y) * var(--unit));
+  width: calc(var(--width) * var(--unit));
+}
+@keyframes ending-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+}
+
+/* 여러 장면이 함께 쓰는 배경 */
+.dusk-sky {
+  background: var(--dusk-sky);
+}
+.night-sky {
+  background: var(--night-sky);
+}
+.burning-sky {
+  background: var(--burning-sky);
+}
+.cold-sky {
+  background: var(--cold-sky);
+}
+.cold-lake {
+  --waterline: calc(var(--horizon) + 36 * var(--unit));
+  background: linear-gradient(#0000 var(--horizon), #0a1119 0 var(--waterline), #1a3044 0, #0b1826 80%);
+}
+.cold-lake::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#0000 0 calc(7 * var(--unit)), #7fa6c01a 0 calc(8 * var(--unit)));
+  mask: linear-gradient(#0000 var(--waterline), #000 0);
+}
+.dark-ground {
+  background: linear-gradient(#0000 var(--horizon), #08070d 0);
+}
+.burning-ground {
+  background: linear-gradient(#0000 var(--horizon), #6b1d0c 0, #1c0705 75%);
+}
+.vignette {
+  background: radial-gradient(ellipse at 50% 50%, #0000 45%, #050404b0 100%);
+}
+.skyline {
+  left: calc((100% - 100vw) / 2);
+  width: 100vw;
+  height: calc(210 * var(--unit));
+  background: 50% 100% / auto 100% repeat-x;
+}
+.fire-glow,
+.warm-glow {
+  background: var(--wide-fire-glow);
+}
+
+/* 여러 장면이 함께 쓰는 그림 */
+.flame {
+  transform-origin: 50% 100%;
+  animation: city-flicker 1s ease-in-out infinite alternate;
+}
+.helicopter {
+  aspect-ratio: 500 / 210;
+}
+.helicopter img {
+  inset: 0;
+  width: 100%;
+}
+.rotor {
+  left: 18%;
+  top: 2%;
+  width: 95%;
+  height: 4%;
+  border-radius: 50%;
+  background: var(--metal-blade);
+  animation: spin-rotor 0.12s linear infinite alternate;
+}
+.tail-rotor {
+  left: 1.5%;
+  top: 8%;
+  width: 11%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(#14151188, #14151133 65%, #0000 70%);
+}
+.crowd-member {
+  transform-origin: 50% 100%;
+  filter: brightness(0.16);
+  animation: crowd-sway 1.6s ease-in-out infinite alternate;
+}
+.shelter {
+  left: calc(-94 * var(--unit));
+  top: calc(192 * var(--unit));
+  width: calc(600 * var(--unit));
+  height: calc(220 * var(--unit));
+}
+.shelter .building {
+  inset: 0;
+  width: 100%;
+}
+.shelter .fire-glow {
+  inset: calc(-190 * var(--unit)) calc(-60 * var(--unit)) calc(-120 * var(--unit));
+}
+@keyframes spin-rotor {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0.35);
+  }
+}
+
+/* 1. 옥상에 헬기가 내려온다 */
+.rescue-scene .skyline {
+  top: calc(330 * var(--unit));
+}
+.rooftop {
+  background: linear-gradient(
+    #0000 calc(50% + 160 * var(--unit)),
+    #3a2a26 calc(50% + 160.5 * var(--unit)),
+    #221917 calc(50% + 176 * var(--unit)),
+    #15100f calc(50% + 176.5 * var(--unit)),
+    #0b0808
+  );
+}
+.spotlight {
+  left: calc(86 * var(--unit));
+  top: calc(225 * var(--unit));
+  width: calc(240 * var(--unit));
+  height: calc(460 * var(--unit));
+  background:
+    radial-gradient(ellipse 50% 6% at 50% 93%, #fff3c4b0, #0000),
+    linear-gradient(#fff3c4aa, #ffe9a83d 75%, #0000 96%);
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  animation: light-up 1s 1.9s both;
+}
+.rescue-scene .helicopter {
+  filter: brightness(0.6);
+  animation: descend 2.4s ease-out both;
+}
+@keyframes light-up {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes descend {
+  from {
+    transform: translateY(calc(-420 * var(--unit))) rotate(-5deg);
+  }
+}
+
+/* 2 ~ 4. 헬기 안에서 창밖을 본다 */
+.cabin-window {
+  left: calc(26 * var(--unit));
+  top: calc(130 * var(--unit));
+  width: calc(360 * var(--unit));
+  height: calc(390 * var(--unit));
+  border: calc(12 * var(--unit)) solid var(--window-edge);
+  border-radius: calc(56 * var(--unit));
+  /* 벽을 창문의 그림자로 칠하면 화면이 아무리 넓어도 창 밖이 비치지 않는다. */
+  box-shadow:
+    inset 0 0 calc(30 * var(--unit)) #000,
+    0 0 0 200vmax var(--cabin-wall);
+}
+.cabin-shade {
+  background: linear-gradient(#0000 60%, #050404d9 96%);
+}
+.passenger {
+  filter: brightness(0.42);
+  animation: cabin-shake 0.5s ease-in-out infinite alternate;
+}
+.flight-scene .skyline {
+  top: calc(260 * var(--unit));
+}
+.city-ground {
+  left: calc(-900 * var(--unit));
+  top: calc(469 * var(--unit));
+  width: calc(2212 * var(--unit));
+  height: calc(600 * var(--unit));
+  background: #120a0d;
+}
+.leaving-city {
+  inset: 0;
+  transform-origin: 50% 60%;
+  animation: move-away var(--scene-length) ease-out both;
+}
+.warm-glow {
+  inset: calc(-60 * var(--unit)) calc(60 * var(--unit)) calc(-40 * var(--unit));
+}
+.hope-scene .shelter {
+  transform: scale(0.42);
+  transform-origin: 50% 100%;
+  animation: come-closer var(--scene-length) linear both;
+}
+.ruin-scene .shelter {
+  transform: scale(0.72);
+  transform-origin: 50% 100%;
+}
+/* 앞 장면과 같은 그림이 이어지다 뜻이 뒤집혀야 하므로, 어둠을 거치지 않고 바로 바꾼다. */
+.hope-scene {
+  animation-name: ending-fade-in;
+}
+.ruin-scene {
+  animation-name: ending-fade-out;
+}
+.ruin-scene .outside {
+  transform-origin: 50% 55%;
+  animation: come-near-ruin var(--scene-length) ease-in both;
+}
+@keyframes cabin-shake {
+  to {
+    transform: translateY(calc(2.5 * var(--unit)));
+  }
+}
+@keyframes move-away {
+  from {
+    transform: scale(1.7);
+  }
+  to {
+    transform: scale(0.8);
+  }
+}
+@keyframes come-closer {
+  from {
+    transform: scale(0.3);
+  }
+  to {
+    transform: scale(0.5);
+  }
+}
+@keyframes come-near-ruin {
+  to {
+    transform: scale(1.3);
+  }
+}
+@keyframes ending-fade-in {
+  0% {
+    opacity: 0;
+  }
+  14%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ending-fade-out {
+  0%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 5. 좀비가 매달려 기운다 */
+.attack-scene .fire-glow {
+  inset: calc(380 * var(--unit)) calc(-300 * var(--unit)) calc(-200 * var(--unit));
+}
+.struggling {
+  inset: 0;
+  transform: rotate(14deg);
+  transform-origin: 60% 45%;
+  animation: lose-control var(--scene-length) ease-in-out both;
+}
+.struggling img {
+  filter: brightness(0.75);
+}
+.hanging-zombie {
+  transform-origin: 50% 4%;
+  animation: swing 0.8s ease-in-out infinite alternate;
+}
+.attack-scene .crowd-member {
+  filter: brightness(0.1);
+  animation-duration: 0.7s;
+}
+@keyframes lose-control {
+  0% {
+    transform: rotate(-3deg);
+  }
+  20% {
+    transform: translateY(calc(18 * var(--unit))) rotate(9deg);
+  }
+  38% {
+    transform: translate(calc(-14 * var(--unit)), 0) rotate(-8deg);
+  }
+  56% {
+    transform: translate(calc(12 * var(--unit)), calc(26 * var(--unit))) rotate(16deg);
+  }
+  74% {
+    transform: translateY(calc(16 * var(--unit))) rotate(3deg);
+  }
+  100% {
+    transform: translate(calc(30 * var(--unit)), calc(90 * var(--unit))) rotate(30deg);
+  }
+}
+@keyframes swing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(11deg);
+  }
+}
+
+/* 6. 헬기에서 뛰어 물에 빠진다 */
+.leap-scene {
+  animation-name: ending-fade-out;
+}
+.leap-scene .helicopter {
+  filter: brightness(0.35);
+  transform: rotate(16deg);
+  animation: drift-away var(--scene-length) ease-in both;
+}
+.burning-lake {
+  --waterline: calc(50% + 214 * var(--unit));
+  background:
+    repeating-linear-gradient(#0000 0 calc(9 * var(--unit)), #ff9a4a26 0 calc(11 * var(--unit))),
+    linear-gradient(
+      #0000 var(--waterline),
+      #b1431a 0,
+      #3a1a22 calc(var(--waterline) + 40 * var(--unit)),
+      #0c0f1c
+    );
+  mask: linear-gradient(#0000 var(--waterline), #000 0);
+}
+.above-water {
+  left: 0;
+  top: calc(-100 * var(--unit));
+  width: 100%;
+  height: calc(690 * var(--unit));
+  overflow: hidden;
+}
+.above-water .hero {
+  margin-top: calc(100 * var(--unit));
+  filter: brightness(0.6);
+  animation: leap var(--scene-length) linear both;
+}
+.splash {
+  opacity: 0;
+  transform-origin: 50% 74%;
+  animation: splash 1.3s 1.75s ease-out both;
+}
+@keyframes drift-away {
+  to {
+    transform: translate(calc(-60 * var(--unit)), calc(-50 * var(--unit))) rotate(30deg);
+  }
+}
+/* 위로 살짝 뛰었다가 점점 빠르게 떨어져야 떠밀린 것이 아니라 스스로 뛴 것처럼 보인다. */
+@keyframes leap {
+  0% {
+    transform: translate(calc(-46 * var(--unit)), calc(-240 * var(--unit))) scale(0.6);
+    animation-timing-function: ease-out;
+  }
+  16% {
+    transform: translate(calc(-14 * var(--unit)), calc(-272 * var(--unit))) scale(0.68) rotate(-6deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+  }
+  56%,
+  100% {
+    transform: translate(calc(31 * var(--unit)), calc(220 * var(--unit))) rotate(5deg);
+  }
+}
+@keyframes splash {
+  0% {
+    opacity: 1;
+    transform: scale(0.4, 0);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1, 1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35, 0.1);
+  }
+}
+
+/* 7. 가라앉다가 헤엄쳐 오른다 */
+.deep-water {
+  background:
+    radial-gradient(ellipse 60% 34% at 50% 0, #ff9a4aa0, #0000),
+    linear-gradient(#35506a, #12263a 34%, #040810 80%);
+}
+.swimmer {
+  filter: brightness(0.38) saturate(0.7);
+  animation: swim-up var(--scene-length) ease-in-out both;
+}
+.bubble {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #cfe4ee66;
+  animation: rise-bubble 2.2s ease-in both;
+}
+@keyframes swim-up {
+  0% {
+    transform: translateY(calc(-190 * var(--unit))) rotate(5deg);
+    animation-timing-function: ease-out;
+  }
+  42% {
+    transform: translateY(calc(50 * var(--unit))) rotate(-7deg);
+  }
+  58% {
+    transform: translateY(calc(34 * var(--unit))) rotate(-3deg);
+  }
+  100% {
+    transform: translateY(calc(-400 * var(--unit))) rotate(3deg) scale(0.8);
+  }
+}
+@keyframes rise-bubble {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-420 * var(--unit)));
+  }
+}
+
+/* 8. 물가로 기어오른다 */
+.climber,
+.climber-arms {
+  filter: brightness(0.5) saturate(0.7);
+}
+.climber {
+  animation: heave-up var(--scene-length) ease-in-out both;
+}
+.climber-arms {
+  animation:
+    grab 0.35s 0.5s ease-out both,
+    show-arms var(--scene-length) ease-in-out both;
+}
+@keyframes grab {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-14 * var(--unit)));
+  }
+}
+/* 몸이 올라오기 전에는 땅을 짚은 손과 팔뚝만 보여야 팔이 따로 떠 보이지 않는다. */
+@keyframes show-arms {
+  0%,
+  22% {
+    clip-path: inset(26% 0 0);
+  }
+  80%,
+  100% {
+    clip-path: inset(0);
+  }
+}
+@keyframes heave-up {
+  0%,
+  22% {
+    transform: translateY(calc(130 * var(--unit)));
+  }
+  46%,
+  54% {
+    transform: translateY(calc(62 * var(--unit))) rotate(-3deg);
+  }
+  80%,
+  100% {
+    transform: none;
+  }
+}
+
+/* 8 ~ 10. 호수 건너를 바라보다 돌아서서 떠난다 */
+:is(.climb-scene, .despair-scene, .leaving-scene) .shelter {
+  transform: scale(0.44);
+  transform-origin: 50% 100%;
+}
+:is(.climb-scene, .despair-scene, .leaving-scene) .building {
+  filter: brightness(0.7);
+}
+.ending-frame .city-smoke {
+  aspect-ratio: 1;
+  translate: none;
+}
+.wreck {
+  transform: rotate(24deg);
+  filter: brightness(0.3);
+}
+.reflection {
+  left: calc(56 * var(--unit));
+  top: calc(446 * var(--unit));
+  width: calc(290 * var(--unit));
+  height: calc(125 * var(--unit));
+  background: radial-gradient(ellipse 50% 100% at 50% 0, #ff8a2ab0, #0000);
+  /* 물결 사이로만 불빛이 비치게 가로줄로 끊는다. */
+  mask: repeating-linear-gradient(#000 0 calc(4 * var(--unit)), #0000 0 calc(8 * var(--unit)));
+  animation: shimmer 0.9s ease-in-out infinite alternate;
+}
+@keyframes shimmer {
+  to {
+    opacity: 0.6;
+    transform: scaleX(1.08);
+  }
+}
+.hill {
+  left: calc(-900 * var(--unit));
+  top: calc(560 * var(--unit));
+  width: calc(2212 * var(--unit));
+  height: calc(900 * var(--unit));
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  background: linear-gradient(#35312b, #14110f 6%, #060505 24%);
+}
+.despair-scene .hero {
+  filter: brightness(0.4) saturate(0.6);
+}
+.despair-scene {
+  animation-name: ending-fade-in;
+}
+.leaving-scene {
+  animation: none;
+}
+.walker {
+  aspect-ratio: 1;
+  transform-origin: 50% 100%;
+  animation: walk-out var(--scene-length) ease-in both;
+}
+.walker .hero {
+  inset: 0;
+  width: 100%;
+  filter: brightness(0.55) saturate(0.7);
+  animation: walk-step 0.42s ease-in-out infinite alternate;
+}
+.torch-glow {
+  left: 29%;
+  top: 0;
+  width: 110%;
+  aspect-ratio: 1;
+  background: var(--torch-glow);
+}
+.nightfall {
+  background: var(--story-black);
+  opacity: 0;
+  animation: nightfall var(--scene-length) ease-in both;
+}
+@keyframes walk-out {
+  0%,
+  12% {
+    transform: none;
+  }
+  100% {
+    transform: translateY(calc(230 * var(--unit))) scale(2.5);
+  }
+}
+@keyframes walk-step {
+  from {
+    transform: rotate(-2deg);
+  }
+  to {
+    transform: translateY(-3%) rotate(2deg);
+  }
+}
+@keyframes nightfall {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  92%,
+  100% {
+    opacity: 1;
+  }
+}

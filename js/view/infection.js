@@ -6,33 +6,23 @@ import {
   INFECTION_STILL_MILLISECONDS,
 } from '../data/graphics.js';
 import { SKIP_INFECTION } from '../data/texts.js';
-import { createElement, getElement, hasReducedMotion } from './element.js';
+import { createElement, hasReducedMotion } from './element.js';
 import { createImage, loadInfectionImages } from './images.js';
+import { createBox, createStyleUrl, playStory, waitFor } from './story.js';
 
 /** 감염 장면을 보여 주고, 끝나거나 건너뛸 때까지 기다린다. */
-export async function playInfection() {
-  const screen = getElement('infection-screen');
-  const skipButton = getElement('skip-infection');
-  skipButton.ariaLabel = SKIP_INFECTION;
-  skipButton.onclick = () => screen.close();
-  screen.showModal();
-  // 창이 열리면 버튼에 자동으로 생기는 굵은 선택 테두리를 없앤다.
-  skipButton.blur();
-
-  const closing = new Promise((resolve) => screen.addEventListener('close', resolve, { once: true }));
-  // 그림이 늦게 뜨면 이야기가 끊기므로 다 받은 뒤에 시작한다. 기다리는 동안에도 건너뛸 수 있다.
-  await Promise.race([loadInfectionImages(), closing]);
-
-  const timer = screen.open ? startScenes(screen) : null;
-  await closing;
-  // 먼저 건너뛰었을 때 남은 타이머가 다음에 나올 장면까지 닫지 않게 한다.
-  clearTimeout(timer);
-  getElement('infection-stage').replaceChildren();
+export function playInfection() {
+  return playStory({
+    name: 'infection',
+    skipLabel: SKIP_INFECTION,
+    loadPictures: loadInfectionImages,
+    showScenes,
+  });
 }
 
-/** 장면을 한꺼번에 놓아 움직임을 시작하고, 끝나면 창을 닫을 타이머를 돌려준다. */
-function startScenes(screen) {
-  const frame = createBox('infection-frame', [
+/** 장면을 한꺼번에 놓아 움직임을 시작하고, 다 보여 줄 때까지 기다린다. */
+async function showScenes(stage) {
+  const frame = createBox('story-frame infection-frame', [
     createDiscoveryScene(),
     createBiteScene(),
     createTorchScene(),
@@ -42,10 +32,9 @@ function startScenes(screen) {
   frame.style.setProperty('--floor-image', createStyleUrl(FLOOR.source));
   frame.style.setProperty('--wall-image', createStyleUrl(INFECTION_IMAGES.wall));
   frame.style.setProperty('--teeth-image', createStyleUrl(INFECTION_IMAGES.teeth));
-  getElement('infection-stage').replaceChildren(frame);
+  stage.replaceChildren(frame);
 
-  const length = hasReducedMotion() ? INFECTION_STILL_MILLISECONDS : INFECTION_MILLISECONDS;
-  return setTimeout(() => screen.close(), length);
+  await waitFor(hasReducedMotion() ? INFECTION_STILL_MILLISECONDS : INFECTION_MILLISECONDS);
 }
 
 /** 1. 걷던 생존자가 뒤돌아 좀비를 발견하고, 좀비가 덮친다. */
@@ -93,13 +82,6 @@ function createTurningScene() {
   ]);
 }
 
-/** 다른 요소를 담는 상자를 만든다. */
-function createBox(className, children) {
-  const box = createElement('div', className);
-  box.append(...children);
-  return box;
-}
-
 /** 감염 장면의 그림 한 장을 만든다. */
 function createPicture(imageName, className = '') {
   const picture = createImage(INFECTION_IMAGES[imageName]);
@@ -110,9 +92,4 @@ function createPicture(imageName, className = '') {
 /** 어둠 속에서 빛나는 두 눈을 만든다. */
 function createEyes() {
   return [createElement('i', 'eye left-eye'), createElement('i', 'eye right-eye')];
-}
-
-/** 그림 경로를 CSS에서 쓸 수 있는 주소로 바꾼다. 상대 경로는 CSS 파일을 기준으로 풀려 어긋난다. */
-function createStyleUrl(source) {
-  return `url("${new URL(source, document.baseURI).href}")`;
 }

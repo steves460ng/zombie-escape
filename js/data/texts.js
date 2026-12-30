@@ -113,6 +113,9 @@ export const GAINED_ITEM = (cardName) => `${cardName} 획득!`;
 /** 감염 장면을 건너뛰는 버튼의 이름이다. 화면에는 그림만 보이고 화면 낭독기가 읽는다. */
 export const SKIP_INFECTION = '감염 장면 건너뛰기';
 
+/** 엔딩을 건너뛰는 버튼의 이름이다. 화면에는 그림만 보이고 화면 낭독기가 읽는다. */
+export const SKIP_ENDING = '엔딩 건너뛰기';
+
 /** 무기가 부서졌을 때 나오는 말풍선이다. */
 export const BROKEN_WEAPON = '부서졌다!';
 
@@ -188,6 +191,7 @@ export const DIALOG_TEXTS = {
   lockCard: (cardName) => `${cardName} 보관`,
   deckCount: (cardName, count) => `${cardName} ×${count}`,
   nextDay: '오늘도 생존',
+  ending: '옥상으로',
   restart: '게임 다시 하기',
   restartFromFirstDay: '처음부터 다시하기',
   confirmRestart: '한 번 더 누르면 첫날로 돌아갑니다',
