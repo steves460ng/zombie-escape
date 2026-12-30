@@ -42,6 +42,7 @@
 ## 아직 하지 않은 일
 
 - **문구 다듬기:** `docs/texts.md`의 "수정" 칸에 적힌 내용을 `js/data/texts.js`에 옮긴다.
+- **규칙 묶음 제목:** `docs/texts.md` 6번의 규칙은 상황별 묶음이다. 지금 `RULES`는 제목 없는 목록이라, 묶음 제목을 보여 주도록 `js/data/texts.js`와 `js/view/element.js`의 `fillStaticTexts`를 함께 고친다.
 
 ## 배경음악
 
