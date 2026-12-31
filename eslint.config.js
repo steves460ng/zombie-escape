@@ -10,6 +10,7 @@ const BROWSER_GLOBALS = [
   'setTimeout',
   'clearTimeout',
   'localStorage',
+  'sessionStorage',
   'Image',
   'AudioContext',
   'AudioBufferSourceNode',
