@@ -272,7 +272,7 @@ export const SHARE_TEXTS = {
 
 /** 인트로 위쪽에 뜨는 설치와 업데이트 안내다. */
 export const NOTICE_TEXTS = {
-  notInstalled: '설치하면 전체 화면으로 바로 즐길 수 있습니다.',
+  notInstalled: '좀비 이스케이프 설치하기',
   install: '설치',
   androidGuide:
     '브라우저 메뉴(⋮ 또는 ≡)에서 "홈 화면에 추가"를 누르세요. 카카오톡에서 열었다면 먼저 크롬으로 여세요.',
