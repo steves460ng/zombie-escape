@@ -1,3 +1,23 @@
+# 좀비 이스케이프
+
+빌드 과정 없이 브라우저에서 바로 도는 자바스크립트 게임. main에 합치면 GitHub Pages에 자동으로 배포된다.
+
+## 구조
+- js/data: 설정값과 문구, js/rules: 게임 규칙, js/view: 화면과 소리
+- intro: 인트로, css: 모양, tools: 시뮬레이션과 그림·소리 제작 도구
+- art는 원본이다. img와 intro/images의 WebP·PNG, audio의 MP3는 직접 고치지 말고 art나 tools/build_*.py를 고쳐 다시 만든다. img와 intro/images의 SVG는 원본이 따로 없으므로 직접 고친다.
+- 최상위 폴더를 새로 만들면 .github/workflows/deploy-pages.yml의 복사 목록에도 넣는다.
+
+## 명령
+- 준비: npm install
+- 실행: npm start → http://localhost:8000
+- 마치기 전: npm run lint
+- 규칙이나 난이도를 바꾼 뒤: npm run simulate, 자세히 볼 때는 npm run playtest
+
+## 이 프로젝트의 로그
+- 파일 로그 대신 브라우저 콘솔을 쓴다. logs/ 폴더와 DbgView 규칙은 적용하지 않는다.
+- 저장이나 소리가 막힌 브라우저처럼 예상한 실패는 이유를 주석으로 남기고 넘어가도 된다. 그 밖의 예외는 console.warn으로 남긴다.
+
 # 사용자 특화 지침
 
 ## AI 지침 : 결과물을 만들 때 항상 지킬 것
